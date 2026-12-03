@@ -1,0 +1,74 @@
+name: deploy
+# Manual only. Nothing deploys on push. Each run deploys ONE site to its own Cloudflare Pages project and
+# must be approved through the GitHub environment named below (configure required reviewers there).
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site to deploy
+        required: true
+        type: choice
+        options: [org, dev, com]
+      publish_ovdb_discovery:
+        description: (com only) publish /.well-known/openvaultdb — only when the OpenVaultDB deployment exists
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ inputs.site }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: production-${{ inputs.site }}
+    env:
+      SPEC_DIR: ${{ github.workspace }}/spec
+      REGISTRY_INDEX: ${{ github.workspace }}/registry/dist/index.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: websites
+      - uses: actions/checkout@v4
+        if: inputs.site == 'org'
+        with:
+          repository: openflange/spec
+          path: spec
+      - uses: actions/checkout@v4
+        if: inputs.site == 'com'
+        with:
+          repository: openflange/registry
+          path: registry
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: websites/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: websites/pnpm-lock.yaml
+      - name: Build the registry index
+        if: inputs.site == 'com'
+        working-directory: registry
+        run: node tools/build-index.mjs
+      - name: Install
+        working-directory: websites
+        run: pnpm install --frozen-lockfile
+      - name: Build and test the site
+        working-directory: websites
+        env:
+          PUBLISH_OVDB_DISCOVERY: ${{ inputs.site == 'com' && inputs.publish_ovdb_discovery && '1' || '' }}
+        run: |
+          pnpm --filter "@openflange/site-${{ inputs.site }}" build
+          pnpm --filter "@openflange/site-${{ inputs.site }}" test
+      - name: Deploy to Cloudflare Pages
+        working-directory: websites/sites/${{ inputs.site }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm dlx wrangler@4 pages deploy ./dist --project-name "openflange-${{ inputs.site }}" --branch main

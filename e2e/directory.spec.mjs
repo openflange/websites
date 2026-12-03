@@ -36,8 +36,9 @@ test.describe('openflange.com directory search', () => {
   test('filters combine with the query, never lose it, and are reflected in the URL', async ({ page }) => {
     await page.goto(`${COM}/?q=email`);
     await expect(page.locator('#dir-q')).toHaveValue('email');
+    await expect.poll(() => results(page).count()).toBeGreaterThan(1);
+    await expect(status(page)).toContainText(/\d/);
     const before = await results(page).count();
-    expect(before).toBeGreaterThan(1);
     await page.locator('#dir-filters input[name="language"][value="go"]').check();
     await expect(page).toHaveURL(/q=email/);
     await expect(page).toHaveURL(/language=go/);
@@ -62,8 +63,8 @@ test.describe('openflange.com directory search', () => {
     await expect(results(page)).toHaveCount(8);
     await page.locator('#dir-filters input[name="distribution"][value="npm"]').check();
     await expect(page).toHaveURL(/distribution=npm/);
+    await expect.poll(() => results(page).count()).toBeLessThan(8);
     const filtered = await results(page).count();
-    expect(filtered).toBeLessThan(8);
     await page.goBack();
     await expect(page).not.toHaveURL(/distribution=/);
     await expect(page.locator('#dir-filters input[name="distribution"][value="npm"]')).not.toBeChecked();
@@ -134,5 +135,24 @@ test.describe('openflange.com directory search', () => {
     await expect(results(page)).toHaveCount(8);
     await expect(results(page).first().locator('a').first()).toHaveAttribute('href', /^\/pipes\//);
     await ctx.close();
+  });
+
+  test('Russian directory: Russian UI, Russian result pages, shared filter values in the URL', async ({ page }) => {
+    await page.goto(`${COM}/ru/`);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    await expect(results(page)).toHaveCount(8);
+    await page.locator('#dir-q').fill('lowercase');
+    await expect(page).toHaveURL(/\/ru\/\?q=lowercase/);
+    await expect(results(page).first().locator('a').first()).toHaveAttribute('href', /^\/ru\/pipes\/sample-publisher\//);
+    await expect(status(page)).toContainText(/[А-Яа-я]/);
+    await page.locator('#dir-filters input[name="language"][value="go"]').check();
+    await expect(page).toHaveURL(/language=go/);
+    for (const href of await results(page).locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/')))) expect(href).toMatch(/^\/ru\//);
+    await results(page).first().locator('a').first().click();
+    await expect(page).toHaveURL(/\/ru\/pipes\//);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+    // the same query in English returns English pages
+    await page.goto(`${COM}/?q=lowercase`);
+    await expect(results(page).first().locator('a').first()).toHaveAttribute('href', /^\/pipes\/sample-publisher\//);
   });
 });

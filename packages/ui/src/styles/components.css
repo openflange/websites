@@ -33,6 +33,7 @@
 .lang-switch a:hover { color: var(--text); background: var(--bg-soft); }
 .lang-switch a[aria-current] { color: var(--ink); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .nav-toggle { display: none; }
+@media (max-width: 480px) { .pill { white-space: normal; border-radius: var(--r-md); } }
 @media (max-width: 480px) { .brand-site { display: none; } .header-row { gap: 0.25rem; } }
 @media (max-width: 920px) { .lang-switch li:has(a[aria-current]) { display: none; } .lang-switch a { min-width: 2.75rem; height: 2.75rem; font-size: var(--fs-sm); } .theme-switch { align-self: flex-start; height: 48px; margin: 0.6rem 0 0 0.5rem; padding: 3px; } .theme-switch button { width: 44px; height: 40px; } .theme-switch .icon { width: 18px; height: 18px; } }
 @media (max-width: 920px) {

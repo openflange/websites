@@ -1,7 +1,7 @@
 // Build-time syntax highlighting (Shiki, dual light/dark themes via CSS variables). No client JS.
 import { createHighlighter } from 'shiki';
 
-const THEMES = { light: 'github-light', dark: 'github-dark' };
+const THEMES = { light: 'github-light-high-contrast', dark: 'github-dark-high-contrast' } // high-contrast variants: every token passes WCAG AA on our code background;
 const LANGS = ['yaml', 'bash', 'shellsession', 'json', 'go', 'r', 'python', 'javascript', 'typescript', 'sql', 'http', 'markdown', 'toml', 'diff'];
 const ALIASES = { sh: 'bash', shell: 'bash', zsh: 'bash', console: 'shellsession', yml: 'yaml', js: 'javascript', ts: 'typescript', starlark: 'python', star: 'python', md: 'markdown', ndjson: 'json', jsonl: 'json', jsonc: 'json', golang: 'go' };
 

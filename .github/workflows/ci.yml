@@ -1,0 +1,70 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Sibling repositories are checked out next to this one, matching the local layout.
+      SPEC_DIR: ${{ github.workspace }}/spec
+      REGISTRY_INDEX: ${{ github.workspace }}/registry/dist/index.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: websites
+      # The spec and registry repositories provide the content. Until they are published the steps below
+      # are allowed to fail: the sites then build their honest "not yet published" / "no registry data" states.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: openflange/spec
+          path: spec
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: openflange/registry
+          path: registry
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: websites/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: websites/pnpm-lock.yaml
+      - name: Build the registry index (if the registry repository is present)
+        if: hashFiles('registry/tools/build-index.mjs') != ''
+        working-directory: registry
+        run: node tools/build-index.mjs
+      - name: Install
+        working-directory: websites
+        run: pnpm install --frozen-lockfile
+      - name: Build all three sites
+        working-directory: websites
+        run: pnpm build
+      - name: Build tests (dictionaries, pages, identifiers, search index, budgets)
+        working-directory: websites
+        run: pnpm test
+      - name: Install Chromium
+        working-directory: websites
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser tests (search UI, accessibility, languages, themes)
+        working-directory: websites
+        run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: websites/test-results
+          retention-days: 7

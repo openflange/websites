@@ -18,7 +18,13 @@ export function createStaticServer(root) {
     if (!file.startsWith(base)) { res.writeHead(403).end(); return; }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     let status = 200;
-    if (!fs.existsSync(file)) { status = 404; file = path.join(base, '404.html'); }
+    if (!fs.existsSync(file)) {
+      // Like Cloudflare Pages: the nearest 404.html up the tree (so /ru/* gets /ru/404.html).
+      status = 404;
+      let dir = path.dirname(path.join(base, rel));
+      while (dir.startsWith(base) && !fs.existsSync(path.join(dir, '404.html')) && dir !== base) dir = path.dirname(dir);
+      file = path.join(dir.startsWith(base) ? dir : base, '404.html');
+    }
     if (!fs.existsSync(file)) { res.writeHead(404).end('Not found'); return; }
     const ext = path.extname(file);
     const headers = { 'Content-Type': TYPES[ext] ?? 'application/octet-stream', 'Access-Control-Allow-Origin': '*' };

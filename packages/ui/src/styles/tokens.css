@@ -1,5 +1,8 @@
 /* OpenFlange design tokens. One system, three sibling accents (data-site on <html>).
-   Themes use light-dark(): the system preference applies with no JS; the toggle sets data-theme. */
+   Themes use light-dark(light, dark). Light is the primary theme. Default = System: with no data-theme the
+   browser's prefers-color-scheme picks the side, live. The header control sets data-theme="light|dark".
+   TO SHIP LIGHT-ONLY: change the next declaration to `color-scheme: light;` (every light-dark() then resolves
+   to its light value) and remove the theme control from Header.astro. */
 :root {
   color-scheme: light dark;
   --font-display: 'Geologica Variable', 'Inter Variable', system-ui, sans-serif;
@@ -52,7 +55,7 @@
 
   /* Language / runtime hues, shared by chips and illustrations */
   --lang-r: light-dark(#1f5fb4, #8ab8ff);
-  --lang-go: light-dark(#007d9c, #5fd4ee);
+  --lang-go: light-dark(#00647d, #5fd4ee);
   --lang-sql: light-dark(#7a3fc4, #c4a2ff);
   --lang-python: light-dark(#2d6f3f, #8fd9a0);
   --lang-http: light-dark(#b4420c, #ffa366);
