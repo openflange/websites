@@ -1,0 +1,46 @@
+---
+import Logo from './Logo.astro';
+import { SITES, SITE_ORDER, GITHUB_URL, TAGLINE } from '../lib/sites.mjs';
+const { site, links = [] } = Astro.props;
+const org = site === 'org' ? '' : SITES.org.url;
+---
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="/"><Logo size={30} /><span>OpenFlange</span></a>
+        <p class="footer-tagline">{TAGLINE}</p>
+        <p>An open standard for describing, connecting and running data-processing steps. Draft v0.1 — experimental.</p>
+      </div>
+      {links.length > 0 && (
+        <nav aria-label="This site">
+          <h2>{SITES[site].name}</h2>
+          <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
+        </nav>
+      )}
+      <nav aria-label="OpenFlange sites (footer)">
+        <h2>OpenFlange</h2>
+        <ul>
+          {SITE_ORDER.map((key) => (
+            <li><a href={key === site ? '/' : `${SITES[key].url}/`}>{SITES[key].label} — {SITES[key].url.replace('https://', '')}</a></li>
+          ))}
+          <li><a href={GITHUB_URL} rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Project">
+        <h2>Project</h2>
+        <ul>
+          <li><a href={`${org}/governance/`}>Governance</a></li>
+          <li><a href={`${org}/licensing/`}>Licensing</a></li>
+          <li><a href={`${org}/brand/`}>Brand policy (draft)</a></li>
+          <li><a href="https://datatug.io/" rel="noopener">DataTug — visual designer</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="footer-legal">
+      <p>Licences: software, schemas and code examples — Apache-2.0. Specifications and documentation — CC BY 4.0. Contributed registry metadata — CC0-1.0. Pipe authors choose their own licences. <a href={`${org}/licensing/`}>Details</a>.</p>
+      <p>Trademark status: not yet cleared — <a href={`${org}/brand/`}>draft brand policy</a>. “OpenFlange” is used as a working name.</p>
+      <p>No tracking, no cookies, no third-party requests. Fonts are self-hosted.</p>
+    </div>
+  </div>
+</footer>

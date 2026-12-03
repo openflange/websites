@@ -1,0 +1,13 @@
+---
+import CodeBlock from './CodeBlock.astro';
+// Input -> command/file -> output, side by side. cells: [{label, code, lang, out?: boolean}]
+const { cells } = Astro.props;
+---
+<div class:list={['io', cells.length === 2 && 'io--2']}>
+  {cells.map((c) => (
+    <div class:list={['io-cell', c.out && 'io-cell--out']}>
+      <div class="io-label"><span>{c.label}</span><button type="button" class="copy-btn" data-copy hidden><span data-copy-label>Copy</span></button></div>
+      <CodeBlock code={c.code} lang={c.lang ?? 'text'} bare />
+    </div>
+  ))}
+</div>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://openflange.dev/sitemap-index.xml

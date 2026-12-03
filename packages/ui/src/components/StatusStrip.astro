@@ -1,0 +1,16 @@
+---
+import Pill from './Pill.astro';
+// groups: {available: [{name, note}], 'in-development': [...], planned: [...]}
+const { groups } = Astro.props;
+const order = ['available', 'in-development', 'planned'];
+---
+<div class="statusstrip">
+  {order.map((k) => (
+    <div>
+      <h3><Pill kind="availability" status={k} /></h3>
+      {(groups[k] ?? []).length === 0
+        ? <p class="muted" style="font-size:var(--fs-sm);margin:0">Nothing yet. We will not label anything “Available” until it has been released and verified.</p>
+        : <ul>{groups[k].map((i) => <li><strong>{i.name}</strong>{i.note && <> — {i.note}</>}</li>)}</ul>}
+    </div>
+  ))}
+</div>

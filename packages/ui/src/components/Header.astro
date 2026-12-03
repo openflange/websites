@@ -1,0 +1,69 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { SITES, SITE_ORDER, GITHUB_URL, TAGLINE } from '../lib/sites.mjs';
+// search: 'dialog' (org/dev: Pagefind dialog) | { href, label } (com: link to the directory search) | undefined
+const { site, nav = [], search } = Astro.props;
+const here = Astro.url.pathname;
+const current = SITES[site];
+const isCurrent = (href) => (href === '/' ? here === '/' : here === href || here.startsWith(href));
+---
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="site-topbar">
+  <div class="container">
+    <p>{TAGLINE}</p>
+    <nav class="site-switcher" aria-label="OpenFlange sites">
+      <ul>
+        {SITE_ORDER.map((key) => (
+          <li><a href={key === site ? '/' : `${SITES[key].url}/`} aria-current={key === site ? 'true' : undefined}>{SITES[key].label}</a></li>
+        ))}
+        <li><a href={GITHUB_URL} rel="noopener">GitHub <Icon name="external" /></a></li>
+      </ul>
+    </nav>
+  </div>
+</div>
+<header class="site-header" data-site-header>
+  <div class="container header-row">
+    <a class="brand" href="/" aria-label={`OpenFlange ${current.name} home`}>
+      <Logo size={30} />
+      <span>OpenFlange</span>
+      <span class="brand-site">{current.name}</span>
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label={`${current.name} sections`}>
+      <ul>
+        {nav.map((item) => (
+          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="header-tools">
+      {search === 'dialog' && (
+        <button type="button" class="search-trigger" data-search-open hidden aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
+          <Icon name="search" /><span>Search</span><kbd aria-hidden="true">/</kbd>
+        </button>
+      )}
+      {search && search !== 'dialog' && (
+        <a class="icon-btn" href={search.href} data-search-link aria-label={search.label} title={search.label}><Icon name="search" /></a>
+      )}
+      <button type="button" class="icon-btn theme-toggle" data-theme-toggle hidden aria-label="Switch colour theme" title="Switch colour theme">
+        <Icon name="sun" class="icon-sun" /><Icon name="moon" class="icon-moon" />
+      </button>
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+        <Icon name="menu" />
+      </button>
+    </div>
+  </div>
+</header>
+{search === 'dialog' && (
+  <dialog class="search-dialog" id="search-dialog" aria-label={`Search OpenFlange ${current.name}`}>
+    <div class="search-dialog-head">
+      <Icon name="search" />
+      <label class="visually-hidden" for="search-dialog-input">Search {current.url.replace('https://', '')}</label>
+      <input type="search" id="search-dialog-input" placeholder={`Search ${current.url.replace('https://', '')}`} autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <button type="button" class="copy-btn" data-search-close>Close <kbd aria-hidden="true">Esc</kbd></button>
+    </div>
+    <p class="search-dialog-status" id="search-dialog-status" role="status" aria-live="polite">Type to search this site.</p>
+    <ul class="search-dialog-results" id="search-dialog-results" aria-label="Search results"></ul>
+    <p class="search-dialog-foot">Search runs in your browser against a static index built with this site (Pagefind). Nothing you type is sent to a server.</p>
+  </dialog>
+)}

@@ -1,0 +1,21 @@
+---
+import CodeBlock from './CodeBlock.astro';
+// Terminal/editor window with CSS-only tabs (radio inputs; arrow keys switch tabs; no JS).
+// tabs: [{label, code, lang}] (max 4)
+const { tabs, id = 'win', label = 'Example files' } = Astro.props;
+---
+<div class="window tabbed" role="group" aria-label={label}>
+  {tabs.map((t, i) => <input type="radio" name={`${id}-tab`} id={`${id}-tab-${i}`} checked={i === 0} aria-controls={`${id}-panel-${i}`} />)}
+  <div class="window-bar">
+    <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="tabs">
+      {tabs.map((t, i) => <label for={`${id}-tab-${i}`}>{t.label}</label>)}
+    </div>
+    <button type="button" class="copy-btn" data-copy hidden><span data-copy-label>Copy</span></button>
+  </div>
+  <div class="tab-panels">
+    {tabs.map((t, i) => (
+      <div class="tab-panel" id={`${id}-panel-${i}`}><CodeBlock code={t.code} lang={t.lang} bare /></div>
+    ))}
+  </div>
+</div>

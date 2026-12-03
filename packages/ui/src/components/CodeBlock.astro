@@ -1,0 +1,8 @@
+---
+import { getHighlighter, codeFigureSync, highlightSync } from '../lib/highlight.mjs';
+// bare: only the highlighted <pre> (for windows / io cells that provide their own chrome)
+const { code, lang = 'text', title, bare = false } = Astro.props;
+const h = await getHighlighter();
+const html = bare ? highlightSync(h, code, lang) : codeFigureSync(h, code, lang, title);
+---
+<Fragment set:html={html} />

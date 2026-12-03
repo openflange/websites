@@ -1,0 +1,27 @@
+---
+import FlowDiagram from './FlowDiagram.astro';
+const nodes = [
+  { id: 'spec', x: 330, y: 16, w: 220, h: 60, title: 'OpenFlange specification', sub: 'contracts · schemas · tests', tone: 'accent' },
+  { id: 'registry', x: 660, y: 16, w: 200, h: 60, title: 'Registry', sub: 'Git-backed discovery' },
+  { id: 'sdk', x: 330, y: 136, w: 220, h: 60, title: 'Go SDK + openflange CLI', sub: 'reference runner' },
+  { id: 'datatug', x: 20, y: 136, w: 200, h: 60, title: 'DataTug', sub: 'visual designer' },
+  { id: 'other', x: 660, y: 136, w: 200, h: 60, title: 'Any other tool', sub: 'can implement it', tone: 'ghost' },
+  { id: 'native', x: 20, y: 262, w: 195, h: 56, title: 'In-process', sub: 'Go · Starlark' },
+  { id: 'sub', x: 235, y: 262, w: 195, h: 56, title: 'Subprocess', sub: 'R · Node · Python' },
+  { id: 'http', x: 450, y: 262, w: 195, h: 56, title: 'Remote HTTP', sub: 'independent services' },
+  { id: 'comp', x: 665, y: 262, w: 195, h: 56, title: 'Composite', sub: 'nested pipeline' },
+];
+const edges = [
+  { from: 'sdk', to: 'spec', label: 'implements', tone: 'accent' },
+  { from: 'datatug', to: 'sdk', label: 'imports' },
+  { from: 'other', to: 'spec', label: 'implements', dashed: true, fromSide: 't', toSide: 'r' },
+  { from: 'registry', to: 'spec', label: 'indexes pipes' },
+  { from: 'sdk', to: 'native', fromSide: 'b', toSide: 't' },
+  { from: 'sdk', to: 'sub', fromSide: 'b', toSide: 't' },
+  { from: 'sdk', to: 'http', fromSide: 'b', toSide: 't' },
+  { from: 'sdk', to: 'comp', fromSide: 'b', toSide: 't' },
+];
+---
+<FlowDiagram id="arch" width={880} height={334} nodes={nodes} edges={edges} minWidth="44rem"
+  title="The specification is independent. The Go SDK and CLI implement it; DataTug imports the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines."
+  caption="The standard stands alone. DataTug consumes the shared implementation rather than defining a second contract, and no central registry is required." />

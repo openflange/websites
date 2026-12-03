@@ -1,0 +1,22 @@
+{
+  "name": "openflange-websites",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.23.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev:org": "pnpm --filter @openflange/site-org dev",
+    "dev:dev": "pnpm --filter @openflange/site-dev dev",
+    "dev:com": "pnpm --filter @openflange/site-com dev",
+    "build": "pnpm -r --filter './sites/*' build",
+    "build:org": "pnpm --filter @openflange/site-org build",
+    "build:dev": "pnpm --filter @openflange/site-dev build",
+    "build:com": "pnpm --filter @openflange/site-com build",
+    "test": "pnpm -r --workspace-concurrency=1 --filter './sites/*' test",
+    "test:e2e": "playwright test",
+    "screenshots": "SCREENSHOTS=1 playwright test e2e/screenshots.spec.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

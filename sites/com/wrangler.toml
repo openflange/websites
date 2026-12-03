@@ -1,0 +1,5 @@
+# Cloudflare Pages project for https://openflange.com — static assets only.
+# Deploy (manual, needs approval): see ../../DEPLOY.md
+name = "openflange-com"
+pages_build_output_dir = "./dist"
+compatibility_date = "2026-11-01"

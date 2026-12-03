@@ -1,0 +1,21 @@
+{
+  "name": "@openflange/site-org",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node ../../scripts/build-site.mjs",
+    "preview": "node ../../scripts/serve.mjs dist",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@openflange/ui": "workspace:*",
+    "astro": "^7.4.14"
+  },
+  "devDependencies": {
+    "pagefind": "^1.6.0",
+    "wrangler": "^4.170.0"
+  }
+}

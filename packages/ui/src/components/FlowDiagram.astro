@@ -1,0 +1,67 @@
+---
+// Data-driven box-and-arrow diagram rendered as a theme-aware inline SVG.
+// nodes: [{id,x,y,w,h,title,sub,tone,inPort,outPort,shape}]  edges: [{from,to,label,tone,dashed,anim,fromSide,toSide}]
+const { id, width, height, nodes, edges = [], title, caption, minWidth, canvas = false, bare = false } = Astro.props;
+const byId = Object.fromEntries(nodes.map((n) => [n.id, { h: 56, w: 160, ...n }]));
+const c = (n) => ({ cx: n.x + n.w / 2, cy: n.y + n.h / 2 });
+const anchor = (n, side) => {
+  const { cx, cy } = c(n);
+  return side === 'l' ? [n.x, cy] : side === 'r' ? [n.x + n.w, cy] : side === 't' ? [cx, n.y] : [cx, n.y + n.h];
+};
+const paths = edges.map((e) => {
+  const a = byId[e.from];
+  const b = byId[e.to];
+  if (!a || !b) throw new Error(`FlowDiagram ${id}: unknown node in edge ${e.from} -> ${e.to}`);
+  const dx = c(b).cx - c(a).cx;
+  const dy = c(b).cy - c(a).cy;
+  const horizontal = Math.abs(dx) >= Math.abs(dy) * 0.8;
+  const fs = e.fromSide ?? (horizontal ? (dx >= 0 ? 'r' : 'l') : dy >= 0 ? 'b' : 't');
+  const ts = e.toSide ?? (horizontal ? (dx >= 0 ? 'l' : 'r') : dy >= 0 ? 't' : 'b');
+  const [x1, y1] = anchor(a, fs);
+  let [x2, y2] = anchor(b, ts);
+  const pad = 3;
+  if (ts === 'l') x2 -= pad; else if (ts === 'r') x2 += pad; else if (ts === 't') y2 -= pad; else y2 += pad;
+  const k = 0.5;
+  const c1 = fs === 'l' || fs === 'r' ? [x1 + (x2 - x1) * k, y1] : [x1, y1 + (y2 - y1) * k];
+  const c2 = ts === 'l' || ts === 'r' ? [x2 - (x2 - x1) * k, y2] : [x2, y2 - (y2 - y1) * k];
+  const d = `M${x1},${y1} C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${x2},${y2}`;
+  return { ...e, d, lx: (x1 + x2) / 2 + (e.labelDx ?? 0), ly: (y1 + y2) / 2 - 7 + (e.labelDy ?? 0) };
+});
+const Wrap = bare ? 'div' : 'figure';
+---
+<Wrap class:list={[!bare && 'diagram']} style={minWidth ? `--diagram-min:${minWidth}` : undefined}>
+  <div class="diagram-scroll" tabindex={bare ? undefined : '0'} role={bare ? undefined : 'group'} aria-label={bare ? undefined : `Diagram: ${title}`}>
+    <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-labelledby={`${id}-t`}>
+      <title id={`${id}-t`}>{title}</title>
+      <defs>
+        <marker id={`${id}-arr`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow" /></marker>
+        <marker id={`${id}-arr-a`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker>
+        {canvas && <pattern id={`${id}-dots`} width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="var(--border-strong)" opacity="0.55" /></pattern>}
+      </defs>
+      {canvas && <rect x="0.5" y="0.5" width={width - 1} height={height - 1} rx="12" fill={`url(#${id}-dots)`} stroke="var(--border)" />}
+      {paths.map((p) => (
+        <g>
+          <path d={p.d} class:list={['dg-edge', p.tone === 'accent' && 'dg-edge--accent', p.dashed && 'dg-edge--dashed']} marker-end={`url(#${id}-arr${p.tone === 'accent' ? '-a' : ''})`} />
+          {p.anim && <path d={p.d} class="dg-edge dg-edge--accent flow-anim" stroke-width="2.5" stroke-linecap="round" />}
+          {p.label && <text x={p.lx} y={p.ly} text-anchor="middle" class="dg-label" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round">{p.label}</text>}
+        </g>
+      ))}
+      {Object.values(byId).map((n) => {
+        const { cx, cy } = c(n);
+        const hasPorts = n.inPort || n.outPort;
+        const ty = n.sub || hasPorts ? cy - 5 : cy + 4.5;
+        return (
+          <g>
+            <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={n.shape === 'pill' ? n.h / 2 : 9} class:list={['dg-box', n.tone && `dg-box--${n.tone}`]} />
+            <text x={cx} y={ty} text-anchor="middle" class="dg-title">{n.title}</text>
+            {n.sub && <text x={cx} y={cy + 13} text-anchor="middle" class="dg-sub">{n.sub}</text>}
+            {n.inPort && <><circle cx={n.x} cy={cy} r="4.5" class="dg-port" /><text x={n.x + 10} y={cy + 15} class="dg-sub">{n.inPort}</text></>}
+            {n.outPort && <><circle cx={n.x + n.w} cy={cy} r="4.5" class="dg-port" /><text x={n.x + n.w - 10} y={cy + 15} text-anchor="end" class="dg-sub">{n.outPort}</text></>}
+          </g>
+        );
+      })}
+      <slot />
+    </svg>
+  </div>
+  {caption && !bare && <figcaption>{caption}</figcaption>}
+</Wrap>

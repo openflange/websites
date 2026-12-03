@@ -1,0 +1,88 @@
+/* OpenFlange design tokens. One system, three sibling accents (data-site on <html>).
+   Themes use light-dark(): the system preference applies with no JS; the toggle sets data-theme. */
+:root {
+  color-scheme: light dark;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --fs-xs: 0.78rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-md: 1.125rem;
+  --fs-lg: clamp(1.2rem, 1.1rem + 0.5vw, 1.45rem);
+  --fs-xl: clamp(1.55rem, 1.3rem + 1.2vw, 2.15rem);
+  --fs-2xl: clamp(2rem, 1.5rem + 2.6vw, 3.25rem);
+  --fs-3xl: clamp(2.5rem, 1.5rem + 5vw, 4.75rem);
+
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem; --s-9: 6.5rem;
+  --r-sm: 6px; --r-md: 10px; --r-lg: 16px; --r-xl: 24px; --r-pill: 999px;
+  --max: 1200px;
+  --measure: 70ch;
+  --header-h: 3.75rem;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --bg: light-dark(#fbfcfd, #090e15);
+  --bg-soft: light-dark(#f1f4f8, #0e151f);
+  --surface: light-dark(#ffffff, #111924);
+  --surface-2: light-dark(#f6f8fb, #162030);
+  --text: light-dark(#0d1624, #e9eef5);
+  --muted: light-dark(#4a5a6d, #a2b2c5);
+  --border: light-dark(#dfe5ed, #212e3f);
+  --border-strong: light-dark(#b3c0cf, #3b4e65);
+  --ink: light-dark(#0d1624, #f4f7fb);
+  --focus: light-dark(#b4420c, #ffb86b);
+  --code-bg: light-dark(#f4f6f9, #0c121b);
+  --shadow-1: 0 1px 2px light-dark(rgb(13 22 36 / 0.06), rgb(0 0 0 / 0.5));
+  --shadow-2: 0 1px 2px light-dark(rgb(13 22 36 / 0.05), rgb(0 0 0 / 0.5)), 0 8px 24px -8px light-dark(rgb(13 22 36 / 0.14), rgb(0 0 0 / 0.6));
+  --shadow-3: 0 2px 4px light-dark(rgb(13 22 36 / 0.05), rgb(0 0 0 / 0.5)), 0 24px 56px -16px light-dark(rgb(13 22 36 / 0.22), rgb(0 0 0 / 0.7));
+
+  /* Flange metal (brand mark) */
+  --metal-1: light-dark(#1b2a3d, #dfe8f2);
+  --metal-2: light-dark(#51657c, #8fa3ba);
+
+  /* Semantic status hues */
+  --ok: light-dark(#136b3a, #7ddba0);        --ok-soft: light-dark(#e2f5e9, #10301f);
+  --warn: light-dark(#8a5300, #f2c56b);      --warn-soft: light-dark(#fdf1d8, #33260a);
+  --info: light-dark(#1a4f9c, #9cc4ff);      --info-soft: light-dark(#e4eefc, #12274a);
+  --danger: light-dark(#9a2323, #ff9d9d);    --danger-soft: light-dark(#fce6e6, #3f1616);
+  --teal: light-dark(#0f6658, #7fdcc8);      --teal-soft: light-dark(#e0f3ef, #0f3029);
+  --neutral: light-dark(#3d4b5c, #c0cddb);   --neutral-soft: light-dark(#ebeff4, #1c2837);
+
+  /* Language / runtime hues, shared by chips and illustrations */
+  --lang-r: light-dark(#1f5fb4, #8ab8ff);
+  --lang-go: light-dark(#007d9c, #5fd4ee);
+  --lang-sql: light-dark(#7a3fc4, #c4a2ff);
+  --lang-python: light-dark(#2d6f3f, #8fd9a0);
+  --lang-http: light-dark(#b4420c, #ffa366);
+  --lang-llm: light-dark(#b0237f, #ff9bd6);
+  --lang-javascript: light-dark(#806000, #f0d060);
+  --lang-starlark: light-dark(#a0481a, #f5b183);
+  --lang-other: light-dark(#4a5a6d, #a2b2c5);
+
+  /* Default accent = .org */
+  --accent: light-dark(#0b5cad, #74b8ff);
+  --accent-2: light-dark(#0b857f, #56d6c8);
+  --accent-contrast: light-dark(#ffffff, #07101b);
+}
+:root[data-site='dev'] {
+  --accent: light-dark(#6336d1, #b9a0ff);
+  --accent-2: light-dark(#b0237f, #ff9bd6);
+}
+:root[data-site='com'] {
+  --accent: light-dark(#ad3f0b, #ffa366);
+  --accent-2: light-dark(#946100, #f7c64f);
+}
+:root {
+  --accent-soft: color-mix(in oklab, var(--accent) 10%, var(--bg));
+  --accent-line: color-mix(in oklab, var(--accent) 35%, var(--border));
+  --link: var(--accent);
+}
+:root[data-theme='light'] { color-scheme: light; }
+:root[data-theme='dark'] { color-scheme: dark; }
+
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}

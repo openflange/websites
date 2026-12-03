@@ -1,0 +1,90 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import '../styles/docs.css';
+import interUrl from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import displayUrl from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import monoUrl from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { SITES, canonicalUrl, TAGLINE } from '../lib/sites.mjs';
+
+const {
+  site,                 // 'org' | 'dev' | 'com'
+  title,
+  description,
+  nav = [],
+  footerLinks = nav,
+  search,
+  noindex = false,
+  next = [],            // [{href, label, desc}] — every page ends with a next step
+  nextTitle = 'Next steps',
+  ogType = 'website',
+  pagefind = true,      // false: exclude page body from the Pagefind index
+} = Astro.props;
+const info = SITES[site];
+const canonical = canonicalUrl(site, Astro.url.pathname);
+const fullTitle = title ? `${title} · OpenFlange ${info.name}` : `OpenFlange ${info.name} — ${TAGLINE}`;
+const desc = description ?? info.description;
+const ogImage = `${info.url}/og.png`;
+const fontCss = `
+@font-face{font-family:'Inter Variable';font-style:normal;font-display:swap;font-weight:100 900;src:url(${interUrl}) format('woff2-variations')}
+@font-face{font-family:'Bricolage Grotesque Variable';font-style:normal;font-display:swap;font-weight:200 800;src:url(${displayUrl}) format('woff2-variations')}
+@font-face{font-family:'JetBrains Mono Variable';font-style:normal;font-display:swap;font-weight:100 800;src:url(${monoUrl}) format('woff2-variations')}`;
+---
+<!doctype html>
+<html lang="en" data-site={site}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>try{var t=localStorage.getItem('of-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={`OpenFlange ${info.name}`} />
+    <meta property="og:title" content={title ?? `OpenFlange — ${TAGLINE}`} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`OpenFlange ${info.name} — ${TAGLINE}`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#fbfcfd" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#090e15" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={displayUrl} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={monoUrl} as="font" type="font/woff2" crossorigin />
+    <style is:inline set:html={fontCss}></style>
+    <slot name="head" />
+  </head>
+  <body>
+    <Header site={site} nav={nav} search={search} />
+    <main id="main" tabindex="-1" data-pagefind-body={pagefind ? '' : undefined}>
+      <slot />
+      {next.length > 0 && (
+        <div class="container" data-pagefind-ignore>
+          <nav class="nextsteps" aria-labelledby="nextsteps-h">
+            <h2 id="nextsteps-h">{nextTitle}</h2>
+            <ul>
+              {next.map((n) => (
+                <li><a href={n.href}><strong>{n.label} <Icon name="arrow-right" /></strong>{n.desc && <span>{n.desc}</span>}</a></li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )}
+    </main>
+    <Footer site={site} links={footerLinks} />
+    <script>
+      import '../scripts/site.js';
+    </script>
+  </body>
+</html>

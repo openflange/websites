@@ -1,0 +1,10 @@
+---
+import Pill from './Pill.astro';
+const { variant = 'note', title, availability } = Astro.props;
+---
+<div class:list={['callout', `callout--${variant}`]} role="note">
+  {(title || availability) && (
+    <p class="callout-title">{availability && <Pill kind="availability" status={availability} />}{title}</p>
+  )}
+  <slot />
+</div>

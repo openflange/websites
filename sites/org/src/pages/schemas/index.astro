@@ -1,0 +1,42 @@
+---
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import { listSchemas } from '../../lib/spec.mjs';
+const schemas = listSchemas();
+const served = (s) => `https://openflange.org/schemas/${s.rel}`;
+---
+<Page title="Schemas" description="JSON Schemas for OpenFlange manifests, pipelines, lockfiles, tests and registry entries, served at stable URLs so their $id values resolve."
+  next={[{ href: '/specs/', label: 'Specifications', desc: 'The prose the schemas come from.' }, { href: '/conformance/', label: 'Conformance' }]}>
+  <PageHead title="Schemas" lead="Machine-readable versions of the contracts, so an editor or a CI job can check a file before a runner ever sees it. Each schema is served from this site at the URL in its $id." />
+  <div class="container section section--tight">
+    {schemas.length === 0 ? (
+      <div class="empty-state" data-schemas-empty>
+        <Icon name="file" />
+        <h2>No schemas published in this build</h2>
+        <p>The spec repository had no <code>schemas/*.json</code> files when this site was built. When they exist they are copied to <code>/schemas/</code> unchanged and listed here.</p>
+      </div>
+    ) : (
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Schema</th><th scope="col">Describes</th><th scope="col"><code>$id</code></th></tr></thead>
+          <tbody>
+            {schemas.map((s) => (
+              <tr>
+                <th scope="row"><a href={`/schemas/${s.rel}`}>{s.rel}</a></th>
+                <td>{s.title ?? '—'}{s.description && <><br /><span class="muted">{s.description}</span></>}{!s.valid && <Pill variant="deprecated" label="Not valid JSON" />}</td>
+                <td>
+                  {s.id ? <code>{s.id}</code> : '—'}
+                  {s.id && (s.id === served(s) ? <><br /><Pill variant="available" label="Resolves on this site" /></> : <><br /><Pill variant="proposed" label="Served at a different URL" /></>)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    )}
+    <h2 style="margin-top:2.5rem">Licence and dialect</h2>
+    <p>Schemas are licensed Apache-2.0 and use JSON Schema dialect 2020-12. They are served with <code>Access-Control-Allow-Origin: *</code> so browser tools can fetch them.</p>
+  </div>
+</Page>

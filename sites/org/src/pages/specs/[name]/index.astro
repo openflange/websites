@@ -1,0 +1,39 @@
+---
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import { loadSpecs } from '../../../lib/spec.mjs';
+export function getStaticPaths() {
+  return loadSpecs().map((spec) => ({ params: { name: spec.name }, props: { spec } }));
+}
+const { spec } = Astro.props;
+---
+<Page title={`${spec.title} — versions`} description={spec.summary}
+  next={[{ href: `/specs/${spec.name}/${spec.latest?.version ?? 'v0.1'}/`, label: `Read ${spec.latest?.version ?? 'v0.1'}`, desc: spec.title }, { href: '/specs/', label: 'All specifications' }]}>
+  <PageHead title={spec.title} lead={spec.summary} crumbs={[{ href: '/specs/', label: 'Specifications' }, { label: spec.title }]} />
+  <div class="container section section--tight">
+    <h2>Versions</h2>
+    {spec.published ? (
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col">Identifier</th></tr></thead>
+          <tbody>
+            {spec.versions.map((v, i) => (
+              <tr>
+                <th scope="row"><a href={`/specs/${spec.name}/${v.version}/`}>{v.version}</a>{i === 0 && ' (latest)'}</th>
+                <td>{v.status ? <Pill kind="maturity" status={v.status} /> : '—'}</td>
+                <td class="num">{v.updated ?? '—'}</td>
+                <td><code>openflange.org/{spec.name}/{v.version}</code></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ) : (
+      <div class="empty-state">
+        <h3>Draft not yet published</h3>
+        <p>No version of this specification existed in the specification repository when this site was built. <a href={`/specs/${spec.name}/v0.1/`}>See what v0.1 will cover.</a></p>
+      </div>
+    )}
+  </div>
+</Page>

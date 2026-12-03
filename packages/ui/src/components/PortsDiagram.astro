@@ -1,0 +1,37 @@
+---
+// inputs -> pipe -> outputs, drawn from registry entry data. ports: [{name, kind, required}]
+const { name, inputs = [], outputs = [], id = 'ports' } = Astro.props;
+const rows = Math.max(inputs.length, outputs.length, 1);
+const rowH = 46;
+const H = rows * rowH + 40;
+const boxX = 290, boxW = 220, W = 800;
+const y = (i, n) => H / 2 + (i - (n - 1) / 2) * rowH;
+const desc = `${name} takes ${inputs.length ? inputs.map((p) => p.name).join(', ') : 'no inputs'} and produces ${outputs.length ? outputs.map((p) => p.name).join(', ') : 'no outputs'}.`;
+---
+<figure class="diagram" style="--diagram-min:34rem">
+  <div class="diagram-scroll" tabindex="0" role="group" aria-label="Diagram: ports">
+    <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby={`${id}-t`}>
+      <title id={`${id}-t`}>{desc}</title>
+      <defs><marker id={`${id}-arr`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker></defs>
+      <rect x={boxX} y="12" width={boxW} height={H - 24} rx="12" class="dg-box dg-box--accent" />
+      <text x={boxX + boxW / 2} y={H / 2 + 5} text-anchor="middle" class="dg-title" style="font-size:15px">{name}</text>
+      {inputs.map((p, i) => (
+        <g>
+          <path d={`M150,${y(i, inputs.length)} H${boxX - 8}`} class:list={['dg-edge dg-edge--accent', !p.required && 'dg-edge--dashed']} marker-end={`url(#${id}-arr)`} />
+          <circle cx={boxX} cy={y(i, inputs.length)} r="5" class="dg-port" />
+          <text x="142" y={y(i, inputs.length) - 2} text-anchor="end" class="dg-title">{p.name}</text>
+          <text x="142" y={y(i, inputs.length) + 13} text-anchor="end" class="dg-sub">{[p.kind, p.required ? null : 'optional'].filter(Boolean).join(' · ')}</text>
+        </g>
+      ))}
+      {outputs.map((p, i) => (
+        <g>
+          <path d={`M${boxX + boxW + 5},${y(i, outputs.length)} H${W - 158}`} class:list={['dg-edge dg-edge--accent', !p.required && 'dg-edge--dashed']} marker-end={`url(#${id}-arr)`} />
+          <circle cx={boxX + boxW} cy={y(i, outputs.length)} r="5" class="dg-port" />
+          <text x={W - 146} y={y(i, outputs.length) - 2} class="dg-title">{p.name}</text>
+          <text x={W - 146} y={y(i, outputs.length) + 13} class="dg-sub">{[p.kind, p.required ? null : 'optional'].filter(Boolean).join(' · ')}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <figcaption>Named ports from the latest published contract. Dashed lines are optional ports.</figcaption>
+</figure>

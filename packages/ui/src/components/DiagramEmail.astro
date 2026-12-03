@@ -1,0 +1,51 @@
+---
+import FlowDiagram from './FlowDiagram.astro';
+// The running example. variant: 'linear' | 'branching' | 'canvas' (DataTug sketch)
+const { variant = 'linear', id = `email-${variant}`, bare = false } = Astro.props;
+let nodes, edges, width, height, title, caption;
+if (variant === 'linear') {
+  width = 860; height = 150;
+  nodes = [
+    { id: 'in', x: 10, y: 52, w: 120, h: 44, title: 'input: email', shape: 'pill', tone: 'ghost' },
+    { id: 'lower', x: 250, y: 38, w: 150, h: 72, title: 'lowercase', inPort: 'text', outPort: 'text', tone: 'accent' },
+    { id: 'mask', x: 510, y: 38, w: 150, h: 72, title: 'mask-email', inPort: 'email', outPort: 'email', tone: 'accent' },
+    { id: 'out', x: 740, y: 52, w: 110, h: 44, title: 'output: email', shape: 'pill', tone: 'ghost' },
+  ];
+  edges = [
+    { from: 'in', to: 'lower', label: '"Alice@Example.COM"', anim: true, labelDy: -14 },
+    { from: 'lower', to: 'mask', label: '"alice@example.com"', anim: true, labelDy: -30 },
+    { from: 'mask', to: 'out', label: '"a***e@example.com"', anim: true, labelDy: -14, labelDx: 6 },
+  ];
+  title = 'Two pipes with named ports. The input email goes into lowercase (port text to port text), then into mask-email (port email to port email). Alice@Example.COM becomes alice@example.com, then a***e@example.com.';
+  caption = 'Two small pipes. Each one names its ports, so connecting them is a line of YAML rather than glue code.';
+} else if (variant === 'branching') {
+  width = 860; height = 230;
+  nodes = [
+    { id: 'in', x: 10, y: 93, w: 120, h: 44, title: 'input: email', shape: 'pill', tone: 'ghost' },
+    { id: 'lower', x: 220, y: 79, w: 150, h: 72, title: 'lowercase', sub: 'runs once', outPort: '', tone: 'accent' },
+    { id: 'mask', x: 480, y: 16, w: 150, h: 72, title: 'mask-email', inPort: 'email', outPort: 'email', tone: 'accent' },
+    { id: 'masked', x: 716, y: 30, w: 134, h: 44, title: 'output: masked', shape: 'pill', tone: 'ghost' },
+    { id: 'norm', x: 690, y: 160, w: 160, h: 44, title: 'output: normalized', shape: 'pill', tone: 'ghost' },
+  ];
+  edges = [
+    { from: 'in', to: 'lower', anim: true },
+    { from: 'lower', to: 'mask', label: 'lowercase.outputs.text', anim: true, labelDx: -30, labelDy: -24 },
+    { from: 'mask', to: 'masked', anim: true },
+    { from: 'lower', to: 'norm', label: 'lowercase.outputs.text', anim: true, labelDx: 10, labelDy: 34 },
+  ];
+  title = 'Branching: the lowercase pipe runs once and its text output is consumed twice — by mask-email, which feeds the output named masked, and directly by the output named normalized.';
+  caption = 'Two consumers reference the same output. That is a broadcast: lowercase runs once, and both get every record.';
+} else {
+  width = 860; height = 170;
+  nodes = [
+    { id: 'sql', x: 24, y: 52, w: 170, h: 64, title: 'SQL query', sub: 'your database' },
+    { id: 'lower', x: 250, y: 52, w: 150, h: 64, title: 'lowercase', sub: 'text → text', tone: 'accent' },
+    { id: 'mask', x: 456, y: 52, w: 150, h: 64, title: 'mask-email', sub: 'email → email', tone: 'accent' },
+    { id: 'duck', x: 662, y: 52, w: 174, h: 64, title: 'DuckDB dataset', sub: 'materialised result' },
+  ];
+  edges = [{ from: 'sql', to: 'lower', anim: true }, { from: 'lower', to: 'mask', anim: true }, { from: 'mask', to: 'duck', anim: true }];
+  title = 'Illustration of the email-masking pipeline on a visual canvas: a SQL query source feeds lowercase, then mask-email, and the result is materialised into a DuckDB dataset.';
+  caption = 'Illustration, not a product screenshot: the same two pipes on a canvas, fed by a SQL query and materialised into a DuckDB dataset.';
+}
+---
+<FlowDiagram id={id} width={width} height={height} nodes={nodes} edges={edges} title={title} caption={caption} canvas={variant === 'canvas'} minWidth="40rem" bare={bare} />

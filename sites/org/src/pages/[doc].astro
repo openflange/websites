@@ -1,0 +1,33 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
+import { loadRootDoc, renderDoc } from '../lib/spec.mjs';
+import { DOCS } from '../content/fallbacks.mjs';
+
+export function getStaticPaths() {
+  return Object.entries(DOCS).map(([doc, def]) => ({ params: { doc }, props: { def } }));
+}
+const { def } = Astro.props;
+const source = loadRootDoc(def.candidates);
+const rendered = source ? await renderDoc(source) : await renderMarkdown(def.fallback, { keywords: false });
+const title = source?.data?.title ? String(source.data.title) : def.title;
+---
+<Page title={def.draft ? `${title} (draft)` : title} description={def.lead} next={def.next}>
+  <PageHead title={title} lead={def.lead}>
+    <Fragment slot="pills">
+      {def.draft && <Pill variant="draft" label="Draft for review" />}
+      {!source && <Pill variant="planned" label="Website summary — source document not yet published" />}
+    </Fragment>
+  </PageHead>
+  <DocLayout toc={rendered.toc}>
+    <article class="prose" data-source={source ? source.rel : 'fallback'} set:html={rendered.html} />
+    <p class="muted" style="font-size:var(--fs-sm);margin-top:2rem" data-pagefind-ignore>
+      {source
+        ? <>Source: <code>{source.rel}</code> in the spec repository.</>
+        : <>This page is a summary written for the website. The authoritative document will come from the spec repository and replace this text at the next build.</>}
+    </p>
+  </DocLayout>
+</Page>

@@ -1,0 +1,20 @@
+---
+import { MATURITY, AVAILABILITY } from '../lib/sites.mjs';
+// kind: 'maturity' | 'availability' | undefined (free label with `variant`)
+const { kind, status, variant, label, prefix } = Astro.props;
+let v = variant ?? 'neutral';
+let text = label;
+let hint;
+if (kind === 'maturity') {
+  const m = MATURITY[status];
+  v = m ? status : 'draft';
+  text = label ?? (m ? m.label : 'Unlabelled');
+  hint = m?.hint;
+} else if (kind === 'availability') {
+  const a = AVAILABILITY[status] ?? AVAILABILITY.planned;
+  v = AVAILABILITY[status] ? status : 'planned';
+  text = label ?? a.label;
+  hint = a.hint;
+}
+---
+<span class:list={['pill', `pill--${v}`]} title={hint} data-status={status}>{prefix && <span class="visually-hidden">{prefix}: </span>}{text}<slot /></span>

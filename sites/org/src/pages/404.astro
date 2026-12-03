@@ -1,0 +1,11 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+---
+<Page title="Page not found" description="This page does not exist on openflange.org." noindex pagefind={false}
+  next={[{ href: '/specs/', label: 'Specifications' }, { href: '/', label: 'Home' }, { href: 'https://openflange.dev/', label: 'Developer hub', desc: 'openflange.dev' }]} nextTitle="Try one of these">
+  <PageHead title="Page not found" lead="Nothing lives at this address. It may have moved while the v0.1 drafts are being reorganised.">
+    <p style="margin-top:1.25rem"><button type="button" class="button" data-search-open hidden><Icon name="search" /> Search this site</button></p>
+  </PageHead>
+</Page>

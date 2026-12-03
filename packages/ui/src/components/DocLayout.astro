@@ -1,0 +1,37 @@
+---
+// Reading layout: optional sticky sidebar navigation (left) + on-this-page list with scroll-spy (right).
+// sidebar: [{title, items:[{href,label}]}]   toc: [{depth,id,text}]
+const { sidebar = [], toc = [], sidebarLabel = 'In this section' } = Astro.props;
+const here = Astro.url.pathname;
+const hasSide = sidebar.length > 0;
+const hasToc = toc.length > 1;
+---
+<div class:list={['container doc', hasSide && 'doc--side', hasToc && 'doc--toc']}>
+  {hasSide && (
+    <nav class="sidenav" aria-label={sidebarLabel} data-pagefind-ignore>
+      <details open>
+        <summary>{sidebarLabel}</summary>
+        <div>
+          {sidebar.map((group) => (
+            <>
+              <h2>{group.title}</h2>
+              <ul>{group.items.map((i) => <li><a href={i.href} aria-current={i.href === here ? 'page' : undefined}>{i.label}</a></li>)}</ul>
+            </>
+          ))}
+        </div>
+      </details>
+    </nav>
+  )}
+  <div class="doc-main"><slot /></div>
+  {hasToc && (
+    <nav class="toc" aria-label="On this page" data-pagefind-ignore>
+      <details open>
+        <summary>On this page</summary>
+        <div>
+          <h2>On this page</h2>
+          <ol>{toc.map((t) => <li class={`toc-d${t.depth}`}><a href={`#${t.id}`}>{t.text}</a></li>)}</ol>
+        </div>
+      </details>
+    </nav>
+  )}
+</div>

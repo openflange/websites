@@ -1,0 +1,72 @@
+---
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { loadSpecs, renderDoc, REPO_URL } from '../../../lib/spec.mjs';
+
+export function getStaticPaths() {
+  const specs = loadSpecs();
+  return specs.flatMap((spec, i) => {
+    const versions = spec.published ? spec.versions.map((v) => v.version) : ['v0.1'];
+    return versions.map((version) => ({ params: { name: spec.name, version }, props: { spec, version, index: i } }));
+  });
+}
+const { spec, version, index } = Astro.props;
+const specs = loadSpecs();
+const doc = spec.versions.find((v) => v.version === version) ?? null;
+const rendered = doc ? await renderDoc(doc) : null;
+const prev = specs[index - 1];
+const nextSpec = specs[index + 1];
+const href = (s) => `/specs/${s.name}/${s.latest?.version ?? 'v0.1'}/`;
+const sidebar = [
+  { title: 'Specifications', items: specs.map((s) => ({ href: href(s), label: s.title })) },
+  { title: 'Reference', items: [{ href: '/schemas/', label: 'Schemas' }, { href: '/conformance/', label: 'Conformance' }, { href: '/changelog/', label: 'Changelog' }] },
+];
+const title = doc?.title ?? spec.title;
+const status = doc?.status;
+const isLatest = !doc || spec.latest.version === version;
+---
+<Page title={`${title} ${version}`} description={doc?.summary || spec.summary} ogType="article">
+  <PageHead title={title} lead={doc?.summary || spec.summary} crumbs={[{ href: '/specs/', label: 'Specifications' }, { href: `/specs/${spec.name}/`, label: spec.title }, { label: version }]} />
+  <DocLayout sidebar={sidebar} toc={rendered?.toc ?? []} sidebarLabel="Specifications">
+    <div class="doc-banner" data-pagefind-ignore>
+      {doc
+        ? <Pill kind="maturity" status={status ?? 'experimental'} prefix="Maturity" />
+        : <Pill variant="draft" label="Draft not yet published" />}
+      <dl>
+        <div><dt>Identifier</dt><dd><code>openflange.org/{spec.name}/{version}</code></dd></div>
+        {doc?.updated && <div><dt>Updated</dt><dd class="num">{doc.updated}</dd></div>}
+        <div>
+          <dt>Version</dt>
+          <dd>
+            <nav aria-label="Versions of this specification" style="display:inline">
+              {(spec.published ? spec.versions.map((v) => v.version) : ['v0.1']).map((v, i) => (
+                <>{i > 0 && ' · '}<a href={`/specs/${spec.name}/${v}/`} aria-current={v === version ? 'page' : undefined}>{v}</a></>
+              ))}
+              {' · '}<a href={`/specs/${spec.name}/`}>all versions</a>
+            </nav>
+          </dd>
+        </div>
+      </dl>
+    </div>
+    {!isLatest && <div class="callout callout--warning" role="note"><p>You are reading {version}. The latest version is <a href={href(spec)}>{spec.latest.version}</a>.</p></div>}
+    {doc ? (
+      <article class="prose" set:html={rendered.html} />
+    ) : (
+      <div class="empty-state" data-spec-missing>
+        <Icon name="file" />
+        <h2>Draft not yet published</h2>
+        <p>The {version} draft of this specification was not in the specification repository when this site was built, so there is no normative text to show.</p>
+        <p><strong>What it will cover:</strong> {spec.summary}</p>
+        <p>The source will live at <code>specs/{spec.name}/{version}.md</code> in the <a href={REPO_URL} rel="noopener">spec repository</a>.</p>
+      </div>
+    )}
+    {doc && <p class="muted" style="font-size:var(--fs-sm);margin-top:2rem" data-pagefind-ignore>Source: <code>{doc.rel}</code> in the spec repository. Text licensed CC BY 4.0. Keywords such as <span class="rfc2119">MUST</span> and <span class="rfc2119">SHOULD</span> are used as defined in RFC 2119.</p>}
+    <nav class="pager" aria-label="Previous and next specification" data-pagefind-ignore>
+      {prev && <a rel="prev" href={href(prev)}><small>Previous</small>{prev.title}</a>}
+      {nextSpec ? <a rel="next" href={href(nextSpec)}><small>Next</small>{nextSpec.title}</a> : <a rel="next" href="/schemas/"><small>Next</small>Schemas</a>}
+    </nav>
+  </DocLayout>
+</Page>

@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+const { href, title, icon, kicker, as = 'h3', li = true } = Astro.props;
+const Tag = li ? 'li' : 'div';
+const H = as;
+---
+<Tag class="card">
+  {icon && <span class="card-icon"><Icon name={icon} /></span>}
+  {kicker && <span class="card-kicker">{kicker}</span>}
+  <H>{href ? <a class="card-link" href={href}>{title}</a> : title}</H>
+  <slot />
+  {Astro.slots.has('meta') && <div class="card-meta"><slot name="meta" /></div>}
+</Tag>
