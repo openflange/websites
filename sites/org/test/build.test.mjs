@@ -274,7 +274,7 @@ test('/ru/llms.txt: translated index whose links resolve and point at the same E
     assert.deepEqual(machine(txt), machine(read(b.out, 'llms.txt')));
     for (const l of links) if (l.endsWith('/')) assert.ok(l.startsWith('/ru/'), `ru/llms.txt: page link ${l} is the Russian page`);
   }
-  assert.match(read(full.out, '_headers'), /\/ru\/llms\.txt\n  Access-Control-Allow-Origin: \*/);
+  assert.match(read(full.out, '_headers'), /\/ru\/llms\.txt\n  Content-Type: text\/plain; charset=utf-8\n  Access-Control-Allow-Origin: \*/);
 });
 
 test('spec rendering (fixture repo): anchors, TOC, tables, code, callouts, RFC 2119, link rewriting', () => {
@@ -343,7 +343,7 @@ test('schemas are listed and served at /schemas/<file>', () => {
   assert.match(read(fx.out, 'schemas/index.html'), /href="\/schemas\/pipe-v0\.1\.schema\.json"/);
   assert.match(read(fx.out, 'schemas/index.html'), /Resolves on this site/);
   assert.match(read(none.out, 'schemas/index.html'), /No schemas published in this build/);
-  assert.match(read(full.out, '_headers'), /\/schemas\/\*\n  Content-Type: application\/schema\+json\n  Access-Control-Allow-Origin: \*/);
+  assert.match(read(full.out, '_headers'), /\/schemas\/\*\.json\n  Content-Type: application\/schema\+json\n  Access-Control-Allow-Origin: \*/);
 });
 
 test('empty spec repo: honest states on the specs index', () => {

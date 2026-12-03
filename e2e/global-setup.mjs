@@ -8,7 +8,9 @@ import { fileURLToPath } from 'node:url';
 import { serve } from '../scripts/serve.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const PORTS = { org: 4871, dev: 4872, com: 4873 };
+// E2E_PORT_BASE moves the three servers (e.g. to run a second checkout's suite at the same time).
+const BASE = Number(process.env.E2E_PORT_BASE) || 4871;
+export const PORTS = { org: BASE, dev: BASE + 1, com: BASE + 2 };
 
 function build(site, env = {}) {
   const r = spawnSync('pnpm', ['run', 'build'], { cwd: path.join(root, 'sites', site), env: { ...process.env, ...env }, encoding: 'utf8' });
@@ -16,6 +18,7 @@ function build(site, env = {}) {
 }
 
 export default async function globalSetup() {
+  if (process.env.E2E_LIVE === '1') return undefined; // specs that honour E2E_LIVE talk to production: nothing to build or serve
   for (const s of ['org', 'dev']) if (!fs.existsSync(path.join(root, 'sites', s, 'dist/index.html'))) build(s);
   const comOut = path.join(root, 'sites/com/.test-dist/e2e');
   build('com', { OUT_DIR: comOut, REGISTRY_INDEX: path.join(root, 'sites/com/.test-dist/none.json'), ALLOW_SAMPLE_INDEX: '1' });

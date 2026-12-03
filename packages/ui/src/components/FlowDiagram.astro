@@ -1,9 +1,15 @@
 ---
 import { useUi } from '../lib/ui-i18n.mjs';
+import { layoutVertical, V_SUB_LH } from './diagram-layout.mjs';
 const ui = useUi(Astro);
-// Data-driven box-and-arrow diagram rendered as a theme-aware inline SVG.
-// nodes: [{id,x,y,w,h,title,sub,tone,inPort,outPort,shape}]  edges: [{from,to,label,tone,dashed,anim,fromSide,toSide}]
-const { id, width, height, nodes, edges = [], title, caption, minWidth, canvas = false, bare = false } = Astro.props;
+// Data-driven box-and-arrow diagram rendered as two theme-aware inline SVGs from ONE description:
+// a horizontal one (the x/y/w/h given per node) and a top-to-bottom one for narrow containers
+// (derived by layoutVertical; `vertical` optionally groups nodes into rows). CSS shows one of them:
+// see `.dg-switch` in components.css. No JavaScript; both SVGs reserve their aspect ratio.
+// nodes: [{id,x,y,w,h,title,sub,tone,inPort,outPort,shape,v}]  edges: [{from,to,label,tone,dashed,anim,fromSide,toSide,v}]
+const { id, width, height, nodes, edges = [], title, caption, minWidth, canvas = false, bare = false, vertical } = Astro.props;
+const V = layoutVertical(nodes, edges, vertical);
+const vid = `${id}-v`;
 const byId = Object.fromEntries(nodes.map((n) => [n.id, { h: 56, w: 160, ...n }]));
 const c = (n) => ({ cx: n.x + n.w / 2, cy: n.y + n.h / 2 });
 const anchor = (n, side) => {
@@ -31,8 +37,8 @@ const paths = edges.map((e) => {
 });
 const Wrap = bare ? 'div' : 'figure';
 ---
-<Wrap class:list={[!bare && 'diagram']} style={minWidth ? `--diagram-min:${minWidth}` : undefined}>
-  <div class="diagram-scroll" tabindex={bare ? undefined : '0'} role={bare ? undefined : 'group'} aria-label={bare ? undefined : `${ui.t('docs.diagram')}: ${title}`}>
+<Wrap class:list={[!bare && 'diagram', 'dg-switch']} style={minWidth ? `--diagram-min:${minWidth}` : undefined}>
+  <div class="diagram-scroll dg-variant dg-variant--h" tabindex={bare ? undefined : '0'} role={bare ? undefined : 'group'} aria-label={bare ? undefined : `${ui.t('docs.diagram')}: ${title}`}>
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-labelledby={`${id}-t`}>
       <title id={`${id}-t`}>{title}</title>
       <defs>
@@ -63,6 +69,37 @@ const Wrap = bare ? 'div' : 'figure';
         );
       })}
       <slot />
+    </svg>
+  </div>
+  <div class="dg-variant dg-variant--v">
+    <svg class="dg-v" viewBox={`0 0 ${V.width} ${V.height}`} width={V.width} height={V.height} role="img" aria-labelledby={`${vid}-t`}>
+      <title id={`${vid}-t`}>{title}</title>
+      <defs>
+        <marker id={`${vid}-arr`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow" /></marker>
+        <marker id={`${vid}-arr-a`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker>
+        {canvas && <pattern id={`${vid}-dots`} width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1" fill="var(--border-strong)" opacity="0.55" /></pattern>}
+      </defs>
+      {canvas && <rect x="0.5" y="0.5" width={V.width - 1} height={V.height - 1} rx="12" fill={`url(#${vid}-dots)`} stroke="var(--border)" />}
+      {V.paths.map((p) => (
+        <g>
+          <path d={p.d} class:list={['dg-edge', p.tone === 'accent' && 'dg-edge--accent', p.dashed && 'dg-edge--dashed']} marker-end={`url(#${vid}-arr${p.tone === 'accent' ? '-a' : ''})`} />
+          {p.anim && <path d={p.d} class="dg-edge dg-edge--accent flow-anim" stroke-width="2.5" stroke-linecap="round" />}
+          {p.labelLines.length > 0 && p.lx != null && (
+            <text text-anchor="middle" class="dg-label dg-halo">
+              {p.labelLines.map((line, i) => <tspan x={p.lx} y={p.ly + 5 - ((p.labelLines.length - 1) * V_SUB_LH) / 2 + i * V_SUB_LH}>{line}</tspan>)}
+            </text>
+          )}
+        </g>
+      ))}
+      {V.nodes.map((n) => (
+        <g>
+          <rect x={n.x} y={n.y} width={n.w} height={n.h} rx={n.shape === 'pill' ? Math.min(n.h / 2, 24) : 9} class:list={['dg-box', n.tone && `dg-box--${n.tone}`]} />
+          <text text-anchor="middle" class="dg-title">{n.titleLines.map((line, i) => <tspan x={n.cx} y={n.titleY[i]}>{line}</tspan>)}</text>
+          {n.subLines.length > 0 && <text text-anchor="middle" class="dg-sub">{n.subLines.map((line, i) => <tspan x={n.cx} y={n.subY[i]}>{line}</tspan>)}</text>}
+          {n.inPort && <><circle cx={n.cx} cy={n.y} r="5" class="dg-port" /><text x={n.cx} y={n.y + 21} text-anchor="middle" class="dg-sub">{n.inPort}</text></>}
+          {n.outPort && <><circle cx={n.cx} cy={n.y + n.h} r="5" class="dg-port" /><text x={n.cx} y={n.y + n.h - 10} text-anchor="middle" class="dg-sub">{n.outPort}</text></>}
+        </g>
+      ))}
     </svg>
   </div>
   {caption && !bare && <figcaption>{caption}</figcaption>}

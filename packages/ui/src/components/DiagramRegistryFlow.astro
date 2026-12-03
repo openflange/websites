@@ -13,9 +13,11 @@ const nodes = [
 ];
 const edges = [
   { from: 'pr', to: 'val' }, { from: 'val', to: 'main' }, { from: 'main', to: 'build', tone: 'accent' },
-  { from: 'build', to: 'pages' }, { from: 'build', to: 'index' }, { from: 'build', to: 'pf' },
+  { from: 'build', to: 'pages', v: { rail: true } }, { from: 'build', to: 'index', v: { rail: true } }, { from: 'build', to: 'pf', v: { rail: true } },
 ];
+// Narrow layout: the four steps stacked, then the build forks down a rail to its three outputs.
+const vertical = [['pr'], ['val'], ['main'], { ids: ['build'], gap: 14 }, { ids: ['pages'], indent: 38, gap: 10 }, { ids: ['index'], indent: 38, gap: 10 }, { ids: ['pf'], indent: 38 }];
 ---
-<FlowDiagram id="regflow" width={960} height={240} nodes={nodes} edges={edges} minWidth="46rem"
+<FlowDiagram id="regflow" width={960} height={240} nodes={nodes} edges={edges} minWidth="46rem" vertical={vertical}
   title={t('diagram.reg.title')}
   caption={t('diagram.reg.caption')} />

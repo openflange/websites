@@ -168,7 +168,7 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 /* ---------- Code ---------- */
 .codeblock { margin: 0 0 1.25rem; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--code-bg); overflow: hidden; }
 .codeblock-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 2.25rem; padding: 0 0.4rem 0 0.9rem; border-bottom: 1px solid var(--border); background: var(--surface-2); font: 500 var(--fs-xs) / 1 var(--font-mono); color: var(--muted); }
-.codeblock-head .lang { text-transform: lowercase; letter-spacing: 0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.codeblock-head .lang { letter-spacing: 0.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .codeblock pre { margin: 0; border: 0; border-radius: 0; background: transparent !important; }
 .copy-btn { display: inline-flex; align-items: center; gap: 0.35rem; font: 500 var(--fs-xs) / 1 var(--font-text); color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: var(--r-sm); padding: 0.35rem 0.55rem; cursor: pointer; min-height: 1.75rem; }
 .copy-btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface); }
@@ -275,6 +275,29 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 .dg-port { fill: var(--surface); stroke: var(--accent); stroke-width: 1.5; }
 @keyframes of-flow { to { stroke-dashoffset: -40; } }
 .flow-anim { stroke-dasharray: 3 17; animation: of-flow 1.6s linear infinite; }
+/* Two layouts per diagram: horizontal (wide) and top-to-bottom (narrow). The component's own wrapper is the
+   query container, so a diagram adapts to its column. The narrow layout applies on small screens (below the
+   1000px layout breakpoint) when the container is at most 720px wide; `display: none` also hides the inactive
+   SVG from assistive technology. Each SVG carries width/height, so its aspect ratio is reserved (no shift). */
+.dg-switch { container: dg / inline-size; }
+.dg-variant--v { display: none; }
+.dg-variant svg { display: block; width: 100%; height: auto; }
+.dg-switch .dg-variant--v svg { min-width: 0; max-width: 24rem; margin-inline: auto; }
+@media (max-width: 999.98px) {
+  @container dg (max-width: 720px) {
+    .dg-variant--h { display: none; }
+    .dg-variant--v { display: block; }
+  }
+}
+@supports not (container-type: inline-size) {
+  @media (max-width: 760px) { .dg-variant--h { display: none; } .dg-variant--v { display: block; } }
+}
+/* The narrow SVGs are drawn at about 1:1 on a 320px phone: larger type than the wide ones. */
+.dg-v .dg-title { font-size: 16px; }
+.dg-v .dg-sub, .dg-v .dg-label { font-size: 14.5px; }
+.dg-halo { paint-order: stroke; stroke: var(--dg-bg, var(--surface)); stroke-width: 6px; stroke-linejoin: round; }
+div.dg-switch { --dg-bg: var(--bg); }
+.flange-hero svg { display: block; width: 100%; height: auto; }
 
 /* ---------- Definition grid, pager ---------- */
 .dl-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.5rem 1.5rem; margin: 0 0 1rem; }
@@ -316,4 +339,3 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 @media (min-width: 1241px) { .header-row { flex-wrap: nowrap; } .site-nav ul { flex-wrap: nowrap; } .site-nav a { white-space: nowrap; padding-inline: 0.55rem; } .brand { flex: none; } }
 @media (min-width: 1241px) and (max-width: 1500px) { html[lang='ru'] .site-nav a { font-size: 0.82rem; padding-inline: 0.42rem; } html[lang='ru'] .brand-site { display: none; } .site-nav { gap: 0.5rem; } .header-row { gap: 0.5rem 0.75rem; } }
 html[lang='ru'] .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
-

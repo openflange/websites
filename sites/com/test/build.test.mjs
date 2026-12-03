@@ -104,7 +104,8 @@ test('portable index is published byte-for-byte with CORS headers', () => {
   assert.equal(read(less.out, 'index.ndjson'), fs.readFileSync(path.join(tmp, 'reduced/index.ndjson'), 'utf8'));
   assert.equal(read(sample.out, 'index.ndjson').trim().split('\n').length, sampleIndex.pipes.length);
   const headers = read(sample.out, '_headers');
-  for (const p of ['/index.json', '/index.ndjson', '/llms.txt', '/ru/llms.txt', '/pagefind/*']) assert.match(headers, new RegExp(`${p.replace(/[.*/]/g, '\\$&')}\\n  Access-Control-Allow-Origin: \\*`), p);
+  for (const p of ['/index.json', '/index.ndjson', '/llms.txt', '/ru/llms.txt', '/pagefind/*']) assert.match(headers, new RegExp(`${p.replace(/[.*/]/g, '\\$&')}\\n(?:  Content-Type: [^\\n]+\\n)?  Access-Control-Allow-Origin: \\*`), p);
+  assert.match(headers, /\/index\.ndjson\n  Content-Type: application\/x-ndjson/);
   assert.match(headers, /\/_astro\/\*\n  Cache-Control: public, max-age=31536000, immutable/);
 });
 

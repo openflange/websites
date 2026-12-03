@@ -7,11 +7,20 @@ const H = rows * rowH + 40;
 const boxX = 290, boxW = 220, W = 800;
 const y = (i, n) => H / 2 + (i - (n - 1) / 2) * rowH;
 import { useUi } from '../lib/ui-i18n.mjs';
+import { VW } from './diagram-layout.mjs';
 const { t } = useUi(Astro);
+const meta = (p) => [p.kind, p.required ? null : 'optional'].filter(Boolean).join(' · ');
+// Narrow variant, top to bottom: inputs listed above the pipe, outputs below it. Each port has its own row
+// and its own vertical line; rows step sideways so no line crosses another port's label ("staircase").
+const rh = 44, step = 18, x0 = 14, vBoxH = 64;
+const vIn = inputs.map((p, i) => ({ ...p, x: x0 + i * step, y: 6 + i * rh }));
+const vBoxY = 6 + inputs.length * rh + (inputs.length ? 14 : 0);
+const vOut = outputs.map((p, j) => ({ ...p, x: x0 + (outputs.length - 1 - j) * step, y: vBoxY + vBoxH + 24 + j * rh }));
+const VH = vBoxY + vBoxH + (outputs.length ? 24 + outputs.length * rh - 4 : 6);
 const desc = t('diagram.ports.desc', { name, inputs: inputs.length ? inputs.map((p) => p.name).join(', ') : t('diagram.ports.noInputs'), outputs: outputs.length ? outputs.map((p) => p.name).join(', ') : t('diagram.ports.noOutputs') });
 ---
-<figure class="diagram" style="--diagram-min:34rem">
-  <div class="diagram-scroll" tabindex="0" role="group" aria-label={t('diagram.ports.label')}>
+<figure class="diagram dg-switch" style="--diagram-min:34rem">
+  <div class="diagram-scroll dg-variant dg-variant--h" tabindex="0" role="group" aria-label={t('diagram.ports.label')}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby={`${id}-t`}>
       <title id={`${id}-t`}>{desc}</title>
       <defs><marker id={`${id}-arr`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker></defs>
@@ -31,6 +40,31 @@ const desc = t('diagram.ports.desc', { name, inputs: inputs.length ? inputs.map(
           <circle cx={boxX + boxW} cy={y(i, outputs.length)} r="5" class="dg-port" />
           <text x={W - 146} y={y(i, outputs.length) - 2} class="dg-title">{p.name}</text>
           <text x={W - 146} y={y(i, outputs.length) + 13} class="dg-sub">{[p.kind, p.required ? null : 'optional'].filter(Boolean).join(' · ')}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <div class="dg-variant dg-variant--v">
+    <svg class="dg-v" viewBox={`0 0 ${VW} ${VH}`} width={VW} height={VH} role="img" aria-labelledby={`${id}-v-t`}>
+      <title id={`${id}-v-t`}>{desc}</title>
+      <defs><marker id={`${id}-v-arr`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker></defs>
+      <rect x="4" y={vBoxY} width={VW - 8} height={vBoxH} rx="12" class="dg-box dg-box--accent" />
+      <text x={VW / 2} y={vBoxY + vBoxH / 2 + 5.5} text-anchor="middle" class="dg-title">{name}</text>
+      {vIn.map((p) => (
+        <g>
+          <path d={`M${p.x},${p.y + 10} V${vBoxY - 8}`} class:list={['dg-edge dg-edge--accent', !p.required && 'dg-edge--dashed']} marker-end={`url(#${id}-v-arr)`} />
+          <circle cx={p.x} cy={p.y + 10} r="3.5" class="dg-arrow dg-arrow--accent" />
+          <circle cx={p.x} cy={vBoxY} r="5" class="dg-port" />
+          <text x={p.x + 12} y={p.y + 15.5} class="dg-title">{p.name}</text>
+          <text x={p.x + 12} y={p.y + 33} class="dg-sub">{meta(p)}</text>
+        </g>
+      ))}
+      {vOut.map((p) => (
+        <g>
+          <path d={`M${p.x},${vBoxY + vBoxH + 5} V${p.y + 12}`} class:list={['dg-edge dg-edge--accent', !p.required && 'dg-edge--dashed']} marker-end={`url(#${id}-v-arr)`} />
+          <circle cx={p.x} cy={vBoxY + vBoxH} r="5" class="dg-port" />
+          <text x={p.x + 12} y={p.y + 15.5} class="dg-title">{p.name}</text>
+          <text x={p.x + 12} y={p.y + 33} class="dg-sub">{meta(p)}</text>
         </g>
       ))}
     </svg>

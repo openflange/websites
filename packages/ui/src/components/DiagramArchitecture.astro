@@ -18,12 +18,19 @@ const edges = [
   { from: 'datatug', to: 'sdk', label: t('diagram.arch.imports') },
   { from: 'other', to: 'spec', label: t('diagram.arch.implements'), dashed: true, fromSide: 't', toSide: 'r' },
   { from: 'registry', to: 'spec', label: t('diagram.arch.indexes') },
-  { from: 'sdk', to: 'native', fromSide: 'b', toSide: 't' },
-  { from: 'sdk', to: 'sub', fromSide: 'b', toSide: 't' },
-  { from: 'sdk', to: 'http', fromSide: 'b', toSide: 't' },
-  { from: 'sdk', to: 'comp', fromSide: 'b', toSide: 't' },
+  { from: 'sdk', to: 'native', fromSide: 'b', toSide: 't', v: { rail: true } },
+  { from: 'sdk', to: 'sub', fromSide: 'b', toSide: 't', v: { rail: true } },
+  { from: 'sdk', to: 'http', fromSide: 'b', toSide: 't', v: { rail: true } },
+  { from: 'sdk', to: 'comp', fromSide: 'b', toSide: 't', v: { rail: true } },
+];
+// Narrow layout, top to bottom: the registry and other tools point down at the specification; the SDK
+// (and DataTug through it) point up at it; the SDK forks down a rail to the four ways it runs a pipe.
+const vertical = [
+  ['registry', 'other'], ['spec'], ['sdk'],
+  { ids: ['datatug'], indent: 38, gap: 14 },
+  { ids: ['native'], indent: 38, gap: 10 }, { ids: ['sub'], indent: 38, gap: 10 }, { ids: ['http'], indent: 38, gap: 10 }, { ids: ['comp'], indent: 38 },
 ];
 ---
-<FlowDiagram id="arch" width={880} height={334} nodes={nodes} edges={edges} minWidth="44rem"
+<FlowDiagram id="arch" width={880} height={334} nodes={nodes} edges={edges} minWidth="44rem" vertical={vertical}
   title={t('diagram.arch.title')}
   caption={t('diagram.arch.caption')} />

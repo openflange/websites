@@ -1,0 +1,21 @@
+---
+// The flange itself (hub, two mating plates, gasket, bolts, outlet tube), drawn once in the coordinates of
+// the horizontal hero and reused, rotated, by the vertical one. `prefix` keeps the gradient id unique per SVG.
+const { prefix, transform } = Astro.props;
+---
+<g transform={transform}>
+  <rect x="282" y="172" width="20" height="96" rx="5" fill="var(--metal-2)" />
+  <rect x="338" y="190" width="18" height="60" rx="5" fill="var(--metal-2)" />
+  <rect x="356" y="200" width="56" height="40" fill={`url(#${prefix}-tube)`} />
+  <path d="M358,220 H410" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" class="flow-anim" opacity="0.9" fill="none" />
+  <rect x="298" y="146" width="19" height="148" rx="5" fill="var(--metal-1)" />
+  <rect x="323" y="146" width="19" height="148" rx="5" fill="var(--metal-1)" />
+  <rect x="317" y="150" width="6" height="140" fill="var(--accent)" />
+  {[160, 272].map((y) => (
+    <g>
+      <rect x="290" y={y - 4} width="60" height="8" rx="2" fill="var(--metal-2)" />
+      <rect x="286" y={y - 7} width="9" height="14" rx="2.5" fill="var(--metal-1)" />
+      <rect x="345" y={y - 7} width="9" height="14" rx="2.5" fill="var(--metal-1)" />
+    </g>
+  ))}
+</g>

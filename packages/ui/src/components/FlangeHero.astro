@@ -1,8 +1,10 @@
 ---
 import { useUi } from '../lib/ui-i18n.mjs';
+import FlangeJoint from './FlangeJoint.astro';
 const { t } = useUi(Astro);
 // Hero illustration: different pipes (R, Go, SQL, Python, HTTP, LLM) meet one standard flange
 // and continue as a single pipeline. CSS/SVG only; the flow animation pauses under reduced motion.
+// Drawn twice: left-to-right for wide containers, top-to-bottom for narrow ones (see `.dg-switch` in components.css).
 const sources = [
   { label: 'R', lang: 'r' }, { label: 'Go', lang: 'go' }, { label: 'SQL', lang: 'sql' },
   { label: 'Python', lang: 'python' }, { label: 'HTTP', lang: 'http' }, { label: 'LLM', lang: 'llm' },
@@ -14,8 +16,19 @@ const sources = [
     : `M110,${cy} H168 Q188,${cy} 188,${cy + (Y > cy ? 20 : -20)} V${Y + (Y > cy ? -20 : 20)} Q188,${Y} 208,${Y} H284`;
   return { ...s, cy, Y, d, w: 5 + (i % 3) * 1.5 };
 });
+// Vertical variant: the six sources as two staggered rows of chips at the top, their tubes running down
+// (the first row passes between the chips of the second) into the same flange, rotated a quarter turn.
+const VW = 268, FX = 114; // viewBox width; x of the flange axis (left of centre: the labels sit to its right)
+const vSources = sources.map((s, i) => {
+  const row = i < 3 ? 0 : 1;
+  const cx = 34 + (i % 3) * 80 + row * 40;
+  return { ...s, row, cx, y: 2 + row * 46 };
+});
+[...vSources].sort((a, b) => a.cx - b.cx).forEach((s, k) => { s.X = FX + (k - 2.5) * 14; });
+for (const s of vSources) s.d = `M${s.cx},${s.y + 34} V98 C${s.cx},146 ${s.X},128 ${s.X},178`;
 ---
-<div class="flange-hero">
+<div class="flange-hero dg-switch">
+  <div class="dg-variant dg-variant--h">
   <svg viewBox="0 0 760 440" width="760" height="440" role="img" aria-labelledby="fh-t">
     <title id="fh-t">{t('diagram.hero.title')}</title>
     <defs>
@@ -34,21 +47,7 @@ const sources = [
       </g>
     ))}
 
-    <!-- the flange: hub, two mating plates, gasket, bolts -->
-    <rect x="282" y="172" width="20" height="96" rx="5" fill="var(--metal-2)" />
-    <rect x="338" y="190" width="18" height="60" rx="5" fill="var(--metal-2)" />
-    <rect x="356" y="200" width="56" height="40" fill="url(#fh-tube)" />
-    <path d="M358,220 H410" stroke="var(--bg)" stroke-width="3" stroke-linecap="round" class="flow-anim" opacity="0.9" fill="none" />
-    <rect x="298" y="146" width="19" height="148" rx="5" fill="var(--metal-1)" />
-    <rect x="323" y="146" width="19" height="148" rx="5" fill="var(--metal-1)" />
-    <rect x="317" y="150" width="6" height="140" fill="var(--accent)" />
-    {[160, 272].map((y) => (
-      <g>
-        <rect x="290" y={y - 4} width="60" height="8" rx="2" fill="var(--metal-2)" />
-        <rect x="286" y={y - 7} width="9" height="14" rx="2.5" fill="var(--metal-1)" />
-        <rect x="345" y={y - 7} width="9" height="14" rx="2.5" fill="var(--metal-1)" />
-      </g>
-    ))}
+    <FlangeJoint prefix="fh" />
     <text x="320" y="128" text-anchor="middle" style="font:700 15px var(--font-display);fill:var(--ink);letter-spacing:-0.01em">{t('diagram.hero.contract')}</text>
     <text x="320" y="320" text-anchor="middle" style="font:500 12.5px var(--font-mono);fill:var(--muted)">OPENFLANGE.md</text>
 
@@ -70,7 +69,48 @@ const sources = [
     <rect x="642" y="300" width="114" height="38" rx="19" class="dg-box dg-box--ghost" />
     <text x="699" y="324" text-anchor="middle" style="font:500 12.5px var(--font-mono);fill:var(--muted)">normalized</text>
   </svg>
+  </div>
+  <div class="dg-variant dg-variant--v">
+  <svg class="dg-v" viewBox={`0 0 ${VW} 506`} width={VW} height="506" role="img" aria-labelledby="fh-v-t">
+    <title id="fh-v-t">{t('diagram.hero.title')}</title>
+    <defs>
+      <linearGradient id="fh-v-tube" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="var(--accent)" /><stop offset="1" stop-color="var(--accent-2)" />
+      </linearGradient>
+      <marker id="fh-v-arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" fill="var(--accent)" /></marker>
+    </defs>
+
+    {vSources.map((s) => (
+      <g style={`--c:var(--lang-${s.lang})`}>
+        <path d={s.d} fill="none" stroke="var(--c)" stroke-width={s.w} stroke-linecap="round" opacity="0.9" />
+        <path d={s.d} fill="none" stroke="var(--bg)" stroke-width={Math.max(1.5, s.w - 3.5)} stroke-linecap="round" class="flow-anim" opacity="0.85" />
+        <rect x={s.cx - 32} y={s.y} width="64" height="34" rx="9" fill="color-mix(in oklab, var(--c) 12%, var(--surface))" stroke="var(--c)" stroke-width="1.5" />
+        <text x={s.cx} y={s.y + 22} text-anchor="middle" style="font:600 14.5px var(--font-mono);fill:var(--c)">{s.label}</text>
+      </g>
+    ))}
+
+    <!-- the same flange, rotated: (x, y) -> (FX + 220 - y, x - 106) -->
+    <FlangeJoint prefix="fh-v" transform={`translate(${FX + 220} -106) rotate(90)`} />
+    <text x={FX + 32} y="270" style="font:700 15.5px var(--font-display);fill:var(--ink);letter-spacing:-0.01em">{t('diagram.hero.contract')}</text>
+    <text x={FX + 32} y="291" style="font:500 14.5px var(--font-mono);fill:var(--muted)">OPENFLANGE.md</text>
+
+    <!-- the pipeline below the flange: lowercase forks to mask -> masked and to normalized -->
+    <g fill="none" stroke="var(--accent)" stroke-width="2">
+      <path d={`M${FX},354 C${FX},380 62,358 62,378 V391`} marker-end="url(#fh-v-arr)" />
+      <path d="M62,442 V461" marker-end="url(#fh-v-arr)" />
+      <path d={`M${FX},354 C${FX},386 196,372 196,404 V461`} marker-end="url(#fh-v-arr)" />
+    </g>
+    <g fill="none" stroke="var(--accent-2)" stroke-width="3" stroke-linecap="round" class="flow-anim">
+      <path d={`M${FX},354 C${FX},380 62,358 62,378 V388`} /><path d={`M${FX},354 C${FX},386 196,372 196,404 V458`} />
+    </g>
+    <rect x={FX - 58} y="306" width="116" height="48" rx="10" class="dg-box dg-box--accent" stroke-width="1.5" />
+    <text x={FX} y="335.5" text-anchor="middle" style="font:600 16px var(--font-text);fill:var(--ink)">lowercase</text>
+    <rect x="12" y="394" width="100" height="48" rx="10" class="dg-box dg-box--accent" stroke-width="1.5" />
+    <text x="62" y="423.5" text-anchor="middle" style="font:600 16px var(--font-text);fill:var(--ink)">mask</text>
+    <rect x="12" y="464" width="100" height="38" rx="19" class="dg-box dg-box--ghost" />
+    <text x="62" y="488" text-anchor="middle" style="font:500 14.5px var(--font-mono);fill:var(--muted)">masked</text>
+    <rect x="136" y="464" width="120" height="38" rx="19" class="dg-box dg-box--ghost" />
+    <text x="196" y="488" text-anchor="middle" style="font:500 14.5px var(--font-mono);fill:var(--muted)">normalized</text>
+  </svg>
+  </div>
 </div>
-<style>
-  .flange-hero svg { display: block; width: 100%; height: auto; }
-</style>
