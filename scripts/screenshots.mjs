@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Full-page screenshots of key pages (light + dark, 1440px + 390px) into docs/screenshots/.
+// Full-page screenshots of key pages (light + dark, 1440px + 390px) into docs/screenshots-full/.
 // Needs built sites (pnpm build) and Playwright Chromium. Usage: node scripts/screenshots.mjs [filter]
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { serve } from './serve.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const out = path.join(root, 'docs/screenshots');
+const out = path.join(root, 'docs/screenshots-full');
 const firstPipe = (() => {
   try { const d = fs.readdirSync(path.join(root, 'sites/com/dist/pipes')); const p = d[0]; return `/pipes/${p}/${fs.readdirSync(path.join(root, 'sites/com/dist/pipes', p))[0]}/`; } catch { return null; }
 })();
