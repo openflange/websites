@@ -75,7 +75,8 @@ export async function renderMarkdown(source, options = {}) {
         const inner = this.parser.parseInline(tokens);
         const id = slugger.slug(text) || 'section';
         if (depth >= 2 && depth <= tocDepth) toc.push({ depth, id, text });
-        if (depth === 1) return `<h1 id="${id}">${inner}</h1>\n`;
+        // The page supplies the single <h1>; any further top-level heading in the body is demoted.
+        if (depth === 1) { depth = 2; toc.push({ depth, id, text }); }
         return `<h${depth} id="${id}">${inner} <a class="anchor" href="#${id}" data-copy-link aria-label="Link to section: ${escapeHtml(text)}">#</a></h${depth}>\n`;
       },
       code({ text, lang }) {
