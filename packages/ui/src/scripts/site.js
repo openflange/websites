@@ -7,7 +7,7 @@ const root = doc.documentElement;
 let STR = {};
 try { STR = JSON.parse(doc.getElementById('of-i18n')?.textContent || '{}'); } catch {}
 const tr = (key, vars = {}) => String(STR[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-for (const el of doc.querySelectorAll('[data-copy-label]')) if (STR.copy) el.textContent = STR.copy;
+if (STR.copy && STR.copy !== 'Copy') for (const el of doc.querySelectorAll('[data-copy-label]')) if (el.textContent !== STR.copy) el.textContent = STR.copy;
 
 /* ---- theme: light / dark / system (default). The inline head script has already applied a stored choice. ---- */
 const themeGroup = doc.querySelector('[data-theme-switch]');
@@ -67,7 +67,7 @@ async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 if (navigator.clipboard) {
-  for (const b of doc.querySelectorAll('[data-copy]')) b.hidden = false;
+  // copy buttons are revealed by html[data-clip] (set in the inline head script), not node by node
   doc.addEventListener('click', async (e) => {
     const btn = e.target.closest?.('[data-copy]');
     if (btn) {
@@ -102,10 +102,13 @@ const tocLinks = [...doc.querySelectorAll('.toc a[href^="#"]')];
 if (tocLinks.length) {
   const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
   const heads = [...byId.keys()].map((id) => doc.getElementById(id)).filter(Boolean);
+  let current = null;
   const mark = () => {
     let active = heads[0];
     for (const h of heads) if (h.getBoundingClientRect().top <= 120) active = h;
-    for (const a of tocLinks) a.removeAttribute('aria-current');
+    if (active === current) return;
+    if (current) byId.get(current.id)?.removeAttribute('aria-current');
+    current = active;
     if (active) byId.get(active.id)?.setAttribute('aria-current', 'location');
   };
   let ticking = false;
@@ -114,7 +117,7 @@ if (tocLinks.length) {
     ticking = true;
     requestAnimationFrame(() => { ticking = false; mark(); });
   }, { passive: true });
-  mark();
+  requestAnimationFrame(mark);
 }
 
 /* ---- site search ---- */
@@ -185,6 +188,16 @@ if (dialog && typeof dialog.showModal === 'function') {
   input.addEventListener('input', () => {
     clearTimeout(timer);
     timer = setTimeout(() => render(input.value.trim()), 120);
+  });
+  // Escape always closes (a search input would otherwise only clear itself first); Tab cycles inside the dialog.
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); dialog.close(); return; }
+    if (e.key !== 'Tab') return;
+    const f = [...dialog.querySelectorAll('input, button, a[href]')].filter((el) => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && doc.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && doc.activeElement === last) { e.preventDefault(); first.focus(); }
   });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); list.querySelector('a')?.focus(); }

@@ -23,7 +23,6 @@
 .icon-btn .icon { width: 1.2rem; height: 1.2rem; }
 /* Theme: compact segmented control, light / dark / system. Lives in the nav container so it moves into the mobile menu. */
 .theme-switch { display: inline-flex; align-items: center; gap: 1px; padding: 2px; border: 1px solid var(--border-strong); border-radius: var(--r-pill); background: var(--bg-soft); height: 28px; flex: none; }
-.theme-switch[hidden] { display: none; }
 .theme-switch button { display: grid; place-items: center; width: 26px; height: 22px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--muted); cursor: pointer; padding: 0; }
 .theme-switch button:hover { color: var(--text); }
 .theme-switch button[aria-checked='true'] { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--border-strong), var(--shadow-1); }
@@ -35,10 +34,10 @@
 .nav-toggle { display: none; }
 @media (max-width: 480px) { .pill { white-space: normal; border-radius: var(--r-md); } }
 @media (max-width: 480px) { .brand-site { display: none; } .header-row { gap: 0.25rem; } }
-@media (max-width: 920px) { .lang-switch li:has(a[aria-current]) { display: none; } .lang-switch a { min-width: 2.75rem; height: 2.75rem; font-size: var(--fs-sm); } .theme-switch { align-self: flex-start; height: 48px; margin: 0.6rem 0 0 0.5rem; padding: 3px; } .theme-switch button { width: 44px; height: 40px; } .theme-switch .icon { width: 18px; height: 18px; } }
-@media (max-width: 920px) {
-  .site-header[data-js] .nav-toggle { display: inline-flex; }
-  .site-header[data-js] .site-nav:not([data-open]) { display: none; }
+@media (max-width: 1240px) { .lang-switch li:has(a[aria-current]) { display: none; } .lang-switch a { min-width: 2.75rem; height: 2.75rem; font-size: var(--fs-sm); } .theme-switch { align-self: flex-start; height: 48px; margin: 0.6rem 0 0 0.5rem; padding: 3px; } .theme-switch button { width: 44px; height: 40px; } .theme-switch .icon { width: 18px; height: 18px; } }
+@media (max-width: 1240px) {
+  html[data-js] .nav-toggle { display: inline-flex; }
+  html[data-js] .site-nav:not([data-open]) { display: none; }
   .site-nav { order: 10; flex-basis: 100%; flex-direction: column; align-items: stretch; padding-bottom: 0.9rem; }
   .site-nav ul { flex-direction: column; }
   .site-nav a { display: block; padding: 0.7rem 0.7rem; font-size: var(--fs-base); }
@@ -50,7 +49,7 @@
 .search-trigger:hover { border-color: var(--accent); color: var(--text); }
 .search-trigger span { margin-right: auto; }
 kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; padding: 0.2rem 0.35rem; color: var(--muted); background: var(--surface-2); }
-@media (max-width: 920px) { .search-trigger { min-width: 0; width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0; border-color: transparent; background: transparent; } .search-trigger span, .search-trigger kbd { display: none; } .icon-btn { width: 2.75rem; height: 2.75rem; } }
+@media (max-width: 1500px) { .search-trigger { min-width: 0; width: 2.75rem; min-height: 2.75rem; justify-content: center; padding: 0; border-color: transparent; background: transparent; } .search-trigger span, .search-trigger kbd { display: none; } .icon-btn { width: 2.75rem; height: 2.75rem; } }
 .search-dialog { width: min(40rem, calc(100vw - 1.5rem)); max-height: min(34rem, calc(100vh - 6rem)); margin-top: 4.5rem; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-lg); background: var(--surface); color: var(--text); box-shadow: var(--shadow-3); overflow: hidden; }
 .search-dialog[open] { display: flex; flex-direction: column; }
 .search-dialog::backdrop { background: light-dark(rgb(13 22 36 / 0.45), rgb(0 0 0 / 0.65)); backdrop-filter: blur(3px); }
@@ -313,3 +312,8 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 .footer-legal { margin-top: var(--s-6); padding-top: var(--s-5); border-top: 1px solid var(--border); display: grid; gap: 0.35rem; font-size: var(--fs-xs); }
 .footer-legal p { margin: 0; max-width: 60rem; }
 .footer-legal a { text-decoration: underline; }
+/* Desktop header stays on one row in both languages (Russian labels are longer). */
+@media (min-width: 1241px) { .header-row { flex-wrap: nowrap; } .site-nav ul { flex-wrap: nowrap; } .site-nav a { white-space: nowrap; padding-inline: 0.55rem; } .brand { flex: none; } }
+@media (min-width: 1241px) and (max-width: 1500px) { html[lang='ru'] .site-nav a { font-size: 0.82rem; padding-inline: 0.42rem; } html[lang='ru'] .brand-site { display: none; } .site-nav { gap: 0.5rem; } .header-row { gap: 0.5rem 0.75rem; } }
+html[lang='ru'] .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
+

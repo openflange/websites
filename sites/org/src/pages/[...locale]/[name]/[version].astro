@@ -52,7 +52,7 @@ const sidebar = [
   { title: t('spec.sidebarOther'), items: others.map((s) => ({ href: s.href, label: s.short })) },
   { title: t('spec.sidebarReference'), items: [{ href: l('/schemas/'), label: t('nav.schemas') }, { href: l('/conformance/'), label: t('nav.conformance') }, { href: l('/changelog/'), label: t('nav.changelog') }] },
 ].filter((g) => g.items.length);
-const toc = [{ depth: 2, id: 'at-a-glance', text: t('spec.glance.title') }, ...(rendered?.toc ?? [])];
+const toc = [{ depth: 2, id: 'glance', text: t('spec.glance.title') }, ...(rendered?.toc ?? [])];
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'TechArticle',
@@ -84,8 +84,8 @@ const schemaLinks = schemas.filter((s) => s.published).map((s) => `<a href="${es
   </Fragment>
   <PageHead title={title} lead={spec.summary} crumbs={[{ href: l('/specs/'), label: t('nav.specs') }, { href: l(`/${name}/`), label: spec.short }, { label: version }]} />
   <DocLayout sidebar={sidebar} toc={toc} sidebarLabel={t('nav.specs')}>
-    <section class="glance" aria-labelledby="at-a-glance" data-glance>
-      <h2 id="at-a-glance">{t('spec.glance.title')}</h2>
+    <section class="glance" aria-labelledby="glance" data-glance>
+      <h2 id="glance">{t('spec.glance.title')}</h2>
       <dl class="dl-grid">
         <dt>{t('spec.glance.identifier')}</dt>
         <dd><code data-identifier>{identifier}</code> — {t('spec.glance.resolvesTo')} {translated ? <span class="glance-url">{url}</span> : <a href={pagePath}>{url}</a>}</dd>

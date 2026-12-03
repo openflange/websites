@@ -48,7 +48,7 @@ const themes = [['light', 'sun', t('header.themeLight')], ['dark', 'moon', t('he
           ))}
         </ul>
       </nav>
-      <div class="theme-switch" role="radiogroup" aria-label={t('header.theme')} data-theme-switch hidden>
+      <div class="theme-switch" role="radiogroup" aria-label={t('header.theme')} data-theme-switch data-js-show hidden>
         {themes.map(([value, icon, label]) => (
           <button type="button" role="radio" aria-checked={value === 'system' ? 'true' : 'false'} tabindex={value === 'system' ? 0 : -1} data-theme-value={value} aria-label={label} title={label}><Icon name={icon} /></button>
         ))}
@@ -63,7 +63,7 @@ const themes = [['light', 'sun', t('header.themeLight')], ['dark', 'moon', t('he
         </ul>
       </nav>
       {search === 'dialog' && (
-        <button type="button" class="search-trigger" data-search-open hidden aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
+        <button type="button" class="search-trigger" data-search-open data-js-show hidden aria-label={t('header.search')} aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
           <Icon name="search" /><span>{t('header.search')}</span><kbd aria-hidden="true">/</kbd>
         </button>
       )}

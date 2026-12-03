@@ -121,7 +121,7 @@ test('every spec identifier resolves: HTML at the identifier path, canonical, JS
       assert.equal(ld.identifier, `openflange.org/${name}/${v}`);
       assert.equal(ld.url, `https://openflange.org/${name}/${v}/`);
       assert.match(ld.license, /creativecommons\.org\/licenses\/by\/4\.0/);
-      assert.match(html, /id="at-a-glance"/);
+      assert.match(html, /id="glance"/);
       assert.ok(has(b.out, `${name}/index.html`), `/${name}/ version list`);
       assert.ok(has(b.out, `${name}/latest/index.html`), `/${name}/latest/`);
       assert.match(read(b.out, `${name}/latest/index.html`), new RegExp(`url=/${name}/${v}/`));
@@ -169,7 +169,7 @@ test('every spec identifier also resolves under /ru/: Russian chrome, English no
       assert.equal(ld.isBasedOn, `https://openflange.org/${name}/${v}/`);
       // Russian summary is the first paragraph, Russian "at a glance" block
       assert.ok(html.includes(`<p class="lead">${ru.identifiers[name].summary}</p>`), `${rel}: Russian summary as lead`);
-      assert.match(html, /<h2 id="at-a-glance">Коротко<\/h2>/);
+      assert.match(html, /<h2 id="glance">Коротко<\/h2>/);
       assert.match(html, /<dt>Идентификатор<\/dt>[\s\S]*<dt>Статус<\/dt>[\s\S]*<dt>Версия<\/dt>[\s\S]*<dt>Схемы<\/dt>[\s\S]*<dt>Форматы<\/dt>/);
       assert.ok(has(b.out, `ru/${name}/index.html`), `/ru/${name}/ version list`);
       assert.match(read(b.out, `ru/${name}/index.html`), /<h2>Версии<\/h2>/);
@@ -312,7 +312,7 @@ test('Russian rendering (fixture repo): English body in lang="en", localised lin
   assert.match(body, /<h2 id="1-ports">1\. Ports <a class="anchor" href="#1-ports"/);
   assert.match(body, /href="\/ru\/pipeline\/v0\.1\/"/, 'links inside the rendered Markdown lead to /ru/ pages');
   assert.doesNotMatch(body, /href="\/pipeline\/v0\.1\/"/);
-  assert.match(html, /class="toc"[\s\S]*href="#at-a-glance"[\s\S]*href="#1-ports"/);
+  assert.match(html, /class="toc"[\s\S]*href="#glance"[\s\S]*href="#1-ports"/);
   assert.match(html, /<link rel="alternate" type="text\/markdown" href="\/pipe\/v0\.1\.md"/);
   assert.match(html, /rel="describedby" type="application\/schema\+json" href="\/schemas\/pipe-v0\.1\.schema\.json"/);
   // root document from the spec repo: Russian chrome, note, English body

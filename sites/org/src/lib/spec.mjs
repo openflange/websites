@@ -178,7 +178,7 @@ export async function renderDoc(doc, locale = DEFAULT_LOCALE) {
   // A link whose visible text is the URL itself ("published at https://openflange.org/pipe/v0.1") is a statement of
   // the normative text: it keeps the address it shows instead of silently pointing somewhere else.
   const html = r.html.replace(/<a href="(https?:\/\/[^"]+)"([^>]*)>(https?:\/\/[^<]*)<\/a>/g, (m, href, rest, text) => (rest.includes('data-no-l10n') ? m : `<a href="${href}"${rest} data-no-l10n>${text}</a>`));
-  return { ...r, html: localizeHtml(html, locale) };
+  return { ...r, html: copyLabel(localizeHtml(html, locale), locale) };
 }
 
 /** Render site copy written in Markdown (a dictionary value): translated labels and callout titles, localised links. */
@@ -187,5 +187,12 @@ export async function renderSiteMarkdown(source, locale = DEFAULT_LOCALE) {
   const titles = DICTS[locale].callouts;
   const html = r.html.replace(/<div class="callout callout--(note|tip|important|warning|caution)" role="note"><p class="callout-title">[^<]*<\/p>/g,
     (m, kind) => `<div class="callout callout--${kind}" role="note"><p class="callout-title">${titles[kind]}</p>`);
-  return { ...r, html: localizeHtml(html, locale) };
+  return { ...r, html: copyLabel(localizeHtml(html, locale), locale) };
+}
+
+// Code blocks rendered from Markdown carry an English "Copy" label; translate it at build time so the
+// client script has nothing to rewrite on long specification pages.
+function copyLabel(html, locale) {
+  const label = UI[locale]?.code?.copy;
+  return !label || label === 'Copy' ? html : html.replaceAll('data-copy-label>Copy<', `data-copy-label>${label}<`);
 }

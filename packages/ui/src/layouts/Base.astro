@@ -59,7 +59,7 @@ const strings = { ...t.get('js'), ...clientStrings };
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <script is:inline>try{var t=localStorage.getItem('of-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <script is:inline>(function(d){d.js='';if(navigator.clipboard)d.clip='';try{var t=localStorage.getItem('of-theme');if(t==='light'||t==='dark')d.theme=t}catch(e){}})(document.documentElement.dataset)</script>
     <title>{fullTitle}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />

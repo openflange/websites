@@ -55,7 +55,7 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
   {has ? (
     <div class="container dir-layout dir-layout--filters" id="directory" data-directory data-total={pipes.length}>
       <div class="filters-backdrop" data-filters-backdrop></div>
-      <aside class="filters" id="dir-filters" aria-label={t('home.filters')} hidden>
+      <aside class="filters" id="dir-filters" aria-label={t('home.filters')} data-js-show hidden>
         <div class="filters-head">
           <h2>{t('home.filters')}</h2>
           <span class="cluster">
@@ -81,7 +81,7 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
         <h2 id="dir-h" class="visually-hidden">{t('home.pipes')}</h2>
         <div class="dir-toolbar">
           <p class="dir-status" id="dir-status" role="status" aria-live="polite" aria-atomic="true">{t(`count.${pluralKey(locale, pipes.length)}`, { n: pipes.length })}</p>
-          <button type="button" class="button button--ghost button--small filters-open" data-filters-open aria-expanded="false" aria-controls="dir-filters" hidden><Icon name="filter" /> {t('home.filters')} <span data-filter-count></span></button>
+          <button type="button" class="button button--ghost button--small filters-open" data-filters-open aria-expanded="false" aria-controls="dir-filters" data-js-show hidden><Icon name="filter" /> {t('home.filters')} <span data-filter-count></span></button>
         </div>
         <ul class="dir-active" id="dir-active" aria-label={t('home.activeFilters')} hidden></ul>
         <ul class="pipe-list" id="dir-results" data-pagefind-ignore>

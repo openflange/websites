@@ -191,9 +191,6 @@ importers:
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
-      chrome-launcher:
-        specifier: ^1.2.3
-        version: 1.2.3(supports-color@10.2.2)
       lighthouse:
         specifier: ^13.6.0
         version: 13.6.0(supports-color@10.2.2)

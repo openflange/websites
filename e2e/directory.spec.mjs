@@ -145,8 +145,11 @@ test.describe('openflange.com directory search', () => {
     await expect(page).toHaveURL(/\/ru\/\?q=lowercase/);
     await expect(results(page).first().locator('a').first()).toHaveAttribute('href', /^\/ru\/pipes\/sample-publisher\//);
     await expect(status(page)).toContainText(/[А-Яа-я]/);
+    await page.locator('#dir-q').fill('');
     await page.locator('#dir-filters input[name="language"][value="go"]').check();
     await expect(page).toHaveURL(/language=go/);
+    await expect.poll(() => results(page).count()).toBeLessThan(8);
+    await expect.poll(() => results(page).count()).toBeGreaterThan(0);
     for (const href of await results(page).locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')).filter((h) => h.startsWith('/')))) expect(href).toMatch(/^\/ru\//);
     await results(page).first().locator('a').first().click();
     await expect(page).toHaveURL(/\/ru\/pipes\//);

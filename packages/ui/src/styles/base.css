@@ -50,7 +50,10 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .grid-2 { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
 .grid-3 { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr)); }
 .num { font-variant-numeric: tabular-nums; }
-[hidden] { display: none !important; }
+/* `hidden` hides. Two exceptions avoid layout shift: controls that only work with JavaScript carry
+   data-js-show (or data-copy) and are revealed by an attribute the inline head script sets before first paint. */
+[hidden]:not([data-js-show], [data-copy]) { display: none !important; }
+html:not([data-js]) [data-js-show][hidden], html:not([data-clip]) [data-copy][hidden] { display: none !important; }
 
 .skip-link { position: absolute; left: 0.75rem; top: -5rem; z-index: 200; background: var(--surface); color: var(--text); padding: 0.6rem 0.9rem; border: 2px solid var(--focus); border-radius: var(--r-sm); font-weight: 600; }
 .skip-link:focus { top: 0.75rem; }

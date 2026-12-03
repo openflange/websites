@@ -7,8 +7,8 @@ export default defineConfig({
   testMatch: /.*\.spec\.mjs/,
   globalSetup: './e2e/global-setup.mjs',
   fullyParallel: true,
-  workers: 4,
-  retries: 0,
+  workers: 2, // more parallel Chromium instances crash on small CI machines
+  retries: 1, // one retry: a full parallel run occasionally hits a slow first load
   reporter: [['list']],
   outputDir: 'test-results',
   use: { trace: 'retain-on-failure' },

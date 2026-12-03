@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from '@playwright/test';
 import lighthouse from 'lighthouse';
 import desktopConfig from 'lighthouse/core/config/desktop-config.js';
-import * as chromeLauncher from 'chrome-launcher';
 import { serve } from './serve.mjs';
 import { pageWeight } from './test-helpers.mjs';
 
@@ -22,7 +21,9 @@ const PAGES = [
   ['com', '/'], ...(pipe ? [['com', pipe]] : []), ['com', '/registry-data/'], ['com', '/ru/'],
 ].filter(([s, u]) => !process.argv[2] || `${s}${u}`.includes(process.argv[2]));
 
-const chrome = await chromeLauncher.launch({ chromePath: chromium.executablePath(), chromeFlags: ['--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage'] });
+const PORT = 9333;
+const browser = await chromium.launch({ args: [`--remote-debugging-port=${PORT}`] });
+const chrome = { port: PORT, kill: () => browser.close() };
 const servers = {};
 for (const s of ['org', 'dev', 'com']) servers[s] = await serve(path.join(root, 'sites', s, 'dist'));
 const CATS = ['performance', 'accessibility', 'best-practices', 'seo'];
@@ -54,6 +55,7 @@ const md = [
   '| Page | Mobile | Desktop | Mobile LCP | Mobile CLS | Mobile TBT |', '|---|---|---|---|---|---|',
   ...rows.map((r) => `| \`${r.page}\` | ${r.mobile.join(' / ')} | ${r.desktop.join(' / ')} | ${r.mobileMetrics.lcp} ms | ${r.mobileMetrics.cls} | ${r.mobileMetrics.tbt} ms |`), '',
   `Lowest category score across all runs: **${worst}**.`, '',
+  'Single run per page and preset. On the shared build machine the Performance score varies between runs by several points (mobile Total Blocking Time under 4x CPU throttling is the main source); Accessibility, Best Practices and SEO are stable.', '',
   '## First-load weight (gzip, measured from the built files)', '',
   'JS excludes Pagefind, which is loaded only on the first search interaction. Budget: JS <= 30 KB, CSS <= 40 KB, <= 3 preloaded fonts, no third-party requests (asserted in each site\'s `test/build.test.mjs`).', '',
   '| Page | HTML | CSS | JS | Preloaded fonts | Third-party requests |', '|---|---|---|---|---|---|',
