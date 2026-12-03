@@ -6,15 +6,25 @@ import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
 import { loadRootDoc, renderDoc } from '../lib/spec.mjs';
 import { DOCS } from '../content/fallbacks.mjs';
+import SpecVersions from '../components/SpecVersions.astro';
+import { loadSpecs } from '../lib/spec.mjs';
 
 export function getStaticPaths() {
-  return Object.entries(DOCS).map(([doc, def]) => ({ params: { doc }, props: { def } }));
+  // Root documents (/governance/ …) and one version list per spec identifier (/pipe/ …) share this route.
+  const specs = loadSpecs();
+  for (const s of specs) if (DOCS[s.name]) throw new Error(`Route collision: /${s.name}/ is both a document and a spec identifier`);
+  return [
+    ...Object.entries(DOCS).map(([doc, def]) => ({ params: { doc }, props: { def } })),
+    ...specs.map((s) => ({ params: { doc: s.name }, props: { specName: s.name } })),
+  ];
 }
-const { def } = Astro.props;
-const source = loadRootDoc(def.candidates);
-const rendered = source ? await renderDoc(source) : await renderMarkdown(def.fallback, { keywords: false });
-const title = source?.data?.title ? String(source.data.title) : def.title;
+const { def, specName } = Astro.props;
+const spec = specName ? loadSpecs().find((s) => s.name === specName) : null;
+const source = def ? loadRootDoc(def.candidates) : null;
+const rendered = !def ? null : source ? await renderDoc(source) : await renderMarkdown(def.fallback, { keywords: false });
+const title = !def ? null : source?.data?.title ? String(source.data.title) : def.title;
 ---
+{spec ? <SpecVersions spec={spec} /> : (
 <Page title={def.draft ? `${title} (draft)` : title} description={def.lead} next={def.next}>
   <PageHead title={title} lead={def.lead}>
     <Fragment slot="pills">
@@ -31,3 +41,4 @@ const title = source?.data?.title ? String(source.data.title) : def.title;
     </p>
   </DocLayout>
 </Page>
+)}

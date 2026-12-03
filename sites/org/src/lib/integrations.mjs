@@ -2,15 +2,23 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** Copy SPEC_DIR/schemas/**.json to /schemas/ in the build output so `$id` URLs resolve. */
-export function copySchemas() {
+const VERSION_RE = /^v\d+(?:\.\d+)*\.md$/;
+
+/**
+ * After the build:
+ *  - copy SPEC_DIR/schemas/**.json to /schemas/ so `$id` URLs resolve;
+ *  - write _redirects (old /specs/<name>/<version>/ paths, /<name>/latest);
+ *  - extend _headers with a text/markdown + CORS entry for every /<name>/<version>.md.
+ */
+export function specSiteFiles() {
   return {
-    name: 'openflange-copy-schemas',
+    name: 'openflange-spec-site-files',
     hooks: {
       'astro:build:done': ({ dir, logger }) => {
+        const out = fileURLToPath(dir);
         const specDir = path.resolve(process.cwd(), process.env.SPEC_DIR || '../../../spec');
+
         const src = path.join(specDir, 'schemas');
-        const dest = path.join(fileURLToPath(dir), 'schemas');
         let n = 0;
         const walk = (from, to) => {
           for (const e of fs.readdirSync(from, { withFileTypes: true })) {
@@ -23,8 +31,32 @@ export function copySchemas() {
             }
           }
         };
-        if (fs.existsSync(src)) walk(src, dest);
+        if (fs.existsSync(src)) walk(src, path.join(out, 'schemas'));
         logger.info(`schemas: copied ${n} file(s) from ${src}`);
+
+        // Every identifier directory in the output that has version pages.
+        const ids = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'src/data/identifiers.json'), 'utf8')).identifiers;
+        const names = new Set(Object.keys(ids));
+        const specsRoot = path.join(specDir, 'specs');
+        if (fs.existsSync(specsRoot)) for (const d of fs.readdirSync(specsRoot)) if (/^[a-z0-9][a-z0-9-]*$/.test(d) && fs.statSync(path.join(specsRoot, d)).isDirectory()) names.add(d);
+        const redirects = ['# Generated at build time. Same-domain redirects only.'];
+        const headers = [];
+        for (const name of names) {
+          const dirPath = path.join(out, name);
+          if (!fs.existsSync(dirPath)) continue;
+          const versions = fs.readdirSync(dirPath).filter((f) => /^v\d+(\.\d+)*$/.test(f));
+          const latest = versions.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
+          for (const v of versions) {
+            redirects.push(`/specs/${name}/${v} /${name}/${v}/ 301`, `/specs/${name}/${v}/ /${name}/${v}/ 301`);
+            if (fs.existsSync(path.join(dirPath, `${v}.md`))) headers.push(`/${name}/${v}.md\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n`);
+          }
+          redirects.push(`/specs/${name} /${name}/ 301`, `/specs/${name}/ /${name}/ 301`);
+          if (latest) redirects.push(`/${name}/latest /${name}/${latest}/ 302`, `/${name}/latest/ /${name}/${latest}/ 302`);
+        }
+        fs.writeFileSync(path.join(out, '_redirects'), redirects.join('\n') + '\n');
+        const hp = path.join(out, '_headers');
+        fs.writeFileSync(hp, fs.readFileSync(hp, 'utf8').trimEnd() + '\n\n# Generated: raw Markdown of each specification\n' + headers.join('\n'));
+        logger.info(`wrote _redirects (${redirects.length - 1} rules) and ${headers.length} Markdown header entries`);
       },
     },
   };

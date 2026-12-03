@@ -1,31 +1,113 @@
 {
-  "$comment": "Single source of truth for Available / In development / Planned labels on all three sites. Flip a status here; pages need no edits. Allowed status values: available | in-development | planned. Only mark something 'available' after it has been released AND verified.",
+  "$comment": "Single source of truth for Available / In development / Planned labels on all three sites. Flip a status here; pages need no edits. Allowed status values: available | in-development | planned. Only mark something 'available' after it has been released AND verified. An optional 'label' overrides the pill text (the status still drives the colour).",
   "tools": {
-    "specs": { "name": "v0.1 draft specifications", "status": "in-development", "note": "Experimental drafts; window framing is proposed." },
-    "cli": { "name": "openflange CLI", "status": "in-development", "note": "Not yet released." },
-    "go-sdk": { "name": "Go SDK and reference runner", "status": "in-development", "note": "Not yet released." },
-    "http-serve": { "name": "HTTP Pipe Protocol server (openflange serve)", "status": "in-development", "note": "Not yet released." },
-    "std": { "name": "Standard library (std: pipes)", "status": "in-development", "note": "Not yet released." },
-    "conformance": { "name": "Portable conformance suite", "status": "in-development", "note": "Not yet released." },
-    "registry": { "name": "Public registry (Git repository + this directory)", "status": "in-development", "note": "Not yet open for submissions." },
-    "datatug-designer": { "name": "DataTug visual pipeline designer", "status": "in-development", "note": "First visual implementation; not yet released." },
-    "playground": { "name": "Browser playground", "status": "planned", "note": "Needs browser adapters that do not exist yet." },
-    "private-registries": { "name": "Hosted private registries / marketplace", "status": "planned", "note": "The registry format already works privately from your own Git repository." },
-    "installers": { "name": "Installing pypi:, cran: and oci: references", "status": "planned", "note": "Recognised by v0.1 runners but reported as unsupported." },
-    "wasm": { "name": "WASM implementation type", "status": "planned", "note": "Reserved in the specification." }
+    "specs": {
+      "name": "v0.1 draft specifications",
+      "status": "in-development",
+      "note": "Experimental drafts; window framing is proposed."
+    },
+    "cli": {
+      "name": "openflange CLI",
+      "status": "in-development",
+      "note": "Not yet released."
+    },
+    "go-sdk": {
+      "name": "Go SDK and reference runner",
+      "status": "in-development",
+      "note": "Not yet released."
+    },
+    "http-serve": {
+      "name": "HTTP Pipe Protocol server (openflange serve)",
+      "status": "in-development",
+      "note": "Not yet released."
+    },
+    "std": {
+      "name": "Standard library (std: pipes)",
+      "status": "in-development",
+      "note": "Not yet released."
+    },
+    "conformance": {
+      "name": "Portable conformance suite",
+      "status": "in-development",
+      "note": "Not yet released."
+    },
+    "registry": {
+      "name": "Public registry (Git repository + this directory)",
+      "status": "in-development",
+      "note": "Not yet open for submissions."
+    },
+    "datatug-designer": {
+      "name": "DataTug visual pipeline designer",
+      "status": "in-development",
+      "note": "First visual implementation; not yet released."
+    },
+    "tugql-pipes": {
+      "name": "Pipes inside TugQL queries",
+      "status": "in-development",
+      "label": "Proposed · in development",
+      "note": "Proposed in RFC 0002; the query syntax is illustrative and not final."
+    },
+    "playground": {
+      "name": "Browser playground",
+      "status": "planned",
+      "note": "Needs browser adapters that do not exist yet."
+    },
+    "private-registries": {
+      "name": "Hosted private registries / marketplace",
+      "status": "planned",
+      "note": "The registry format already works privately from your own Git repository."
+    },
+    "installers": {
+      "name": "Installing pypi:, cran: and oci: references",
+      "status": "planned",
+      "note": "Recognised by v0.1 runners but reported as unsupported."
+    },
+    "wasm": {
+      "name": "WASM implementation type",
+      "status": "planned",
+      "note": "Reserved in the specification."
+    }
   },
   "examples": {
-    "email-masking": { "status": "in-development" },
-    "email-branching": { "status": "in-development" },
-    "r-summary": { "status": "planned" },
-    "multi-output": { "status": "planned" },
-    "http-session": { "status": "planned" },
-    "llm-routing": { "status": "planned" },
-    "lockfile": { "status": "planned" },
-    "starlark": { "status": "planned" },
-    "npm-wrapper": { "status": "planned" },
-    "duckdb-sql": { "status": "planned" },
-    "go-multiport": { "status": "planned" },
-    "python-http": { "status": "planned" }
+    "email-masking": {
+      "status": "in-development"
+    },
+    "email-branching": {
+      "status": "in-development"
+    },
+    "r-summary": {
+      "status": "planned"
+    },
+    "multi-output": {
+      "status": "planned"
+    },
+    "http-session": {
+      "status": "planned"
+    },
+    "tugql-query": {
+      "status": "in-development",
+      "label": "Proposed · in development"
+    },
+    "llm-routing": {
+      "status": "planned"
+    },
+    "lockfile": {
+      "status": "planned"
+    },
+    "starlark": {
+      "status": "planned"
+    },
+    "npm-wrapper": {
+      "status": "planned"
+    },
+    "duckdb-sql": {
+      "status": "planned"
+    },
+    "go-multiport": {
+      "status": "planned"
+    },
+    "python-http": {
+      "status": "planned"
+    }
   }
 }

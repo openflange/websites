@@ -1,0 +1,133 @@
+---
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { loadSpecs, specByName, renderDoc, identifierUrl, REPO_URL } from '../../lib/spec.mjs';
+
+export function getStaticPaths() {
+  return loadSpecs().flatMap((spec) => spec.versions.map((v) => ({ params: { name: spec.name, version: v.version }, props: { name: spec.name, version: v.version } })));
+}
+const { name, version } = Astro.props;
+const specs = loadSpecs();
+const spec = specByName(name);
+const v = spec.versions.find((x) => x.version === version);
+const rendered = v.doc ? await renderDoc(v) : null;
+const docs = specs.filter((s) => s.document);
+const others = specs.filter((s) => !s.document);
+const index = specs.indexOf(spec);
+const prev = specs[index - 1];
+const nextSpec = specs[index + 1];
+const identifier = `openflange.org/${name}/${version}`;
+const url = identifierUrl(name, version);
+const mdUrl = v.doc ? `/${name}/${version}.md` : null;
+const isLatest = spec.latest.version === version;
+const schemas = spec.schemas;
+const related = spec.related.map(specByName).filter(Boolean);
+const owner = spec.owner !== name ? specByName(spec.owner) : null;
+let ownerHref = owner?.href ?? null;
+let ownerSection = null;
+if (owner?.latest.doc && spec.section) {
+  const t = (await renderDoc(owner.latest)).toc.find((h) => h.text.toLowerCase().includes(spec.section.toLowerCase()));
+  if (t) { ownerHref = `${owner.href}#${t.id}`; ownerSection = t.text; }
+}
+const title = v.doc ? v.title : spec.title;
+const sidebar = [
+  { title: 'Specifications', items: docs.map((s) => ({ href: s.href, label: s.short })) },
+  { title: 'Other identifiers', items: others.map((s) => ({ href: s.href, label: s.short })) },
+  { title: 'Reference', items: [{ href: '/schemas/', label: 'Schemas' }, { href: '/conformance/', label: 'Conformance' }, { href: '/changelog/', label: 'Changelog' }] },
+].filter((g) => g.items.length);
+const toc = [{ depth: 2, id: 'at-a-glance', text: 'At a glance' }, ...(rendered?.toc ?? [])];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  name: title,
+  description: spec.summary,
+  identifier,
+  url,
+  mainEntityOfPage: url,
+  version: v.docVersion ?? version,
+  ...(v.updated ? { dateModified: v.updated } : {}),
+  creativeWorkStatus: v.status,
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  inLanguage: 'en',
+  isPartOf: { '@type': 'WebSite', name: 'OpenFlange', url: 'https://openflange.org/' },
+  publisher: { '@type': 'Organization', name: 'OpenFlange', url: 'https://openflange.org/' },
+  ...(mdUrl ? { encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: `https://openflange.org${mdUrl}` } } : {}),
+};
+---
+<Page title={`${title} ${version}`} description={spec.summary} ogType="article">
+  <Fragment slot="head">
+    {mdUrl && <link rel="alternate" type="text/markdown" href={mdUrl} title="This specification as Markdown" />}
+    {schemas.filter((s) => s.published).map((s) => <link rel="describedby" type="application/schema+json" href={s.url} />)}
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={title} lead={spec.summary} crumbs={[{ href: '/specs/', label: 'Specifications' }, { href: `/${name}/`, label: spec.short }, { label: version }]} />
+  <DocLayout sidebar={sidebar} toc={toc} sidebarLabel="Specifications">
+    <section class="glance" aria-labelledby="at-a-glance" data-glance>
+      <h2 id="at-a-glance">At a glance</h2>
+      <dl class="dl-grid">
+        <dt>Identifier</dt>
+        <dd><code data-identifier>{identifier}</code> — resolves to <a href={`/${name}/${version}/`}>{url}</a></dd>
+        <dt>Status</dt>
+        <dd>{v.doc
+          ? <Pill kind="maturity" status={v.status} />
+          : spec.document ? <><Pill variant="draft" label="Draft not yet published" /> expected maturity: {v.status}</> : <Pill kind="maturity" status={v.status} />}</dd>
+        <dt>Version</dt>
+        <dd>
+          <span class="num">{version}</span>{v.docVersion && <> (document <span class="num">{v.docVersion}</span>)</>}{isLatest ? ', latest' : <> — <a href={spec.href}>latest is {spec.latest.version}</a></>}
+          {' · '}<a href={`/${name}/`}>all versions</a>
+        </dd>
+        {v.updated && (<><dt>Updated</dt><dd class="num"><time datetime={v.updated}>{v.updated}</time></dd></>)}
+        <dt>Schemas</dt>
+        <dd>
+          {schemas.length === 0 ? 'None for this specification.' : (
+            <ul class="glance-list">
+              {schemas.map((s) => <li>{s.published ? <a href={s.url}>{s.file}</a> : <><code>{s.file}</code> <span class="muted">(not yet published)</span></>}</li>)}
+            </ul>
+          )}
+        </dd>
+        {owner && (<><dt>Specified in</dt><dd><a href={ownerHref}>{owner.title}{ownerSection && <>, “{ownerSection}”</>}</a></dd></>)}
+        {related.length > 0 && (<><dt>Related</dt><dd>{related.map((r, i) => <>{i > 0 && ' · '}<a href={r.href}>{r.short}</a></>)}</dd></>)}
+        <dt>Formats</dt>
+        <dd>HTML (this page){mdUrl && <> · <a href={mdUrl} rel="alternate" type="text/markdown">View as Markdown</a></>} · licensed CC BY 4.0</dd>
+      </dl>
+    </section>
+    {!isLatest && <div class="callout callout--warning" role="note"><p>You are reading {version}. The latest version is <a href={spec.href}>{spec.latest.version}</a>.</p></div>}
+    {v.doc ? (
+      <article class="prose" set:html={rendered.html} />
+    ) : spec.document ? (
+      <div class="empty-state" data-spec-missing>
+        <Icon name="file" />
+        <h2>Draft not yet published</h2>
+        <p>The {version} draft of this specification was not in the specification repository when this site was built, so there is no normative text to show. The identifier is reserved and this address is stable.</p>
+        <p>The source will live at <code>specs/{name}/{version}.md</code> in the <a href={REPO_URL} rel="noopener">spec repository</a>.</p>
+      </div>
+    ) : (
+      <article class="prose" data-identifier-only>
+        <h2 id="what">What this identifier names</h2>
+        <p>{spec.summary}</p>
+        <p>A file that starts with <code>spec: {identifier}</code> is declaring that it follows this format.</p>
+        <h2 id="where">Where it is specified</h2>
+        <p>There is no separate document for this identifier. The normative text is in the <a href={ownerHref}>{owner.title}{ownerSection && <>, section “{ownerSection}”</>}</a>.</p>
+        <h2 id="schema">Schema</h2>
+        {schemas.some((s) => s.published)
+          ? <p>Validate a file against {schemas.filter((s) => s.published).map((s, i) => <>{i > 0 && ', '}<a href={s.url}>{s.file}</a></>)} (JSON Schema, dialect 2020-12).</p>
+          : <p>The JSON Schema for this format had not been published when this site was built.</p>}
+      </article>
+    )}
+    {v.doc && <p class="muted" style="font-size:var(--fs-sm);margin-top:2rem" data-pagefind-ignore>Source: <code>{v.rel}</code> in the spec repository. Keywords such as <span class="rfc2119">MUST</span> and <span class="rfc2119">SHOULD</span> are used as defined in RFC 2119.</p>}
+    <nav class="pager" aria-label="Previous and next specification" data-pagefind-ignore>
+      {prev && <a rel="prev" href={prev.href}><small>Previous</small>{prev.title}</a>}
+      {nextSpec ? <a rel="next" href={nextSpec.href}><small>Next</small>{nextSpec.title}</a> : <a rel="next" href="/schemas/"><small>Next</small>Schemas</a>}
+    </nav>
+  </DocLayout>
+</Page>
+<style is:global>
+  .glance { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: 1.1rem 1.3rem 0.4rem; margin-bottom: var(--s-6); max-width: var(--measure); font-size: var(--fs-sm); box-shadow: var(--shadow-1); }
+  .glance h2 { font: 600 var(--fs-xs) / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.8rem; scroll-margin-top: calc(var(--header-h) + 1.25rem); }
+  .glance-list { list-style: none; margin: 0; padding: 0; }
+  .glance-list li { margin: 0 0 0.15rem; }
+</style>

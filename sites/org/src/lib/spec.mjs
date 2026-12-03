@@ -8,18 +8,10 @@ import { parseFrontmatter, renderMarkdown } from '@openflange/ui/lib/markdown.mj
 export const SPEC_DIR = path.resolve(process.cwd(), process.env.SPEC_DIR || '../../../spec');
 export const REPO_URL = 'https://github.com/openflange/spec';
 
-// The eight v0.1 identifiers from the contract baseline. Titles/summaries here are website
-// fallbacks only; frontmatter in the spec repo wins when a draft exists.
-export const KNOWN_SPECS = [
-  { name: 'pipe', title: 'Pipe specification', icon: 'plug', summary: 'One Markdown file that is both the docs and the contract: named ports, schemas, parameters, how to run it, and what it is allowed to touch.' },
-  { name: 'pipeline', title: 'Pipeline specification', icon: 'split', summary: 'How steps are connected: nodes, consumer-side input mappings, branching, validation errors and the explicit execution plan.' },
-  { name: 'cli', title: 'CLI protocol', icon: 'terminal', summary: 'How a local program is a pipe: stdin and stdout for the simple case, named local endpoints when there are more ports.' },
-  { name: 'http', title: 'HTTP Pipe Protocol', icon: 'globe', summary: 'How a remote service is a pipe: discovery, sessions, and input and output streams as ordinary concurrent HTTP requests.' },
-  { name: 'registry', title: 'Registry format', icon: 'package', summary: 'How pipes are listed and found: Git-backed entries, verified publisher namespaces and portable JSON indexes. No central registry required.' },
-  { name: 'std', title: 'Standard library', icon: 'layers', summary: 'Portable building blocks every runner can provide: filter, map, merge, window, CSV and JSON conversion, sources and sinks.' },
-  { name: 'test', title: 'Portable tests', icon: 'check-circle', summary: 'Test files that travel with a pipe: inputs, expected outputs per port, tolerances and structural assertions.' },
-  { name: 'lock', title: 'Lockfile', icon: 'lock', summary: 'The same run tomorrow: every reference pinned to an exact version, revision and integrity hash.' },
-];
+// identifiers.json is the single mapping identifier -> page. Frontmatter in the spec repo wins when a draft exists.
+import identifiers from '../data/identifiers.json';
+export const IDENTIFIERS = identifiers.identifiers;
+export const KNOWN_SPECS = Object.entries(IDENTIFIERS).map(([name, def]) => ({ name, ...def }));
 const VERSION_RE = /^v\d+(?:\.\d+)*\.md$/;
 const NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -32,7 +24,10 @@ const cmpVersion = (a, b) => {
 const asDate = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? null : String(v));
 
 let cache;
-/** @returns {{name,title,summary,icon,identifier,published:boolean,versions:{version,file,rel,data,body,title,status,updated,summary}[],latest}[]} */
+/**
+ * One entry per identifier (data file order), plus any extra specs/<dir> found in the repository.
+ * `versions` always has at least one entry: when no document exists it is a placeholder with `doc: false`.
+ */
 export function loadSpecs() {
   if (cache) return cache;
   const root = path.join(SPEC_DIR, 'specs');
@@ -42,39 +37,53 @@ export function loadSpecs() {
       if (NAME_RE.test(d) && !names.includes(d) && exists(path.join(root, d))?.isDirectory()) names.push(d);
     }
   }
+  const available = new Set(listSchemas().map((x) => x.rel));
   cache = names.map((name) => {
-    const known = KNOWN_SPECS.find((s) => s.name === name);
+    const known = IDENTIFIERS[name] ?? { title: name, short: name, icon: 'file', document: true, owner: name, status: 'experimental', version: 'v0.1', schemas: [], related: [], summary: '' };
     const dir = path.join(root, name);
     const versions = [];
     if (exists(dir)?.isDirectory()) {
       for (const f of fs.readdirSync(dir).filter((f) => VERSION_RE.test(f))) {
         const file = path.join(dir, f);
-        const { data, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'));
-        const version = f.replace(/\.md$/, '');
+        const raw = fs.readFileSync(file, 'utf8');
+        const { data, body } = parseFrontmatter(raw);
         versions.push({
-          version, file, rel: `specs/${name}/${f}`, data, body,
-          title: data.title ? String(data.title) : known?.title ?? name,
-          status: data.status ? String(data.status).toLowerCase() : null,
+          version: f.replace(/\.md$/, ''), doc: true, file, raw, rel: `specs/${name}/${f}`, data, body,
+          title: data.title ? String(data.title) : known.title,
+          status: data.status ? String(data.status).toLowerCase() : known.status,
+          docVersion: data.version ? String(data.version) : null,
           updated: asDate(data.updated),
-          summary: data.summary ? String(data.summary) : known?.summary ?? '',
+          abstract: data.summary ? String(data.summary) : '',
         });
       }
       versions.sort((a, b) => cmpVersion(a.version, b.version));
     }
-    const latest = versions[0] ?? null;
+    const published = versions.length > 0;
+    if (!published) versions.push({ version: known.version ?? 'v0.1', doc: false, title: known.title, status: known.status, docVersion: null, updated: null, abstract: '' });
+    const latest = versions[0];
     return {
       name,
-      icon: known?.icon ?? 'file',
-      title: latest?.title ?? known?.title ?? name,
-      summary: latest?.summary || known?.summary || '',
-      identifier: `openflange.org/${name}/${latest?.version ?? 'v0.1'}`,
-      published: versions.length > 0,
+      icon: known.icon ?? 'file',
+      title: known.title,                 // short, stable label for navigation and cards
+      short: known.short ?? known.title,
+      docTitle: latest.title,
+      summary: known.summary,             // two plain sentences: what this identifier defines
+      document: known.document !== false, // false: specified inside another spec (package, layout)
+      owner: known.owner ?? name,
+      section: known.section ?? null,
+      related: known.related ?? [],
+      schemas: (known.schemas ?? []).map((file) => ({ file, published: available.has(file), url: `/schemas/${file}` })),
+      identifier: `openflange.org/${name}/${latest.version}`,
+      href: `/${name}/${latest.version}/`,
+      published,
       versions,
       latest,
     };
   });
   return cache;
 }
+export const specByName = (name) => loadSpecs().find((s) => s.name === name);
+export const identifierUrl = (name, version) => `https://openflange.org/${name}/${version}/`;
 
 /** First existing candidate (paths relative to SPEC_DIR), parsed. */
 export function loadRootDoc(candidates) {
@@ -123,7 +132,7 @@ export function listSchemas() {
 }
 
 // Root documents that have a page on this site (for link rewriting).
-const ROOT_ROUTES = { 'governance.md': '/governance/', 'conformance.md': '/conformance/', 'changelog.md': '/changelog/', 'brand.md': '/brand/', 'licensing.md': '/licensing/', 'rfcs/readme.md': '/rfcs/', 'conformance/readme.md': '/conformance/' };
+const ROOT_ROUTES = { 'governance.md': '/governance/', 'conformance.md': '/conformance/', 'changelog.md': '/changelog/', 'brand.md': '/brand/', 'licensing.md': '/licensing/', 'compatibility.md': '/compatibility/', 'contributing.md': '/contributing/', 'rfcs/readme.md': '/rfcs/', 'conformance/readme.md': '/conformance/' };
 
 /** Rewrite relative links inside a spec-repo Markdown file to site routes (or the repository). */
 export function linkResolver(fromRel) {
@@ -134,8 +143,8 @@ export function linkResolver(fromRel) {
     const h = hash ? `#${hash}` : '';
     if (target.startsWith('..')) return href;
     let m;
-    if ((m = /^specs\/([a-z0-9-]+)\/(v[\d.]+)\.md$/.exec(target))) return `/specs/${m[1]}/${m[2]}/${h}`;
-    if ((m = /^specs\/([a-z0-9-]+)\/?$/.exec(target))) return `/specs/${m[1]}/${h}`;
+    if ((m = /^specs\/([a-z0-9-]+)\/(v[\d.]+)\.md$/.exec(target))) return `/${m[1]}/${m[2]}/${h}`;
+    if ((m = /^specs\/([a-z0-9-]+)\/?$/.exec(target))) return `/${m[1]}/${h}`;
     if (target.startsWith('schemas/') && target.endsWith('.json')) return `/${target}`;
     if ((m = /^rfcs\/([^/]+)\.md$/i.exec(target)) && !/^readme$/i.test(m[1])) return `/rfcs/${m[1].toLowerCase()}/${h}`;
     if (ROOT_ROUTES[target.toLowerCase()]) return ROOT_ROUTES[target.toLowerCase()] + h;

@@ -32,7 +32,7 @@ Every specification and feature is labelled **proposed**, **experimental**, **st
     title: 'Conformance',
     lead: 'How an implementation shows that it follows the specifications — with tests anyone can run.',
     candidates: ['CONFORMANCE.md', 'conformance.md', 'conformance/README.md', 'docs/conformance.md'],
-    next: [{ href: '/specs/test/v0.1/', label: 'Portable test format', desc: 'The file format the fixtures use.' }, { href: '/specs/', label: 'Specifications' }],
+    next: [{ href: '/test/v0.1/', label: 'Portable test format', desc: 'The file format the fixtures use.' }, { href: '/specs/', label: 'Specifications' }],
     fallback: `
 ## What conformance means
 
@@ -118,6 +118,40 @@ The registry lists pipes; it does not relicense them. Each pipe author chooses a
 ## Trademarks
 
 Licences for text and code do not grant trademark rights. Trademark clearance has not been obtained; see the [draft brand policy](/brand/).
+`,
+  },
+  compatibility: {
+    title: 'Compatibility policy',
+    lead: 'What may change between versions of a specification, and what a runner must do with features it does not know.',
+    candidates: ['COMPATIBILITY.md', 'compatibility.md', 'docs/compatibility.md'],
+    next: [{ href: '/changelog/', label: 'Changelog' }, { href: '/specs/', label: 'Specifications' }],
+    fallback: `
+## Versions
+
+Each specification is versioned on its own and identified by a string such as \`openflange.org/pipe/v0.1\`. A file always states which version it was written for.
+
+## Maturity
+
+Features are labelled **proposed**, **experimental**, **stable** or **deprecated**. Everything in v0.1 is experimental unless stated otherwise, and window framing is proposed. Experimental features can change in a breaking way; such changes are listed in the changelog.
+
+## Unknown features
+
+A runner rejects a mandatory feature it does not understand instead of guessing. Namespaced \`x-\` extensions are allowed and ignored by runners that do not know them.
+`,
+  },
+  contributing: {
+    title: 'Contributing',
+    lead: 'How to report a problem with the standard or propose a change to it.',
+    candidates: ['CONTRIBUTING.md', 'contributing.md', 'docs/contributing.md'],
+    next: [{ href: '/rfcs/', label: 'RFCs' }, { href: '/governance/', label: 'Governance' }],
+    fallback: `
+## Start with the problem
+
+Open an issue that describes what you were trying to do and where the specification got in the way. Changes that alter behaviour then go through an [RFC](/rfcs/).
+
+## Licences for contributions
+
+Specification text is contributed under CC BY 4.0; schemas and code under Apache-2.0; registry metadata under CC0-1.0. The contribution policy itself is a draft for review.
 `,
   },
 };

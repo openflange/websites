@@ -1,9 +1,23 @@
 ---
 import Logo from './Logo.astro';
+import Icon from './Icon.astro';
 import { SITES, SITE_ORDER, GITHUB_URL, TAGLINE } from '../lib/sites.mjs';
 const { site, links = [] } = Astro.props;
 const org = site === 'org' ? '' : SITES.org.url;
 ---
+<aside class="ecosystem" aria-labelledby="eco-h" data-pagefind-ignore>
+  <div class="container">
+    <h2 id="eco-h">Related projects</h2>
+    <div>
+      <a href="https://datatug.io/" rel="noopener">DataTug <Icon name="external" /></a>
+      <p>Visual pipelines over your databases. The first visual tool built on OpenFlange; the standard does not depend on it.</p>
+    </div>
+    <div>
+      <a href="https://tugql.org/" rel="noopener">TugQL <Icon name="external" /></a>
+      <p>A portable query language. OpenFlange pipes are proposed as its extension mechanism.</p>
+    </div>
+  </div>
+</aside>
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
@@ -33,7 +47,6 @@ const org = site === 'org' ? '' : SITES.org.url;
           <li><a href={`${org}/governance/`}>Governance</a></li>
           <li><a href={`${org}/licensing/`}>Licensing</a></li>
           <li><a href={`${org}/brand/`}>Brand policy (draft)</a></li>
-          <li><a href="https://datatug.io/" rel="noopener">DataTug — visual designer</a></li>
         </ul>
       </nav>
     </div>

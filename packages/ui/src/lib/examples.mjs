@@ -155,3 +155,21 @@ export const GLUE_AFTER = `nodes:
       records: {from: clean.outputs.records}
 outputs:
   records: {from: enrich.outputs.records}`;
+
+// Founder-provided TugQL sketch (RFC 0002, proposed). Keep verbatim.
+export const TUGQL_QUERY = `pipes (
+  lower = 'openflange/lowercase@^0.1'
+  mask = 'openflange/mask-email@^0.1'
+)
+with Emails as (
+  from Customers as c
+  select c.Id, c.Email
+) | lower | mask
+from Emails as e
+select e.Id, e.Email`;
+export const TUGQL_INPUT = `Id  Email
+1   Alice@Example.COM
+2   Bob.Stone@Example.org`;
+export const TUGQL_OUTPUT = `Id  Email
+1   a***e@example.com
+2   b*******e@example.org`;

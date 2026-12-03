@@ -1,0 +1,40 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../dev/src/data/availability.json';
+const st = statusOf(availability, 'tools', 'private-registries');
+---
+<Page title="Private registries" description="Hosted private registries and a marketplace are planned and do not exist yet. The open registry format already works privately from your own Git repository or file path."
+  next={[{ href: 'https://openflange.org/registry/v0.1/', label: 'Registry format', desc: 'The open format a private registry uses.' }, { href: '/contribute/', label: 'Add a pipe to the public registry' }, { href: '/', label: 'Browse the directory' }]} nextTitle="What you can do today">
+  <PageHead title="Private registries" lead="Your team’s internal pipes, discoverable the same way as public ones, visible only to you.">
+    <Fragment slot="pills"><Pill kind="availability" status={st} /></Fragment>
+  </PageHead>
+  <div class="container section section--tight">
+    <div class="callout callout--planned" role="note" style="max-width:var(--measure)">
+      <p class="callout-title">Not available</p>
+      <p>OpenFlange does not offer hosted private registries, and there is no marketplace. Nothing on this page can be bought, signed up for or switched on. No date is promised.</p>
+    </div>
+    <div class="prose">
+      <h2>What works without us</h2>
+      <p>A registry is an open file format, not a service. {availability.tools['private-registries'].note}</p>
+      <ol>
+        <li>Keep registry entries in a Git repository you control.</li>
+        <li>Generate <code>index.json</code> from it, the same way the public registry does.</li>
+        <li>Point the CLI at that file or URL.</li>
+      </ol>
+    </div>
+    <div style="max-width:var(--measure)"><CodeBlock code={`openflange search email --registry ./our-registry/dist/index.json\n# or, for every command in this shell:\nexport OPENFLANGE_REGISTRY=https://pipes.internal.example/index.json`} lang="bash" /></div>
+    <div class="prose">
+      <p>The CLI itself is still in development; these are the specified flags. No central registry is ever required: a pipe can always be referenced by path, Git URL, npm package or HTTPS URL.</p>
+      <h2>What is being considered</h2>
+      <ul>
+        <li>A hosted option for teams that do not want to run the build themselves.</li>
+        <li>Federation: searching several registries at once.</li>
+      </ul>
+      <p>These are ideas, not commitments.</p>
+    </div>
+  </div>
+</Page>

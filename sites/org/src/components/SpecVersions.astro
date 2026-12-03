@@ -1,0 +1,30 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+const { spec } = Astro.props;
+---
+<Page title={`${spec.title} — versions`} description={spec.summary}
+  next={[{ href: spec.href, label: `Read ${spec.latest.version}`, desc: spec.title }, { href: '/specs/', label: 'All specifications' }]}>
+  <PageHead title={spec.title} lead={spec.summary} crumbs={[{ href: '/specs/', label: 'Specifications' }, { label: spec.short }]} />
+  <div class="container section section--tight">
+    <h2>Versions</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col">Identifier</th><th scope="col">Formats</th></tr></thead>
+        <tbody>
+          {spec.versions.map((v, i) => (
+            <tr>
+              <th scope="row"><a href={`/${spec.name}/${v.version}/`}>{v.version}</a>{i === 0 && ' (latest)'}</th>
+              <td>{v.doc || !spec.document ? <Pill kind="maturity" status={v.status} /> : <Pill variant="draft" label="Draft not yet published" />}</td>
+              <td class="num">{v.updated ?? '—'}</td>
+              <td><code>openflange.org/{spec.name}/{v.version}</code></td>
+              <td><a href={`/${spec.name}/${v.version}/`}>HTML</a>{v.doc && <> · <a href={`/${spec.name}/${v.version}.md`}>Markdown</a></>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="muted"><a href={`/${spec.name}/latest/`}><code>/{spec.name}/latest/</code></a> always leads to the newest version.</p>
+  </div>
+</Page>

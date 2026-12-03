@@ -6,4 +6,4 @@ export const NAV = [
   { href: '/rfcs/', label: 'RFCs' },
   { href: '/changelog/', label: 'Changelog' },
 ];
-export const FOOTER = [...NAV, { href: '/licensing/', label: 'Licensing' }, { href: '/brand/', label: 'Brand (draft)' }];
+export const FOOTER = [...NAV, { href: '/compatibility/', label: 'Compatibility' }, { href: '/contributing/', label: 'Contributing' }, { href: '/licensing/', label: 'Licensing' }, { href: '/brand/', label: 'Brand (draft)' }];

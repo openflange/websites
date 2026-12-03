@@ -6,6 +6,12 @@ export function statusOf(data, section, key) {
   return ALLOWED.has(s) ? s : 'planned';
 }
 
+/** Optional custom pill text for an entry (the status still drives the colour). */
+export function labelOf(data, section, key) {
+  const l = data?.[section]?.[key]?.label;
+  return typeof l === 'string' && l.trim() ? l : undefined;
+}
+
 /** Group tools for the status strip: {available: [...], 'in-development': [...], planned: [...]} */
 export function groupTools(data, keys) {
   const groups = { available: [], 'in-development': [], planned: [] };

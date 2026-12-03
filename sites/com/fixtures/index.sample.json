@@ -1,0 +1,456 @@
+{
+  "spec": "openflange.org/registry/v0.1",
+  "generatedAt": "2026-01-01T00:00:00.000Z",
+  "commit": "0000000000000000000000000000000000000000",
+  "x-sample": true,
+  "x-sample-notice": "SYNTHETIC SAMPLE DATA for tests and local development of the openflange.com website. These pipes do not exist. Never publish this file as a registry index.",
+  "pipes": [
+    {
+      "id": "sample-publisher/sample-lowercase",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-lowercase",
+      "title": "Lowercase (sample)",
+      "description": "Synthetic sample entry. Lower-cases strings.",
+      "license": "Apache-2.0",
+      "keywords": [
+        "text",
+        "sample"
+      ],
+      "languages": [
+        "starlark"
+      ],
+      "runtimes": [
+        "starlark"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "git",
+        "url": "https://example.com/sample-registry.git",
+        "path": "pipes/lowercase"
+      },
+      "deprecated": false,
+      "latest": "0.2.0",
+      "versions": [
+        {
+          "version": "0.2.0",
+          "manifest": "https://example.com/sample-registry/1111111111111111111111111111111111111111/OPENFLANGE.md",
+          "revision": "1111111111111111111111111111111111111111",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-02-01",
+          "deprecated": false
+        },
+        {
+          "version": "0.1.0",
+          "manifest": "https://example.com/sample-registry/2222222222222222222222222222222222222222/OPENFLANGE.md",
+          "revision": "2222222222222222222222222222222222222222",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "text": {
+            "kind": "values"
+          }
+        },
+        "outputs": {
+          "text": {
+            "kind": "values"
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-mask-email",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-mask-email",
+      "title": "Mask email (sample)",
+      "description": "Synthetic sample entry. Hides the middle of the local part of an email address.",
+      "license": "Apache-2.0",
+      "keywords": [
+        "email",
+        "privacy",
+        "sample"
+      ],
+      "languages": [
+        "starlark"
+      ],
+      "runtimes": [
+        "starlark"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "git",
+        "url": "https://example.com/sample-registry.git",
+        "path": "pipes/mask-email"
+      },
+      "deprecated": false,
+      "latest": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "manifest": "https://example.com/sample-registry/3333333333333333333333333333333333333333/OPENFLANGE.md",
+          "revision": "3333333333333333333333333333333333333333",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "email": {
+            "kind": "values"
+          }
+        },
+        "outputs": {
+          "email": {
+            "kind": "values"
+          },
+          "rejected": {
+            "kind": "records",
+            "required": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-r-summary",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-r-summary",
+      "title": "R summary (sample)",
+      "description": "Synthetic sample entry. Count, mean, median and standard deviation of a numeric field.",
+      "license": "MIT",
+      "keywords": [
+        "statistics",
+        "sample"
+      ],
+      "languages": [
+        "r"
+      ],
+      "runtimes": [
+        "rscript",
+        "subprocess"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "git",
+        "url": "https://example.com/sample-registry.git",
+        "path": "pipes/r-summary"
+      },
+      "deprecated": false,
+      "latest": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "manifest": "https://example.com/sample-registry/4444444444444444444444444444444444444444/OPENFLANGE.md",
+          "revision": "4444444444444444444444444444444444444444",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "records": {
+            "kind": "records"
+          }
+        },
+        "outputs": {
+          "summary": {
+            "kind": "records"
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-slugify",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-slugify",
+      "title": "Slugify (sample)",
+      "description": "Synthetic sample entry. Wraps an npm package that turns text into URL slugs.",
+      "license": "MIT",
+      "keywords": [
+        "text",
+        "url",
+        "sample"
+      ],
+      "languages": [
+        "javascript"
+      ],
+      "runtimes": [
+        "node",
+        "subprocess"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "npm",
+        "package": "@sample-publisher/slugify-pipe"
+      },
+      "deprecated": false,
+      "latest": "1.0.0",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "manifest": "https://example.com/sample-registry/5555555555555555555555555555555555555555/OPENFLANGE.md",
+          "revision": "5555555555555555555555555555555555555555",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "text": {
+            "kind": "values"
+          }
+        },
+        "outputs": {
+          "slug": {
+            "kind": "values"
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-validate-email",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-validate-email",
+      "title": "Validate email (sample)",
+      "description": "Synthetic sample entry. Splits records into valid and rejected streams.",
+      "license": "Apache-2.0",
+      "keywords": [
+        "email",
+        "validation",
+        "sample"
+      ],
+      "languages": [
+        "go"
+      ],
+      "runtimes": [
+        "subprocess"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "git",
+        "url": "https://example.com/sample-registry.git",
+        "path": "pipes/validate-email"
+      },
+      "deprecated": false,
+      "latest": "0.3.0",
+      "versions": [
+        {
+          "version": "0.3.0",
+          "manifest": "https://example.com/sample-registry/6666666666666666666666666666666666666666/OPENFLANGE.md",
+          "revision": "6666666666666666666666666666666666666666",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "records": {
+            "kind": "records"
+          },
+          "lookup": {
+            "kind": "records",
+            "required": false
+          }
+        },
+        "outputs": {
+          "valid": {
+            "kind": "records"
+          },
+          "rejected": {
+            "kind": "records"
+          },
+          "stats": {
+            "kind": "records",
+            "required": false
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-country-name",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-country-name",
+      "title": "Country name (sample)",
+      "description": "Synthetic sample entry. Remote service that adds a country name to each record.",
+      "license": "BSD-3-Clause",
+      "keywords": [
+        "enrichment",
+        "sample"
+      ],
+      "languages": [
+        "python"
+      ],
+      "runtimes": [
+        "http"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "http",
+        "url": "https://example.com/sample-pipes/pipes/country-name"
+      },
+      "deprecated": false,
+      "latest": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "manifest": "https://example.com/sample-registry/7777777777777777777777777777777777777777/OPENFLANGE.md",
+          "revision": "7777777777777777777777777777777777777777",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "records": {
+            "kind": "records"
+          }
+        },
+        "outputs": {
+          "records": {
+            "kind": "records"
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-order-totals",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-order-totals",
+      "title": "Order totals (sample)",
+      "description": "Synthetic sample entry. SQL aggregation: one total per country.",
+      "license": "Apache-2.0",
+      "keywords": [
+        "aggregation",
+        "sample"
+      ],
+      "languages": [
+        "sql"
+      ],
+      "runtimes": [
+        "duckdb",
+        "subprocess"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson",
+        "application/vnd.apache.arrow.stream"
+      ],
+      "distribution": {
+        "type": "git",
+        "url": "https://example.com/sample-registry.git",
+        "path": "pipes/order-totals"
+      },
+      "deprecated": false,
+      "latest": "0.1.0",
+      "versions": [
+        {
+          "version": "0.1.0",
+          "manifest": "https://example.com/sample-registry/8888888888888888888888888888888888888888/OPENFLANGE.md",
+          "revision": "8888888888888888888888888888888888888888",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": false
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "orders": {
+            "kind": "records"
+          }
+        },
+        "outputs": {
+          "totals": {
+            "kind": "records"
+          }
+        }
+      }
+    },
+    {
+      "id": "sample-publisher/sample-old-lowercase",
+      "spec": "openflange.org/registry/v0.1",
+      "publisher": "sample-publisher",
+      "name": "sample-old-lowercase",
+      "title": "Old lowercase (sample)",
+      "description": "Synthetic sample entry. Superseded by sample-lowercase.",
+      "license": "Apache-2.0",
+      "keywords": [
+        "text",
+        "sample"
+      ],
+      "languages": [
+        "python"
+      ],
+      "runtimes": [
+        "subprocess"
+      ],
+      "mediaTypes": [
+        "application/x-ndjson"
+      ],
+      "distribution": {
+        "type": "git",
+        "url": "https://example.com/sample-registry.git",
+        "path": "pipes/old-lowercase"
+      },
+      "deprecated": {
+        "reason": "Synthetic deprecation notice: replaced by a Starlark implementation.",
+        "replacedBy": "sample-publisher/sample-lowercase"
+      },
+      "latest": "0.0.9",
+      "versions": [
+        {
+          "version": "0.0.9",
+          "manifest": "https://example.com/sample-registry/9999999999999999999999999999999999999999/OPENFLANGE.md",
+          "revision": "9999999999999999999999999999999999999999",
+          "integrity": "sha256-0000000000000000000000000000000000000000000000000000000000000000",
+          "publishedAt": "2026-01-01",
+          "deprecated": true
+        }
+      ],
+      "x-sample": true,
+      "x-ports": {
+        "inputs": {
+          "text": {
+            "kind": "values"
+          }
+        },
+        "outputs": {
+          "text": {
+            "kind": "values"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+---
+import Base from '@openflange/ui/layouts/Base.astro';
+import { NAV } from '../lib/nav.mjs';
+const props = Astro.props;
+---
+<Base site="dev" nav={NAV} search="dialog" {...props}>
+  <slot name="head" slot="head" />
+  <slot />
+</Base>

@@ -1,0 +1,7 @@
+---
+import Icon from '@openflange/ui/components/Icon.astro';
+import { labelOf } from '../lib/registry.mjs';
+const { type } = Astro.props;
+const icon = { git: 'branch', npm: 'package', http: 'globe', pypi: 'package', cran: 'package', oci: 'layers' }[type] ?? 'file';
+---
+<span class="chip chip--plain" data-dist={type}><Icon name={icon} />{labelOf(type)}</span>

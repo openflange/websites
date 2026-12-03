@@ -1,0 +1,26 @@
+---
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
+import { CONCEPTS } from '../../content/concepts.mjs';
+export function getStaticPaths() {
+  return CONCEPTS.map((concept, index) => ({ params: { slug: concept.slug }, props: { concept, index } }));
+}
+const { concept, index } = Astro.props;
+const { html, toc } = await renderMarkdown(concept.body, { keywords: false });
+const prev = CONCEPTS[index - 1];
+const nextC = CONCEPTS[index + 1];
+const sidebar = [{ title: 'Concepts', items: CONCEPTS.map((c) => ({ href: `/concepts/${c.slug}/`, label: c.term })) }];
+---
+<Page title={concept.title} description={`${concept.fixes} ${concept.title}.`} ogType="article">
+  <PageHead title={concept.title} lead={concept.fixes} crumbs={[{ href: '/concepts/', label: 'Concepts' }, { label: concept.term }]} />
+  <DocLayout sidebar={sidebar} toc={toc} sidebarLabel="Concepts">
+    <article class="prose" set:html={html} />
+    <p style="margin-top:2rem"><a class="button button--ghost" href={concept.spec.href}>Normative text: {concept.spec.label}</a></p>
+    <nav class="pager" aria-label="Previous and next concept" data-pagefind-ignore>
+      {prev && <a rel="prev" href={`/concepts/${prev.slug}/`}><small>Previous</small>{prev.term}</a>}
+      {nextC ? <a rel="next" href={`/concepts/${nextC.slug}/`}><small>Next</small>{nextC.term}</a> : <a rel="next" href="/examples/"><small>Next</small>Examples</a>}
+    </nav>
+  </DocLayout>
+</Page>

@@ -1,0 +1,94 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import DiagramEmail from '@openflange/ui/components/DiagramEmail.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { tool, toolInfo } from '../lib/status.mjs';
+const cli = tool('cli');
+const toc = [
+  { depth: 2, id: 'before', text: 'Before you start' },
+  { depth: 2, id: 'write', text: '1. Write a pipe' },
+  { depth: 2, id: 'validate', text: '2. Validate it' },
+  { depth: 2, id: 'run', text: '3. Run it' },
+  { depth: 2, id: 'connect', text: '4. Connect two pipes' },
+  { depth: 2, id: 'test', text: '5. Test it' },
+  { depth: 2, id: 'lock', text: '6. Lock it' },
+  { depth: 2, id: 'visual', text: 'Prefer a visual designer?' },
+];
+const testFile = `spec: openflange.org/test/v0.1
+tests:
+  - name: lowercases mixed case
+    inputs:
+      text: {values: ["Alice@Example.COM"]}
+    expect:
+      outputs:
+        text:
+          values: ["alice@example.com"]`;
+---
+<Page title="Quickstart" description="Write a pipe manifest, validate it and run it with the openflange CLI, then connect two pipes into a pipeline. About five minutes."
+  next={[{ href: '/examples/', label: 'Examples', desc: 'R, SQL, HTTP, an LLM — one question each.' }, { href: '/concepts/', label: 'Concepts', desc: 'What ports, streams and permissions fix.' }, { href: '/cli/', label: 'CLI reference' }]}>
+  <PageHead title="Quickstart" lead="Turn one line of logic into a reusable step, check it, run it, and connect it to a second step. About five minutes.">
+    <Fragment slot="pills"><Pill kind="availability" status={cli} label={cli === 'available' ? 'CLI available' : 'openflange CLI: in development — not yet released'} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose">
+      <h2 id="before">Before you start</h2>
+      {cli !== 'available' && (
+        <Callout variant="warning" title="The CLI is not released yet">
+          <p>{toolInfo('cli').note} There is nothing to download today, so this page shows no install command. The commands below are the v0.1 interface exactly as specified; they will work as written once the <code>openflange</code> binary is published. Until then, read along — every step shows its input and its output.</p>
+        </Callout>
+      )}
+      <p>You need a terminal and a text editor. The steps in this guide run inside the runner itself, so there is no other language to install.</p>
+
+      <h2 id="write">1. Write a pipe</h2>
+      <p>A pipe is a directory with one file in it: <code>OPENFLANGE.md</code>. The header is the contract; the rest is your documentation.</p>
+      <CodeBlock code={ex.LOWERCASE_MANIFEST} lang="markdown" title="pipes/lowercase/OPENFLANGE.md" />
+      <p>Read it top to bottom: it takes one input called <code>text</code>, gives one output called <code>text</code>, both strings, and the work is the expression <code>text.lower()</code>. The link to openflange.org is required, and it must be a visible link.</p>
+
+      <h2 id="validate">2. Validate it</h2>
+      <p>Check the contract before running anything. Mistakes are reported with a code and a location.</p>
+      <CodeBlock code="openflange validate ./pipes/lowercase" lang="bash" />
+
+      <h2 id="run">3. Run it</h2>
+      <p>One input and one output means stdin and stdout. Each line is one JSON value, so a string keeps its quotes.</p>
+      <IO cells={[
+        { label: 'Input (stdin)', code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: 'Command', code: `printf '%s\\n' '"Alice@Example.COM"' \\\n  | openflange run ./pipes/lowercase`, lang: 'bash' },
+        { label: 'Output (stdout)', code: ex.EMAIL_LOWER, lang: 'json', out: true },
+      ]} />
+
+      <h2 id="connect">4. Connect two pipes</h2>
+      <p>Add a second pipe, <code>mask-email</code>, that hides the middle of the address. Then write the file that connects them. Each input says which output it reads from.</p>
+      <DiagramEmail variant="linear" bare />
+      <CodeBlock code={ex.PIPELINE_YAML} lang="yaml" title="pipeline.yaml" />
+      <p>Validate the whole graph and print the plan the runner will execute:</p>
+      <CodeBlock code="openflange validate ./pipeline.yaml --plan" lang="bash" />
+      <p>Then run it:</p>
+      <IO cells={[
+        { label: 'Input (stdin)', code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: 'Command', code: ex.RUN_COMMAND, lang: 'bash' },
+        { label: 'Output (stdout)', code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+      ]} />
+      <p>The full <code>mask-email</code> manifest and its rules for short and invalid addresses are in the <a href="/examples/email-masking/">email-masking example</a>.</p>
+
+      <h2 id="test">5. Test it</h2>
+      <p>A test is a small YAML file beside the manifest: inputs in, expected outputs out. It travels with the pipe, so anyone who reuses it can re-run it.</p>
+      <CodeBlock code={testFile} lang="yaml" title="pipes/lowercase/tests/lowercase.test.yaml" />
+      <CodeBlock code="openflange test ./pipes/lowercase" lang="bash" />
+
+      <h2 id="lock">6. Lock it</h2>
+      <p>Record exactly what each reference resolved to, commit that file, and run against it. A locked run refuses anything that has changed since.</p>
+      <CodeBlock code={`openflange resolve\nopenflange run ./pipeline.yaml --locked`} lang="bash" />
+
+      <h2 id="visual">Prefer a visual designer?</h2>
+      <p><a href="https://datatug.io/" rel="noopener">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources: design the pipeline on a canvas, feed it from a query against SQL Server, PostgreSQL, SQLite, DuckDB or another database, preview each step’s output, and materialise the result into a DuckDB dataset. It reads and writes the same <code>OPENFLANGE.md</code> and <code>pipeline.yaml</code> files as this guide.</p>
+      <p><Pill kind="availability" status={tool('datatug-designer')} /> OpenFlange does not need DataTug. It is the first visual implementation, and any tool can implement the standard.</p>
+    </article>
+    <div style="margin-top:1.5rem"><DiagramEmail variant="canvas" /></div>
+  </DocLayout>
+</Page>

@@ -1,0 +1,92 @@
+---
+import Page from '../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { tool } from '../lib/status.mjs';
+const cli = tool('cli');
+const commands = [
+  ['search <query>', 'Find pipes in the configured registry index.'],
+  ['inspect <pipe>', 'Show a pipe’s contract: ports, parameters, implementation, permissions.'],
+  ['validate <pipe|pipeline> [--plan] [--json]', 'Check a manifest or a pipeline without running it. --plan prints the execution plan.'],
+  ['resolve', 'Resolve every reference and create or complete openflange.lock.yaml.'],
+  ['update [ref]', 'Re-resolve all references, or one, and update the lockfile.'],
+  ['run <pipe|pipeline> [--locked] [--input name=path|-] [--output name=path|-] [--param k=v] [--grant ...] [--trusted] [--report path|-]', 'Execute. The sole input is bound to stdin and the sole output to stdout by default.'],
+  ['serve <pipe|pipeline|dir> [--addr 127.0.0.1:8080] [--token ...]', 'Expose pipes over the HTTP Pipe Protocol.'],
+  ['test <pipe|dir>', 'Run the portable tests beside a manifest.'],
+  ['version', 'Print the version. --capabilities lists supported standard pipes and features.'],
+];
+const toc = [
+  { depth: 2, id: 'commands', text: 'Commands' },
+  { depth: 2, id: 'example', text: 'A complete run' },
+  { depth: 2, id: 'exit', text: 'Exit codes' },
+  { depth: 2, id: 'registry', text: 'Choosing a registry' },
+  { depth: 2, id: 'grants', text: 'Permissions' },
+  { depth: 2, id: 'protocol', text: 'What your program sees' },
+  { depth: 2, id: 'not', text: 'What the CLI is not' },
+];
+---
+<Page title="CLI reference" description="The openflange command-line runner: search, inspect, validate, resolve, update, run, serve, test and version, with exit codes and the protocol a pipe program sees."
+  next={[{ href: '/quickstart/', label: 'Quickstart', desc: 'Use these commands in order.' }, { href: 'https://openflange.org/cli/v0.1/', label: 'CLI protocol specification', desc: 'The normative text.' }, { href: '/sdk/go/', label: 'Go SDK' }]}>
+  <PageHead title="CLI reference" lead="One binary, openflange, that validates, runs, serves and tests pipes and pipelines on your machine. No server, no account.">
+    <Fragment slot="pills"><Pill kind="availability" status={cli} label={cli === 'available' ? 'Available' : 'In development — not yet released'} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose">
+      {cli !== 'available' && <Callout variant="warning" title="Not released yet"><p>This page documents the v0.1 interface as specified. The binary’s own <code>--help</code> output is the final word once it exists.</p></Callout>}
+      <h2 id="commands">Commands</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Commands">
+        <table>
+          <thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+          <tbody>{commands.map(([c, d]) => <tr><th scope="row" style="font-weight:400"><code>openflange {c}</code></th><td>{d}</td></tr>)}</tbody>
+        </table>
+      </div>
+
+      <h2 id="example">A complete run</h2>
+      <IO cells={[
+        { label: 'Input (stdin)', code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: 'Command', code: ex.RUN_COMMAND, lang: 'bash' },
+        { label: 'Output (stdout)', code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+      ]} />
+      <p>With more than one input or output, name them. <code>-</code> means stdin or stdout.</p>
+      <CodeBlock code={`openflange run ./pipeline.yaml \\\n  --input email=emails.ndjson \\\n  --output masked=masked.ndjson \\\n  --output normalized=- \\\n  --param character=# \\\n  --report report.json`} lang="bash" />
+      <p>Diagnostics go to stderr and never into a data stream. <code>--report</code> writes a JSON run report: state, duration, and record and byte counts per port.</p>
+
+      <h2 id="exit">Exit codes</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">Code</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="num">0</th><td>Success.</td></tr>
+          <tr><th scope="row" class="num">1</th><td>The run or a test failed.</td></tr>
+          <tr><th scope="row" class="num">2</th><td>Usage or validation error. Nothing was executed.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="registry">Choosing a registry</h2>
+      <p>Registry references such as <code>openflange/lowercase</code> are resolved through an index file. Point the CLI at any index, local or remote:</p>
+      <CodeBlock code={`openflange search email --registry ./registry/dist/index.json\nOPENFLANGE_REGISTRY=https://registry.example.com/index.json openflange search email`} lang="bash" />
+      <Callout variant="planned" title="The default public index is not live">
+        <p>The default is <code>https://openflange.com/index.json</code>, which is not published yet. A local path or your own URL works without it; no central registry is required.</p>
+      </Callout>
+
+      <h2 id="grants">Permissions</h2>
+      <p>A pipe that starts a subprocess, opens a network connection or reads a secret declares it. Nothing is granted by default. Grant per node in <code>pipeline.yaml</code> (<code>grants:</code>), or for a whole run with <code>--grant</code>. <code>--trusted</code> grants everything the pipes declare and prints that restrictions are <strong>not</strong> sandbox-enforced. See <a href="/concepts/permissions/">Permissions</a>.</p>
+
+      <h2 id="protocol">What your program sees</h2>
+      <p>If your pipe is a program, this is the entire protocol for the simple case:</p>
+      <ul>
+        <li>One input arrives on <strong>stdin</strong>, one output leaves on <strong>stdout</strong>, one JSON value per line.</li>
+        <li><strong>stderr</strong> is for diagnostics. Exit <code>0</code> for success, anything else for failure.</li>
+        <li>Parameters arrive as environment variables named <code>OPENFLANGE_PARAM_&lt;UPPER_SNAKE_NAME&gt;</code>.</li>
+      </ul>
+      <p>With more ports, the path in <code>OPENFLANGE_CONFIG</code> points to a JSON file listing each port and a local endpoint for the extra ones. Your program GETs extra inputs and POSTs extra outputs. See the <a href="/examples/go-multiport/">multi-port example</a>.</p>
+
+      <h2 id="not">What the CLI is not</h2>
+      <p>It runs pipelines. It does not manage databases, schedule jobs or keep a history of runs. Call it from the scheduler you already have.</p>
+    </article>
+  </DocLayout>
+</Page>

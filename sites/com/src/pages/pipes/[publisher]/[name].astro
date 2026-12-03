@@ -1,0 +1,141 @@
+---
+import '../../../styles/directory.css';
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import PortsDiagram from '@openflange/ui/components/PortsDiagram.astro';
+import DistChip from '../../../components/DistChip.astro';
+import { loadRegistry, references, safeUrl, labelOf } from '../../../lib/registry.mjs';
+import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../../dev/src/data/availability.json';
+
+export function getStaticPaths() {
+  return loadRegistry().pipes.map((pipe) => ({ params: { publisher: pipe.publisher, name: pipe.name }, props: { pipe } }));
+}
+const { pipe } = Astro.props;
+const registry = loadRegistry();
+const ref = references(pipe);
+const d = pipe.distribution;
+const distUrl = safeUrl(d.url);
+const replaced = pipe.deprecated?.replacedBy;
+const replacedPipe = replaced ? registry.pipes.find((p) => p.id === replaced) : null;
+const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+const firstIn = pipe.ports?.inputs[0]?.name;
+const snippet = `nodes:\n  ${pipe.name.replace(/[^a-z0-9_-]/g, '-')}:\n    pipe: ${ref.registry}${firstIn ? `\n    inputs:\n      ${firstIn}: {from: inputs.${firstIn}}` : ''}`;
+const cli = statusOf(availability, 'tools', 'cli');
+const datatug = statusOf(availability, 'tools', 'datatug-designer');
+const short = (s) => (s && s.length > 16 ? `${s.slice(0, 12)}…` : s);
+const desc = `${pipe.title} (${pipe.id}): ${pipe.description || 'an OpenFlange pipe.'}`.slice(0, 300);
+---
+<Page title={`${pipe.title} — ${pipe.id}`} description={desc} ogType="article"
+  next={[
+    { href: '/', label: 'Back to the directory', desc: 'Search all pipes.' },
+    { href: 'https://openflange.dev/quickstart/', label: 'How to run a pipe', desc: 'Quickstart on openflange.dev.' },
+    { href: '/contribute/', label: 'Add your own pipe' },
+  ]}>
+  <div data-pagefind-filter="kind:pipe" data-pagefind-sort={`name:${pipe.id}`}>
+    <PageHead title={pipe.title} crumbs={[{ href: '/', label: 'Directory' }, { label: pipe.publisher }, { label: pipe.name }]}>
+      <Fragment slot="pills">
+        {pipe.deprecated && <Pill kind="maturity" status="deprecated" />}
+        {pipe.sample && <Pill variant="sample" label="Synthetic sample entry" />}
+        {pipe.unpublished && <Pill variant="planned" label="Not yet published" />}
+      </Fragment>
+      <p class="pipe-id" style="font-size:var(--fs-sm);margin-bottom:0.75rem"><span data-pagefind-meta="id">{pipe.id}</span>{pipe.latestVersion && <span class="ver">v<span data-pagefind-meta="version">{pipe.latestVersion}</span></span>}</p>
+      {pipe.description && <p class="lead" data-pagefind-meta="description">{pipe.description}</p>}
+      <div class="cluster" style="margin-top:1rem">
+        {pipe.languages.map((l) => <span class={cls(l)}><span class="visually-hidden">Language: </span>{labelOf(l)}<span hidden data-pagefind-filter="language">{l}</span></span>)}
+        <DistChip type={pipe.distributionType} /><span hidden data-pagefind-filter="distribution">{pipe.distributionType}</span>
+        {pipe.license && <span class="chip chip--plain"><span class="visually-hidden">Licence: </span>{pipe.license}<span hidden data-pagefind-filter="license">{pipe.license}</span></span>}
+        {pipe.runtimes.map((r) => <span hidden data-pagefind-filter="runtime">{r}</span>)}
+        {pipe.mediaTypes.map((m) => <span hidden data-pagefind-filter="mediaType">{m}</span>)}
+        {pipe.deprecated && <span hidden data-pagefind-meta="deprecated">yes</span>}
+      </div>
+    </PageHead>
+
+    <div class="container section section--tight">
+      {pipe.deprecated && (
+        <Callout variant="important" title="This pipe is deprecated">
+          <p>{pipe.deprecated.reason ?? 'The publisher has marked this pipe as deprecated.'}</p>
+          {replaced && <p>Use instead: {replacedPipe ? <a href={replacedPipe.href}><code>{replaced}</code></a> : <code>{replaced}</code>}.</p>}
+        </Callout>
+      )}
+      {pipe.unpublished && (
+        <Callout variant="planned" title="This entry is not published yet">
+          <p>{pipe.unpublished.reason}</p>
+          <p>Its revision and integrity values are placeholders, so it cannot be resolved or locked yet.</p>
+        </Callout>
+      )}
+
+      <div class="grid-2" style="align-items:start" data-pagefind-ignore>
+        <section aria-labelledby="use-h">
+          <h2 id="use-h">Reference it in one line</h2>
+          <p class="muted">Name the pipe in a pipeline. A registry reference is resolved through an index file; the lockfile then pins exactly what you got.</p>
+          <CodeBlock code={snippet} lang="yaml" title="pipeline.yaml" />
+          <CodeBlock code={`openflange inspect ${pipe.id}\nopenflange resolve`} lang="bash" title="terminal" />
+          {ref.direct && (<><p class="muted">Or skip the registry and reference the source directly:</p><CodeBlock code={`pipe: ${ref.direct}`} lang="yaml" title="direct reference" /></>)}
+          <p class="cluster" data-pagefind-ignore><Pill kind="availability" status={cli} label={cli === 'available' ? 'CLI available' : 'openflange CLI: in development — not yet released'} /></p>
+        </section>
+        <aside class="callout" aria-labelledby="dt-h" data-pagefind-ignore style="--tone:var(--border-strong);--tone-soft:var(--surface-2)">
+          <h2 id="dt-h" style="font-size:1.05rem;margin-bottom:0.4rem">Use in DataTug</h2>
+          <p><a href="https://datatug.io/" rel="noopener">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources. In its pipeline designer, registry pipes can be found in the pipe library and dropped on the canvas; it writes the same reference shown here.</p>
+          <p><Pill kind="availability" status={datatug} /> DataTug is optional. This pipe works with any tool that implements OpenFlange.</p>
+        </aside>
+      </div>
+
+      <section aria-labelledby="contract-h" style="margin-top:2.5rem">
+        <h2 id="contract-h">Contract</h2>
+        {pipe.ports ? (
+          <PortsDiagram name={pipe.name} inputs={pipe.ports.inputs} outputs={pipe.ports.outputs} />
+        ) : (
+          <p class="muted">This registry index does not include port details. The manifest linked under “Versions” is the authoritative contract: it lists every input, output and parameter.</p>
+        )}
+        <dl class="dl-grid">
+          <dt>Identifier</dt><dd><code>{pipe.id}</code></dd>
+          <dt>Latest version</dt><dd class="num">{pipe.latestVersion ?? '—'}</dd>
+          <dt>Licence</dt><dd>{pipe.license ?? 'Not stated'} <span class="muted">(chosen by the publisher)</span></dd>
+          <dt>Languages</dt><dd>{pipe.languages.length ? pipe.languages.map(labelOf).join(', ') : '—'}</dd>
+          <dt>Runtimes needed</dt><dd>{pipe.runtimes.length ? pipe.runtimes.map(labelOf).join(', ') : '—'}</dd>
+          <dt>Media types</dt><dd>{pipe.mediaTypes.length ? pipe.mediaTypes.map((m) => <><code>{m}</code>{' '}</>) : '—'}</dd>
+          {pipe.keywords.length > 0 && (<><dt>Keywords</dt><dd>{pipe.keywords.join(', ')}</dd></>)}
+        </dl>
+      </section>
+
+      <section aria-labelledby="dist-h" style="margin-top:2rem" data-pagefind-ignore>
+        <h2 id="dist-h">Distribution</h2>
+        <p class="muted">The registry points at the source; it does not host or copy it.</p>
+        <dl class="dl-grid">
+          <dt>Type</dt><dd><DistChip type={pipe.distributionType} /></dd>
+          {d.url && (<><dt>Location</dt><dd>{distUrl ? <a href={distUrl} rel="noopener nofollow">{distUrl}</a> : <code>{d.url}</code>}</dd></>)}
+          {d.package && (<><dt>Package</dt><dd><code>{d.package}</code></dd></>)}
+          {d.path && (<><dt>Path</dt><dd><code>{d.path}</code></dd></>)}
+          {d.ref && (<><dt>Ref</dt><dd><code>{d.ref}</code></dd></>)}
+        </dl>
+      </section>
+
+      <section aria-labelledby="ver-h" style="margin-top:2rem" data-pagefind-ignore>
+        <h2 id="ver-h">Versions</h2>
+        {pipe.versions.length === 0 ? <p class="muted">No versions are listed for this pipe.</p> : (
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Versions">
+            <table>
+              <thead><tr><th scope="col">Version</th><th scope="col">Published</th><th scope="col">Manifest</th><th scope="col">Revision</th><th scope="col">Integrity</th></tr></thead>
+              <tbody>
+                {pipe.versions.map((v) => (
+                  <tr>
+                    <th scope="row" class="num">{v.version}{v.version === pipe.latestVersion && <> <Pill variant="plain" label="latest" /></>}{v.deprecated && <> <Pill kind="maturity" status="deprecated" /></>}</th>
+                    <td class="num">{v.publishedAt ?? '—'}</td>
+                    <td>{safeUrl(v.manifest) ? <a href={safeUrl(v.manifest)} rel="noopener nofollow">OPENFLANGE.md</a> : '—'}</td>
+                    <td><code title={v.revision}>{short(v.revision) ?? '—'}</code></td>
+                    <td><code title={v.integrity}>{v.integrity ? `${v.integrity.slice(0, 19)}…` : '—'}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p class="muted" style="font-size:var(--fs-sm)">Each version links to an immutable manifest. The integrity value is a SHA-256 of that file; <code>openflange run --locked</code> refuses to run if it differs.{registry.commit && <> Generated from registry commit <code>{short(registry.commit)}</code>.</>}</p>
+      </section>
+    </div>
+  </div>
+</Page>

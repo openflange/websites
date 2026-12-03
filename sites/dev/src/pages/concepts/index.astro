@@ -1,0 +1,19 @@
+---
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import { CONCEPTS } from '../../content/concepts.mjs';
+---
+<Page title="Concepts" description="OpenFlange concepts explained by the problem each one fixes: manifest, ports, streams, pipelines, permissions and lockfiles."
+  next={[{ href: '/quickstart/', label: 'Quickstart', desc: 'See all six in one small project.' }, { href: '/examples/', label: 'Examples' }]}>
+  <PageHead title="Concepts" lead="Six ideas, each explained by the problem it fixes. Plain language first, the precise term second, a link to the specification third." />
+  <div class="container section section--tight">
+    <ul class="cards cards--wide">
+      {CONCEPTS.map((c) => (
+        <Card href={`/concepts/${c.slug}/`} title={c.title} icon={c.icon} as="h2">
+          <p><strong>Fixes:</strong> {c.fixes}</p>
+        </Card>
+      ))}
+    </ul>
+  </div>
+</Page>

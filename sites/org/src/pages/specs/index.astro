@@ -7,7 +7,7 @@ import Callout from '@openflange/ui/components/Callout.astro';
 import { MATURITY } from '@openflange/ui/lib/sites.mjs';
 import { loadSpecs } from '../../lib/spec.mjs';
 const specs = loadSpecs();
-const published = specs.filter((s) => s.published).length;
+const published = specs.filter((s) => s.document && s.published).length;
 ---
 <Page title="Specifications" description="The OpenFlange v0.1 specifications: pipe, pipeline, CLI protocol, HTTP Pipe Protocol and registry, plus the standard library, portable tests and lockfile."
   next={[{ href: '/schemas/', label: 'JSON Schemas', desc: 'Machine-readable versions of the contracts.' }, { href: '/conformance/', label: 'Conformance', desc: 'How an implementation proves it follows the specifications.' }]}>
@@ -21,18 +21,31 @@ const published = specs.filter((s) => s.published).length;
       </Callout>
     )}
     <ul class="cards cards--wide">
-      {specs.map((s) => (
-        <Card href={`/specs/${s.name}/${s.latest?.version ?? 'v0.1'}/`} title={s.title} icon={s.icon} as="h2">
+      {specs.filter((s) => s.document).map((s) => (
+        <Card href={s.href} title={s.title} icon={s.icon} as="h2">
           <p>{s.summary}</p>
           <p><code>{s.identifier}</code></p>
           <Fragment slot="meta">
-            {s.published ? <Pill kind="maturity" status={s.latest.status ?? 'experimental'} prefix="Maturity" /> : <Pill variant="draft" label="Draft not yet published" />}
-            <span class="chip chip--plain">{s.latest?.version ?? 'v0.1'}</span>
-            {s.latest?.updated && <span class="muted num" style="font-size:var(--fs-xs)">updated {s.latest.updated}</span>}
+            {s.published ? <Pill kind="maturity" status={s.latest.status} prefix="Maturity" /> : <Pill variant="draft" label="Draft not yet published" />}
+            <span class="chip chip--plain">{s.latest.version}</span>
+            {s.latest.updated && <span class="muted num" style="font-size:var(--fs-xs)">updated {s.latest.updated}</span>}
           </Fragment>
         </Card>
       ))}
     </ul>
+    <h2 style="margin-top:3rem">Every identifier is an address</h2>
+    <p class="muted" style="max-width:var(--measure)">The value of a <code>spec:</code> field, such as <code>openflange.org/pipe/v0.1</code>, is a real URL: put <code>https://</code> in front and it opens the page that defines it. Each page is also available as Markdown, and the whole set is listed for tools and AI agents in <a href="/llms.txt">llms.txt</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">Identifier</th><th scope="col">Names</th><th scope="col">Specified in</th></tr></thead>
+        <tbody>
+          {specs.map((s) => {
+            const owner = specs.find((o) => o.name === s.owner);
+            return <tr><th scope="row" style="font-weight:400"><a href={s.href}><code>{s.identifier}</code></a></th><td>{s.title}</td><td>{s.owner === s.name ? 'its own document' : <a href={owner.href}>{owner.title}</a>}{s.latest.doc && <> · <a href={`/${s.name}/${s.latest.version}.md`}>Markdown</a></>}</td></tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
     <h2 style="margin-top:3rem">Maturity labels</h2>
     <p class="muted">Every specification, and individual features inside one, carries a label.</p>
     <dl class="dl-grid">

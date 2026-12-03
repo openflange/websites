@@ -11,9 +11,9 @@ import DiagramArchitecture from '@openflange/ui/components/DiagramArchitecture.a
 import StatusStrip from '@openflange/ui/components/StatusStrip.astro';
 import * as ex from '@openflange/ui/lib/examples.mjs';
 import { SITES } from '@openflange/ui/lib/sites.mjs';
-import { statusOf, groupTools } from '@openflange/ui/lib/availability.mjs';
+import { statusOf, labelOf, groupTools } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../dev/src/data/availability.json';
-import { loadSpecs } from '../lib/spec.mjs';
+import { loadSpecs, listRfcs } from '../lib/spec.mjs';
 
 const specs = loadSpecs();
 const dev = SITES.dev.url;
@@ -35,15 +35,17 @@ const principles = [
   { icon: 'layers', h: 'Runtime-neutral', p: 'In-process, a subprocess, or a remote HTTP service: the contract is the same and the caller cannot tell.' },
   { icon: 'package', h: 'No central registry required', p: 'Reference a pipe by path, Git URL, npm package or HTTPS URL. A registry is a convenience, never a dependency.' },
 ];
-const strip = groupTools(availability, ['specs', 'go-sdk', 'cli', 'conformance', 'registry', 'datatug-designer', 'playground', 'private-registries', 'wasm']);
+const strip = groupTools(availability, ['specs', 'go-sdk', 'cli', 'conformance', 'registry', 'datatug-designer', 'tugql-pipes', 'playground', 'private-registries', 'wasm']);
 const datatug = statusOf(availability, 'tools', 'datatug-designer');
 const cli = statusOf(availability, 'tools', 'cli');
 const serve = statusOf(availability, 'tools', 'http-serve');
+const tugql = statusOf(availability, 'tools', 'tugql-pipes');
+const hasRfc2 = listRfcs().some((r) => r.slug === '0002-pipes-as-query-functions');
 ---
 <Page
   description="Your R script, SQL query and Python service can’t be plugged together without glue code. OpenFlange is an open standard that gives every data-processing step one contract, so different tools connect directly."
   next={[
-    { href: '/specs/pipe/v0.1/', label: 'Read the pipe specification', desc: 'The contract for one step, in full.' },
+    { href: '/pipe/v0.1/', label: 'Read the pipe specification', desc: 'The contract for one step, in full.' },
     { href: `${dev}/quickstart/`, label: 'Run your first pipe', desc: 'Five minutes on openflange.dev.' },
     { href: '/governance/', label: 'How decisions are made', desc: 'Founder-led, public RFCs and pull requests.' },
   ]}
@@ -71,7 +73,7 @@ const serve = statusOf(availability, 'tools', 'http-serve');
         <h2 id="pains-h">Data steps don’t fit together.</h2>
         <p>Not because the work is hard, but because every tool invents its own way to say “this is what I take, this is what I give”.</p>
       </div>
-      <ul class="pains">
+      <ul class="pains pains--2">
         {pains.map((x) => (
           <li class="pain">
             <h3>{x.h}</h3>
@@ -120,14 +122,11 @@ const serve = statusOf(availability, 'tools', 'http-serve');
         { label: 'pipeline.yaml — the whole pipeline', code: ex.PIPELINE_YAML, lang: 'yaml' },
         { label: 'Output', code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
       ]} />
-      <div class="grid-2" style="align-items:start;margin-top:2.5rem">
-        <div>
-          <h3>Need the lowercase value too? Add a second consumer.</h3>
-          <p class="muted">Two things read <code>lowercase.outputs.text</code>. The step still runs once, and both consumers receive every record. No copy step, no temporary file.</p>
-          <p><a href={`${dev}/examples/email-branching/`}>See the branching example on openflange.dev</a></p>
-        </div>
-        <DiagramEmail variant="branching" />
+      <div class="section-head" style="margin-top:3rem;margin-bottom:1.25rem">
+        <h3>Need the lowercase value too? Add a second consumer.</h3>
+        <p>Two things read <code>lowercase.outputs.text</code>. The step still runs once, and both consumers receive every record. No copy step, no temporary file. <a href={`${dev}/examples/email-branching/`}>See the branching example</a>.</p>
       </div>
+      <DiagramEmail variant="branching" />
     </div>
   </section>
 
@@ -135,24 +134,24 @@ const serve = statusOf(availability, 'tools', 'http-serve');
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">What it standardises</p>
-        <h2 id="std-h">Five small specifications, versioned separately.</h2>
+        <h2 id="std-h">Small specifications, versioned separately.</h2>
         <p>Each one fixes one thing. Adopt the pipe contract alone, or all of them.</p>
       </div>
       <ul class="cards">
-        {specs.map((s) => (
-          <Card href={`/specs/${s.name}/v0.1/`} title={s.title} icon={s.icon}>
+        {specs.filter((s) => s.document).map((s) => (
+          <Card href={s.href} title={s.title} icon={s.icon}>
             <p>{s.summary}</p>
             <Fragment slot="meta">
               {s.published
-                ? <Pill kind="maturity" status={s.latest.status ?? 'experimental'} prefix="Maturity" />
+                ? <Pill kind="maturity" status={s.latest.status} prefix="Maturity" />
                 : <Pill variant="draft" label="Draft not yet published" />}
-              <span class="chip chip--plain">{s.latest?.version ?? 'v0.1'}</span>
+              <span class="chip chip--plain">{s.latest.version}</span>
             </Fragment>
           </Card>
         ))}
       </ul>
       <h3 style="margin-top:3rem">What it deliberately is not</h3>
-      <ul class="pains">
+      <ul class="pains pains--2">
         {notThis.map((x) => <li class="pain"><h3>{x.h}</h3><p>{x.p}</p></li>)}
       </ul>
     </div>
@@ -162,10 +161,10 @@ const serve = statusOf(availability, 'tools', 'http-serve');
     <div class="container">
       <div class="section-head">
         <p class="eyebrow">Same contract, anywhere</p>
-        <h2 id="any-h">One step. Three ways to run it.</h2>
+        <h2 id="any-h">One step. Four places to run it.</h2>
         <p>The email pipeline above does not change. Only the caller does.</p>
       </div>
-      <ul class="cards cards--wide">
+      <ul class="cards cards--2">
         <Card title="From a terminal" icon="terminal">
           <p>A standalone command-line runner. No server, no account.</p>
           <CodeBlock code={ex.RUN_COMMAND} lang="bash" />
@@ -174,11 +173,20 @@ const serve = statusOf(availability, 'tools', 'http-serve');
         <Card title="Over HTTP" icon="globe">
           <p>Serve the same pipeline; any HTTP client streams records in and out.</p>
           <CodeBlock code={'openflange serve ./pipeline.yaml\n# POST …/sessions, POST input, GET output'} lang="bash" />
-          <Fragment slot="meta"><Pill kind="availability" status={serve} /><a href="/specs/http/v0.1/">HTTP Pipe Protocol</a></Fragment>
+          <Fragment slot="meta"><Pill kind="availability" status={serve} /><a href="/http/v0.1/">HTTP Pipe Protocol</a></Fragment>
         </Card>
         <Card title="On a canvas, in DataTug" icon="canvas">
           <p><a href="https://datatug.io/" rel="noopener">DataTug</a> is the tool to build pipelines visually and run them with your databases as sources. It is the first visual implementation of OpenFlange, not a requirement: the standard works without it, and any tool can implement it.</p>
           <Fragment slot="meta"><Pill kind="availability" status={datatug} /></Fragment>
+        </Card>
+        <Card title="Inside a query (TugQL)" icon="database">
+          <p>A query language shouldn’t grow a function for everything. Pipe the result through a step instead. Everything inside the parentheses runs in the database; the bar hands the rows to the pipe.</p>
+          <CodeBlock code={ex.TUGQL_QUERY} lang="text" title="TugQL — proposed syntax" />
+          <Fragment slot="meta">
+            <Pill kind="availability" status={tugql} label={labelOf(availability, 'tools', 'tugql-pipes')} />
+            <a href="https://tugql.org/" rel="noopener">tugql.org</a>
+            {hasRfc2 ? <a href="/rfcs/0002-pipes-as-query-functions/">RFC 0002</a> : <a href="/rfcs/">RFC 0002 (not yet published)</a>}
+          </Fragment>
         </Card>
       </ul>
     </div>

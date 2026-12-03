@@ -1,0 +1,20 @@
+---
+import Base from '@openflange/ui/layouts/Base.astro';
+import { NAV } from '../lib/nav.mjs';
+import { loadRegistry } from '../lib/registry.mjs';
+const props = Astro.props;
+const registry = loadRegistry();
+---
+<Base site="com" nav={NAV} search={{ href: '/#search', label: 'Search pipes' }} {...props} noindex={props.noindex || registry.sample}>
+  <slot name="head" slot="head" />
+  {registry.sample && (
+    <div class="sample-banner" role="note" data-pagefind-ignore data-sample-banner>
+      <div class="container"><strong>Synthetic sample data.</strong> This build uses a test fixture, not the registry. The pipes shown do not exist.</div>
+    </div>
+  )}
+  <slot />
+</Base>
+<style is:global>
+  .sample-banner { background: var(--warn-soft); color: var(--warn); border-bottom: 1px solid currentColor; font-size: var(--fs-sm); padding: 0.5rem 0; }
+  .sample-banner strong { font-weight: 700; }
+</style>
