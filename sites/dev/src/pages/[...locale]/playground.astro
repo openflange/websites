@@ -1,0 +1,38 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { tool, toolNote } from '../../lib/status.mjs';
+const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const st = tool('playground');
+---
+<Page title={t('playground.title')} description={t('playground.description')}
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart'), desc: t('playground.next.quickstart') }, { href: l('/examples/'), label: t('common.examples'), desc: t('playground.next.examples') }]} nextTitle={t('playground.nextTitle')}>
+  <PageHead title={t('playground.title')} lead={t('playground.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={st} /></Fragment>
+  </PageHead>
+  <div class="container section section--tight">
+    <div class="callout callout--planned" role="note" style="max-width:var(--measure)">
+      <p class="callout-title">{t('playground.callout.title')}</p>
+      <p>{t('playground.callout.body', { note: toolNote('playground', ui.t) })}</p>
+    </div>
+    <h2>{t('playground.meant.h')}</h2>
+    <ul style="max-width:var(--measure)">
+      {t.get('playground.meant.items').map((x) => <li>{x}</li>)}
+    </ul>
+    <h2>{t('playground.until.h')}</h2>
+    <p class="muted" style="max-width:var(--measure)">{t('playground.until.p')}</p>
+    <IO cells={[
+      { label: t('io.input'), code: ex.EMAIL_INPUT, lang: 'json' },
+      { label: 'pipeline.yaml', code: ex.PIPELINE_YAML, lang: 'yaml' },
+      { label: t('io.output'), code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+    ]} />
+  </div>
+</Page>

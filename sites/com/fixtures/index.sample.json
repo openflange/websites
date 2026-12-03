@@ -341,6 +341,11 @@
             "kind": "records"
           }
         }
+      },
+      "x-openflange-unpublished": {
+        "reason": "Synthetic sample notice: this sample entry stands for a pipe whose source is not published yet.",
+        "revision": "placeholder",
+        "integrity": "placeholder"
       }
     },
     {

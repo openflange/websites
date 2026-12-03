@@ -2,7 +2,7 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import { i18nConfig, sitemapI18n, i18nBuildFixes } from '@openflange/ui/lib/integration.mjs';
-import { publishIndex } from './src/lib/integrations.mjs';
+import { publishIndex, publishOvdbDiscovery } from './src/lib/integrations.mjs';
 
 // https://openflange.com — the public directory. Static output for Cloudflare Pages.
 export default defineConfig({
@@ -10,6 +10,6 @@ export default defineConfig({
   trailingSlash: 'always',
   build: { format: 'directory', inlineStylesheets: 'never' },
   i18n: i18nConfig,
-  integrations: [sitemap({ i18n: sitemapI18n, filter: (page) => !page.includes('/404') }), publishIndex(), i18nBuildFixes()],
+  integrations: [sitemap({ i18n: sitemapI18n, filter: (page) => !page.includes('/404') }), publishIndex(), publishOvdbDiscovery(), i18nBuildFixes()],
   vite: { ssr: { noExternal: ['@openflange/ui'] } },
 });

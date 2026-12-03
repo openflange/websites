@@ -1,0 +1,24 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import { useSite } from '../../../lib/i18n.mjs';
+import { CONCEPTS, localizeConcept } from '../../../content/concepts.mjs';
+const { t, l } = useSite(Astro);
+const concepts = CONCEPTS.map((c) => localizeConcept(c, t));
+---
+<Page title={t('conceptsPage.title')} description={t('conceptsPage.description')}
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart'), desc: t('conceptsPage.next.quickstart') }, { href: l('/examples/'), label: t('common.examples') }]}>
+  <PageHead title={t('conceptsPage.title')} lead={t('conceptsPage.lead')} />
+  <div class="container section section--tight">
+    <ul class="cards cards--wide">
+      {concepts.map((c) => (
+        <Card href={l(`/concepts/${c.slug}/`)} title={c.title} icon={c.icon} as="h2">
+          <p><strong>{t('conceptsPage.fixes')}</strong> {c.fixes}</p>
+        </Card>
+      ))}
+    </ul>
+  </div>
+</Page>

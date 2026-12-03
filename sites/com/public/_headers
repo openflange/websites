@@ -16,6 +16,10 @@
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 
+/ru/llms.txt
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+
 /pagefind/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300

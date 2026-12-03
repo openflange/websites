@@ -1,0 +1,1 @@
+{"name":"OpenFlange OVDB discovery","protocol":"openvaultdb/0.1","authEnabled":false,"databases":[{"id":"openflange-registry","url":"https://openflange.com/ovdb/dbs/registry","apiUrl":"https://cloud.openvaultdb.com/v1/databases/openflange-registry","capabilities":{"read":true,"query":true,"write":false}}]}

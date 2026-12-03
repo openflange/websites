@@ -1,0 +1,158 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import CodeWindow from '@openflange/ui/components/CodeWindow.astro';
+import DiagramEmail from '@openflange/ui/components/DiagramEmail.astro';
+import StatusStrip from '@openflange/ui/components/StatusStrip.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { tool, example, exampleLabel, strip } from '../../lib/status.mjs';
+import { EXAMPLES, LADDER, bySlug, localizeExample } from '../../content/examples.mjs';
+import { CONCEPTS, localizeConcept } from '../../content/concepts.mjs';
+
+const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const pains = t.get('home.pains.items');
+const ladder = LADDER.map((slug) => localizeExample(bySlug(slug), t));
+const concepts = CONCEPTS.map((c) => localizeConcept(c, t));
+const sentence = (s) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
+const cli = tool('cli');
+const designer = tool('datatug-designer');
+---
+<Page
+  description={t('home.description')}
+  next={[
+    { href: l('/quickstart/'), label: t('common.quickstart'), desc: t('home.next.quickstart') },
+    { href: l('/examples/'), label: t('common.examples'), desc: t('home.next.examples') },
+    { href: l('https://openflange.org/specs/'), label: t('home.next.specsLabel'), desc: t('home.next.specs') },
+  ]}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="hero-problem">{t('home.problem')}</p>
+        <h1>{t('home.h1a')} <em>{t('home.h1b')}</em></h1>
+        <p class="lead">{t('home.lead')}</p>
+        <div class="cluster" style="margin-bottom:1.25rem">
+          <a class="button" href={l('/quickstart/')}>{t('home.ctaRun')} <Icon name="arrow-right" /></a>
+          <a class="button button--ghost" href={l('/examples/')}>{t('home.ctaExamples')}</a>
+        </div>
+        <p class="cluster"><Pill kind="availability" status={cli} label={t(cli === 'available' ? 'home.cliPill.available' : 'home.cliPill.other')} /></p>
+      </div>
+      <CodeWindow id="hero" label={t('home.heroLabel')} tabs={[
+        { label: 'OPENFLANGE.md', code: ex.LOWERCASE_MANIFEST, lang: 'markdown' },
+        { label: 'pipeline.yaml', code: ex.PIPELINE_YAML, lang: 'yaml' },
+        { label: t('home.heroRunTab'), code: ex.RUN_SESSION, lang: 'console' },
+      ]} />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pains-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.pains.eyebrow')}</p>
+        <h2 id="pains-h">{t('home.pains.h')}</h2>
+      </div>
+      <ul class="pains">
+        {pains.map((x) => (
+          <li class="pain"><h3>{x.h}</h3><p>{x.p}</p><p class="fix"><Icon name="check" /> <span>{x.fix}</span></p></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="ex-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.example.eyebrow')}</p>
+        <h2 id="ex-h">{t('home.example.h')}</h2>
+        <p>{t('home.example.p')}</p>
+      </div>
+      <DiagramEmail variant="linear" />
+      <IO cells={[
+        { label: t('io.inputStdin'), code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: t('io.command'), code: ex.RUN_COMMAND, lang: 'bash' },
+        { label: t('io.outputStdout'), code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+      ]} />
+      <p class="cluster"><Pill kind="availability" status={example('email-masking')} /> <a href={l('/examples/email-masking/')}>{t('home.example.open')}</a> <span class="muted">·</span> <a href={l('/examples/email-branching/')}>{t('home.example.branch')}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ladder-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.ladder.eyebrow')}</p>
+        <h2 id="ladder-h">{t('home.ladder.h')}</h2>
+        <p>{t('home.ladder.p')}</p>
+      </div>
+      {ladder.map((e) => (
+        <article class="ladder-item" aria-labelledby={`l-${e.slug}`}>
+          <div class="ladder-head">
+            <div>
+              <p class="card-kicker">{e.question}</p>
+              <h3 id={`l-${e.slug}`}><a href={l(`/examples/${e.slug}/`)}>{e.title}</a></h3>
+            </div>
+            <Pill kind="availability" status={example(e.slug)} label={exampleLabel(e.slug)} />
+          </div>
+          <p class="muted">{e.summary}</p>
+          <IO cells={e.cells} />
+        </article>
+      ))}
+      <p><a class="button button--ghost" href={l('/examples/')}>{t('home.ladder.all', { n: EXAMPLES.length })} <Icon name="arrow-right" /></a></p>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="c-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.concepts.eyebrow')}</p>
+        <h2 id="c-h">{t('home.concepts.h')}</h2>
+      </div>
+      <ul class="cards">
+        {concepts.map((c) => <Card href={l(`/concepts/${c.slug}/`)} title={c.term} icon={c.icon}><p>{sentence(c.tagline)}</p></Card>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="dt-h">
+    <div class="container">
+      <div class="grid-2" style="align-items:center">
+        <div>
+          <p class="eyebrow">{t('home.datatug.eyebrow')}</p>
+          <h2 id="dt-h">{t('home.datatug.h')}</h2>
+          <p class="muted" set:html={t('home.datatug.p1')} />
+          <p class="muted">{t('home.datatug.p2')}</p>
+          <p><Pill kind="availability" status={designer} label={t(`home.datatug.pill.${designer}`)} /></p>
+        </div>
+        <DiagramEmail variant="canvas" />
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="st-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.status.eyebrow')}</p>
+        <h2 id="st-h">{t('home.status.h')}</h2>
+        <p>{t('home.status.p')}</p>
+      </div>
+      <StatusStrip groups={strip(['cli', 'go-sdk', 'http-serve', 'std', 'datatug-designer', 'tugql-pipes', 'playground', 'installers', 'wasm'], ui.t)} />
+    </div>
+  </section>
+</Page>
+<style is:global>
+  .ladder-item { padding-block: 1.75rem 0.75rem; border-top: 1px solid var(--border); }
+  .ladder-item:first-of-type { border-top: 0; padding-top: 0; }
+  .ladder-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+  .ladder-head > div { min-width: 0; }
+  .ladder-head h3 { margin: 0.2rem 0 0.4rem; overflow-wrap: anywhere; }
+  .ladder-head h3 a { color: var(--ink); text-decoration: none; }
+  .ladder-head h3 a:hover { color: var(--accent); text-decoration: underline; }
+  .hero h1, .hero .lead, .hero-problem { overflow-wrap: break-word; }
+</style>

@@ -1,0 +1,32 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import { useSite } from '../../../lib/i18n.mjs';
+import { EXAMPLES, localizeExample } from '../../../content/examples.mjs';
+import { example, exampleLabel } from '../../../lib/status.mjs';
+const { t, l } = useSite(Astro);
+const examples = EXAMPLES.map((e) => localizeExample(e, t));
+const anyAvailable = EXAMPLES.some((e) => example(e.slug) === 'available');
+---
+<Page title={t('examplesPage.title')} description={t('examplesPage.description')}
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart'), desc: t('examplesPage.next.quickstart') }, { href: l('/concepts/'), label: t('common.concepts') }]}>
+  <PageHead title={t('examplesPage.title')} lead={t('examplesPage.lead')} />
+  <div class="container section section--tight">
+    {!anyAvailable && <div class="callout callout--planned" role="note"><p class="callout-title">{t('examplesPage.callout.title')}</p><p>{t('examplesPage.callout.body')}</p></div>}
+    <ul class="cards cards--wide">
+      {examples.map((e) => (
+        <Card href={l(`/examples/${e.slug}/`)} title={e.title} kicker={e.question} as="h2">
+          <p>{e.summary}</p>
+          <Fragment slot="meta">
+            <Pill kind="availability" status={example(e.slug)} label={exampleLabel(e.slug)} />
+            {e.tags.map((tag) => <span class={`chip chip--${tag}`}>{tag}</span>)}
+          </Fragment>
+        </Card>
+      ))}
+    </ul>
+  </div>
+</Page>

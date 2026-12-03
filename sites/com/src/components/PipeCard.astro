@@ -2,18 +2,23 @@
 import Pill from '@openflange/ui/components/Pill.astro';
 import DistChip from './DistChip.astro';
 import { labelOf } from '../lib/registry.mjs';
+import { useSite } from '../lib/i18n.mjs';
 const { pipe } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+// Registry metadata is shown as published (English) in every language.
+const dataLang = locale === 'en' ? undefined : 'en';
 const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
 ---
-<li class:list={['pipe-card', pipe.deprecated && 'pipe-card--deprecated']}>
+<li class:list={['pipe-card', pipe.deprecated && 'pipe-card--deprecated', pipe.unpublished && 'pipe-card--unpublished']}>
   <div class="pipe-card-head">
-    <h3><a href={pipe.href}>{pipe.title}</a></h3>
+    <h3><a href={l(pipe.href)} lang={dataLang}>{pipe.title}</a></h3>
     {pipe.deprecated && <Pill kind="maturity" status="deprecated" />}
   </div>
   <p class="pipe-id"><span>{pipe.id}</span>{pipe.latestVersion && <span class="ver">v{pipe.latestVersion}</span>}</p>
-  <p class="pipe-desc">{pipe.description}</p>
+  {pipe.unpublished && <p class="pipe-flags"><Pill variant="planned" label={t('pipe.unpublished')} /></p>}
+  <p class="pipe-desc" lang={dataLang}>{pipe.description}</p>
   <div class="card-meta">
-    {pipe.languages.map((l) => <span class={cls(l)}>{labelOf(l)}</span>)}
+    {pipe.languages.map((x) => <span class={cls(x)}>{labelOf(x)}</span>)}
     <DistChip type={pipe.distributionType} />
     {pipe.license && <span class="chip chip--plain">{pipe.license}</span>}
   </div>

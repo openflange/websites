@@ -1,0 +1,45 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import DiagramArchitecture from '@openflange/ui/components/DiagramArchitecture.astro';
+import { useSite } from '../../../lib/i18n.mjs';
+import { tool } from '../../../lib/status.mjs';
+const { t, l } = useSite(Astro);
+const sdk = tool('go-sdk');
+// Package names are code; the descriptions are sdk.packages.<name>.
+const packages = ['manifest', 'pipeline', 'runner', 'adapter', 'stream', 'std', 'resolve', 'registry', 'pipetest', 'errs'];
+const h = (id) => t(`sdk.toc.${id}`);
+const toc = ['why', 'packages', 'shape', 'other'].map((id) => ({ depth: 2, id, text: h(id) }));
+---
+<Page title={t('sdk.title')} description={t('sdk.description')}
+  next={[{ href: l('/cli/'), label: t('common.cliReference'), desc: t('sdk.next.cli') }, { href: l('/concepts/'), label: t('common.concepts') }, { href: l('https://openflange.org/conformance/'), label: t('sdk.next.conformanceLabel'), desc: t('sdk.next.conformance') }]}>
+  <PageHead title={t('sdk.title')} lead={t('sdk.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={sdk} label={t(sdk === 'available' ? 'sdk.pill.available' : 'sdk.pill.other')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose">
+      {sdk !== 'available' && <Callout variant="warning" title={t('sdk.callout.title')}><p>{t('sdk.callout.body')}</p></Callout>}
+      <h2 id="why">{h('why')}</h2>
+      <p set:html={t('sdk.why')} />
+      <CodeBlock code="import &quot;github.com/openflange/openflange-go/runner&quot;" lang="go" title={t('sdk.importTitle')} />
+      <h2 id="packages">{h('packages')}</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">{t('sdk.table.package')}</th><th scope="col">{t('sdk.table.what')}</th></tr></thead>
+        <tbody>{packages.map((p) => <tr><th scope="row" style="font-weight:400"><code>{p}</code></th><td set:html={t(`sdk.packages.${p}`)} /></tr>)}</tbody>
+      </table></div>
+      <h2 id="shape">{h('shape')}</h2>
+    </article>
+    <DiagramArchitecture />
+    <article class="prose">
+      <p>{t('sdk.shape')}</p>
+      <h2 id="other">{h('other')}</h2>
+      <p set:html={t('sdk.other')} />
+    </article>
+  </DocLayout>
+</Page>

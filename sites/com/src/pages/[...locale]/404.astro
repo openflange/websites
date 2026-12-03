@@ -4,10 +4,12 @@ export const getStaticPaths = localePaths;
 import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Icon from '@openflange/ui/components/Icon.astro';
+import { useSite } from '../../lib/i18n.mjs';
+const { t, l } = useSite(Astro);
 ---
-<Page title="Page not found" description="This page does not exist on openflange.com." noindex pagefind={false}
-  next={[{ href: '/', label: 'Browse the directory' }, { href: '/contribute/', label: 'Add a pipe' }]} nextTitle="Try one of these">
-  <PageHead title="Page not found" lead="Nothing lives at this address. If you followed a link to a pipe, it may have been removed from the registry.">
-    <p style="margin-top:1.25rem"><a class="button" href="/#search"><Icon name="search" /> Search the directory</a></p>
+<Page title={t('notFound.title')} description={t('notFound.description')} noindex pagefind={false} alternates={false}
+  next={[{ href: l('/'), label: t('notFound.browse') }, { href: l('/contribute/'), label: t('notFound.add') }]} nextTitle={t('notFound.nextTitle')}>
+  <PageHead title={t('notFound.title')} lead={t('notFound.lead')}>
+    <p style="margin-top:1.25rem"><a class="button" href={l('/#search')}><Icon name="search" /> {t('notFound.search')}</a></p>
   </PageHead>
 </Page>

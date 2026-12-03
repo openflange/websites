@@ -1,0 +1,56 @@
+---
+import { withLocales, localizeHtml } from '@openflange/ui/lib/i18n.mjs';
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DiagramEmail from '@openflange/ui/components/DiagramEmail.astro';
+import DiagramHttpSession from '@openflange/ui/components/DiagramHttpSession.astro';
+import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+import { EXAMPLES, localizeExample } from '../../../content/examples.mjs';
+import { example, exampleLabel } from '../../../lib/status.mjs';
+export function getStaticPaths() {
+  return withLocales(EXAMPLES.map((e, index) => ({ params: { slug: e.slug }, props: { index } })));
+}
+const { index } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const ex = localizeExample(EXAMPLES[index], t);
+const status = example(ex.slug);
+const notes = ex.notes ? localizeHtml((await renderMarkdown(ex.notes, { keywords: false, labels: { linkTo: ui.t('docs.linkTo'), table: ui.t('docs.table') } })).html, locale) : null;
+const nextEx = localizeExample(EXAMPLES[(index + 1) % EXAMPLES.length], t);
+const d = (k) => t(`examplesPage.detail.${k}`);
+---
+<Page title={ex.title} description={`${ex.question} ${ex.summary}`} ogType="article"
+  next={[{ href: l(`/examples/${nextEx.slug}/`), label: nextEx.title, desc: nextEx.question }, { href: l('/examples/'), label: t('common.allExamples') }, { href: l('/quickstart/'), label: t('common.quickstart') }]} nextTitle={d('nextTitle')}>
+  <PageHead title={ex.title} lead={ex.summary} eyebrow={ex.question} crumbs={[{ href: l('/examples/'), label: t('common.examples') }, { label: ex.title }]}>
+    <Fragment slot="pills">
+      <Pill kind="availability" status={status} label={exampleLabel(ex.slug)} />
+      {ex.tags.map((tag) => <span class={`chip chip--${tag}`}>{tag}</span>)}
+    </Fragment>
+  </PageHead>
+  <div class="container section section--tight">
+    {status !== 'available' && (
+      <Callout variant={status === 'planned' ? 'planned' : 'warning'} title={status === 'planned' ? d('plannedTitle') : d('devTitle')}>
+        <p>{d('calloutBody')}</p>
+      </Callout>
+    )}
+    <p class="muted">{t('common.pipeGloss')}</p>
+    {ex.diagram === 'http' ? <DiagramHttpSession /> : ex.diagram ? <DiagramEmail variant={ex.diagram} /> : null}
+    <h2>{ex.cells.length === 3 ? d('io3') : d('io2')}</h2>
+    <IO cells={ex.cells} />
+    {ex.files?.length > 0 && (
+      <>
+        <h2>{d('files')}</h2>
+        <div class="grid-2" style="align-items:start">
+          {ex.files.map((f) => <CodeBlock code={f.code} lang={f.lang} title={f.label} />)}
+        </div>
+      </>
+    )}
+    {notes && (<><h2>{d('notice')}</h2><div class="prose" set:html={notes} /></>)}
+  </div>
+</Page>

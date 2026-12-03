@@ -1,0 +1,55 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useSite } from '../../lib/i18n.mjs';
+import { loadRegistry } from '../../lib/registry.mjs';
+import { statusOf, labelOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../dev/src/data/availability.json';
+const { t, l } = useSite(Astro);
+const hasIndex = loadRegistry().state !== 'empty';
+const ingitdb = statusOf(availability, 'tools', 'ingitdb-layout');
+const ovdb = statusOf(availability, 'tools', 'ovdb-directory');
+const layout = `.ingitdb/root-collections.yaml              # the two collections: pipes, publishers
+pipes/.collection/definition.yaml           # columns and constraints of a pipe record
+pipes/$records/<publisher>~2F<name>.yaml    # one record per pipe
+publishers/.collection/definition.yaml      # columns and constraints of a publisher record
+publishers/$records/<publisher>.yaml        # who may change that namespace`;
+// The literal command from the registry README; shown as is, without invented output.
+const query = `ingitdb select --path . --from pipes --where 'publisher==openflange' --fields '$id,title,license'`;
+const toc = ['problem', 'files', 'read', 'index', 'query', 'ovdb'].map((id) => ({ depth: 2, id, text: t(`registryData.toc.${id}`) }));
+---
+<Page title={t('registryData.title')} description={t('registryData.description')}
+  next={[{ href: l('/'), label: t('registryData.next.browse'), desc: t('registryData.next.browseDesc') }, { href: l('/contribute/'), label: t('registryData.next.add'), desc: t('registryData.next.addDesc') }, { href: l('https://openflange.org/registry/v0.1/'), label: t('registryData.next.format'), desc: t('registryData.next.formatDesc') }]}>
+  <PageHead title={t('registryData.title')} lead={t('registryData.lead')} />
+  <DocLayout toc={toc}>
+    <article class="prose">
+      <h2 id="problem">{t('registryData.toc.problem')}</h2>
+      <p>{t('registryData.problemP1')}</p>
+      <p>{t('registryData.problemP2')}</p>
+      <h2 id="files">{t('registryData.toc.files')}</h2>
+      <p data-tool="ingitdb-layout"><Pill kind="availability" status={ingitdb} label={labelOf(availability, 'tools', 'ingitdb-layout')} /></p>
+      <p set:html={t('registryData.filesP1')} />
+      <CodeBlock code={layout} lang="text" title={t('registryData.layoutTitle')} />
+      <p set:html={t('registryData.filesP2')} />
+      <h2 id="read">{t('registryData.toc.read')}</h2>
+      <p>{t('registryData.readP1')}</p>
+      <p set:html={t('registryData.readP2')} />
+      <h2 id="index">{t('registryData.toc.index')}</h2>
+      <p set:html={t('registryData.indexP1')} />
+      {hasIndex ? <CodeBlock code="curl https://openflange.com/index.json" lang="bash" title={t('registryData.terminal')} /> : <p><em>{t('registryData.indexEmpty')}</em></p>}
+      <h2 id="query">{t('registryData.toc.query')}</h2>
+      <p set:html={t('registryData.queryP1')} />
+      <CodeBlock code={query} lang="bash" title={t('registryData.terminal')} />
+      <p>{t('registryData.queryP2')}</p>
+      <h2 id="ovdb">{t('registryData.toc.ovdb')}</h2>
+      <p data-tool="ovdb-directory"><Pill kind="availability" status={ovdb} label={labelOf(availability, 'tools', 'ovdb-directory')} /></p>
+      <p set:html={t('registryData.ovdbP1')} />
+      <p>{t('registryData.ovdbP2')}</p>
+    </article>
+  </DocLayout>
+</Page>

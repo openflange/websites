@@ -8,9 +8,16 @@ import Callout from '@openflange/ui/components/Callout.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import DiagramRegistryFlow from '@openflange/ui/components/DiagramRegistryFlow.astro';
+import { useSite } from '../../lib/i18n.mjs';
 import { statusOf } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../../dev/src/data/availability.json';
+const { t, l } = useSite(Astro);
 const st = statusOf(availability, 'tools', 'registry');
+// Paths and commands follow the registry repository's CONTRIBUTING.md (inGitDB layout).
+const publisher = `spec: openflange.org/registry/v0.1
+publisher: your-github-login
+type: user            # or: org
+owners: [your-github-login]`;
 const entry = `spec: openflange.org/registry/v0.1
 publisher: your-github-login
 name: lowercase
@@ -25,45 +32,51 @@ distribution: {type: git, url: https://github.com/you/your-repo, path: pipes/low
 versions:
   - version: 0.1.0
     manifest: https://raw.githubusercontent.com/you/your-repo/<commit>/pipes/lowercase/OPENFLANGE.md
-    revision: <commit>
-    integrity: sha256-<hex>`;
-const toc = [
-  { depth: 2, id: 'before', text: 'Before you start' }, { depth: 2, id: 'entry', text: '1. Write one file' }, { depth: 2, id: 'pr', text: '2. Open a pull request' },
-  { depth: 2, id: 'checks', text: '3. What is checked' }, { depth: 2, id: 'after', text: '4. After the merge' }, { depth: 2, id: 'change', text: 'Updating, deprecating, removing' }, { depth: 2, id: 'licence', text: 'Licence of your entry' },
-];
+    revision: "<commit>"
+    integrity: sha256-<hex>
+    publishedAt: "2026-12-03"`;
+const integrity = `printf 'sha256-%s\\n' "$(sha256sum path/to/OPENFLANGE.md | cut -d' ' -f1)"`;
+const validate = `cd tools && pnpm install --frozen-lockfile --ignore-scripts && cd ..
+ingitdb validate --path .          # optional locally, always run by CI
+node tools/validate.mjs            # offline rules
+node tools/validate.mjs --fetch    # also downloads and verifies your manifest`;
+const toc = ['before', 'entry', 'validate', 'pr', 'checks', 'after', 'change', 'licence'].map((id) => ({ depth: 2, id, text: t(`contribute.toc.${id}`) }));
 ---
-<Page title="Add a pipe" description="List your pipe in the OpenFlange registry with one YAML file in a GitHub pull request. No account to create; your GitHub login is your namespace."
-  next={[{ href: 'https://openflange.dev/quickstart/', label: 'Write a pipe first', desc: 'Quickstart on openflange.dev.' }, { href: 'https://openflange.org/registry/v0.1/', label: 'Registry format', desc: 'Every field, normatively.' }, { href: '/', label: 'Browse the directory' }]}>
-  <PageHead title="Add a pipe" lead="Listing a pipe is one YAML file in a GitHub pull request. There is no account to create here: your GitHub login is your namespace.">
-    <Fragment slot="pills"><Pill kind="availability" status={st} label={st === 'available' ? 'Open for submissions' : 'Registry: in development — not yet open for submissions'} /></Fragment>
+<Page title={t('contribute.title')} description={t('contribute.description')}
+  next={[{ href: l('https://openflange.dev/quickstart/'), label: t('contribute.next.write'), desc: t('contribute.next.writeDesc') }, { href: l('https://openflange.org/registry/v0.1/'), label: t('contribute.next.format'), desc: t('contribute.next.formatDesc') }, { href: l('/registry-data/'), label: t('contribute.next.data'), desc: t('contribute.next.dataDesc') }]}>
+  <PageHead title={t('contribute.title')} lead={t('contribute.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={st} label={st === 'available' ? t('contribute.pillOpen') : t('contribute.pillClosed')} /></Fragment>
   </PageHead>
   <DocLayout toc={toc}>
     <article class="prose">
-      {st !== 'available' && <Callout variant="warning" title="The public registry repository is not open yet"><p>The registry repository has not been published on GitHub, so pull requests cannot be opened today. This page describes the v0.1 process as specified, so you can prepare an entry.</p></Callout>}
-      <h2 id="before">Before you start</h2>
-      <p>Your pipe needs a manifest (<code>OPENFLANGE.md</code>) at a URL that never changes — for example a file at a specific Git commit. The registry links to it; it does not copy your code.</p>
-      <h2 id="entry">1. Write one file</h2>
-      <p>Create <code>pipes/&lt;publisher&gt;/&lt;name&gt;.yaml</code>, where <code>&lt;publisher&gt;</code> is your GitHub user or organisation login in lowercase.</p>
-      <CodeBlock code={entry} lang="yaml" title="pipes/your-github-login/lowercase.yaml" />
-      <h2 id="pr">2. Open a pull request</h2>
-      <p>Open the pull request from the GitHub account that owns the namespace. The first pull request that creates a namespace must come from that login, or from a member of that organisation.</p>
-      <h2 id="checks">3. What is checked</h2>
-      <ul>
-        <li>The file matches the registry schema, and the pipe id is unique.</li>
-        <li>You are allowed to change that namespace.</li>
-        <li>The manifest URL is immutable, reachable over HTTPS, and matches the integrity hash.</li>
-        <li>The manifest contains the required visible link to <code>https://openflange.org/</code>.</li>
-      </ul>
-      <p>Validation never executes submitted code and runs without access to secrets.</p>
-      <h2 id="after">4. After the merge</h2>
-      <p>One trusted build regenerates everything from that commit: a page for your pipe, the portable <code>index.json</code> and <code>index.ndjson</code>, and the search index.</p>
+      {st !== 'available' && <Callout variant="warning" title={t('contribute.closedTitle')}><p set:html={t('contribute.closedText')} /></Callout>}
+      <h2 id="before">{t('contribute.toc.before')}</h2>
+      <p set:html={t('contribute.beforeText')} />
+      <p>{t('contribute.integrityText')}</p>
+      <CodeBlock code={integrity} lang="bash" />
+      <h2 id="entry">{t('contribute.toc.entry')}</h2>
+      <p set:html={t('contribute.publisherText')} />
+      <CodeBlock code={publisher} lang="yaml" title="publishers/$records/your-github-login.yaml" />
+      <p set:html={t('contribute.entryText')} />
+      <CodeBlock code={entry} lang="yaml" title="pipes/$records/your-github-login~2Flowercase.yaml" />
+      <p set:html={t('contribute.entryRules')} />
+      <h2 id="validate">{t('contribute.toc.validate')}</h2>
+      <p>{t('contribute.validateText')}</p>
+      <CodeBlock code={validate} lang="bash" />
+      <h2 id="pr">{t('contribute.toc.pr')}</h2>
+      <p>{t('contribute.prText')}</p>
+      <h2 id="checks">{t('contribute.toc.checks')}</h2>
+      <ul>{t.get('contribute.checksList').map((s) => <li set:html={s} />)}</ul>
+      <p>{t('contribute.checksNote')}</p>
+      <h2 id="after">{t('contribute.toc.after')}</h2>
+      <p set:html={t('contribute.afterText')} />
     </article>
     <div style="margin:1.5rem 0"><DiagramRegistryFlow /></div>
     <article class="prose">
-      <h2 id="change">Updating, deprecating, removing</h2>
-      <p>All three are pull requests to the same file. Add an entry under <code>versions</code> to publish a new version. Set <code>deprecated: {'{'}reason: …, replacedBy: publisher/name{'}'}</code> to warn users while keeping existing lockfiles working. Delete the file to remove the pipe; its page and its search result disappear at the next build.</p>
-      <h2 id="licence">Licence of your entry</h2>
-      <p>The metadata you contribute to the registry is released under CC0-1.0, so that anyone can copy the index. Your pipe keeps whatever licence you chose for it, and that licence is shown on its page.</p>
+      <h2 id="change">{t('contribute.toc.change')}</h2>
+      <p set:html={t('contribute.changeText')} />
+      <h2 id="licence">{t('contribute.toc.licence')}</h2>
+      <p>{t('contribute.licenceText')}</p>
     </article>
   </DocLayout>
 </Page>

@@ -1,0 +1,149 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import '../../styles/directory.css';
+import Page from '../../layouts/Page.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DiagramRegistryFlow from '@openflange/ui/components/DiagramRegistryFlow.astro';
+import PipeCard from '../../components/PipeCard.astro';
+import { loadRegistry, FACETS } from '../../lib/registry.mjs';
+import { useSite, pluralKey, flat } from '../../lib/i18n.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../dev/src/data/availability.json';
+
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const registry = loadRegistry();
+const { pipes, facets } = registry;
+const has = pipes.length > 0;
+const first = pipes.find((p) => !p.deprecated) ?? pipes[0];
+const regStatus = statusOf(availability, 'tools', 'registry');
+const distIcons = { git: 'branch', npm: 'package', http: 'globe', pypi: 'package', cran: 'package', oci: 'layers', unknown: 'file' };
+// Every string the directory script shows comes from the dictionary (read from #of-i18n on the page).
+const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
+---
+<Page
+  description={t('home.description')}
+  clientStrings={clientStrings}
+  next={[
+    { href: l('/contribute/'), label: t('home.next.contribute'), desc: t('home.next.contributeDesc') },
+    { href: l('https://openflange.dev/quickstart/'), label: t('home.next.use'), desc: t('home.next.useDesc') },
+    { href: l('https://openflange.org/registry/v0.1/'), label: t('home.next.format'), desc: t('home.next.formatDesc') },
+  ]}
+>
+  <section class="hero hero--center" id="search">
+    <div class="container">
+      <p class="hero-problem">{t('home.problem')}</p>
+      <h1 set:html={t('home.headline')} />
+      <p class="lead">{t('home.lead')}</p>
+      {has ? (
+        <form role="search" class="dir-search" id="dir-form" action={l('/')} method="get" aria-label={t('home.searchForm')}>
+          <label class="visually-hidden" for="dir-q">{t('home.searchLabel')}</label>
+          <Icon name="search" />
+          <input type="search" id="dir-q" name="q" placeholder={t('home.searchPlaceholder')} autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="dir-hint" aria-controls="dir-results" />
+          <kbd aria-hidden="true">/</kbd>
+        </form>
+      ) : null}
+      {has && <p class="dir-hint" id="dir-hint">{t('home.searchHint')}</p>}
+      <noscript><p class="dir-hint">{t('home.noscript')}</p></noscript>
+    </div>
+  </section>
+
+  {has ? (
+    <div class="container dir-layout dir-layout--filters" id="directory" data-directory data-total={pipes.length}>
+      <div class="filters-backdrop" data-filters-backdrop></div>
+      <aside class="filters" id="dir-filters" aria-label={t('home.filters')} hidden>
+        <div class="filters-head">
+          <h2>{t('home.filters')}</h2>
+          <span class="cluster">
+            <button type="button" class="link-btn" data-clear hidden>{t('home.clearAll')}</button>
+            <button type="button" class="icon-btn filters-close" data-filters-close aria-label={t('home.closeFilters')}><Icon name="close" /></button>
+          </span>
+        </div>
+        {FACETS.filter((f) => facets[f.key].length > 0).map((f) => (
+          <fieldset class="filter-group" data-facet={f.key}>
+            <legend>{t(`facets.${f.key}`)}</legend>
+            {facets[f.key].map((v) => (
+              <label>
+                <input type="checkbox" name={f.key} value={v.value} />
+                <span class="f-name">{v.label}</span>
+                <span class="f-count" data-count aria-hidden="true">{v.count}</span>
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <button type="button" class="button filters-apply" data-filters-close>{t('home.showResults')}</button>
+      </aside>
+      <section aria-labelledby="dir-h" class="dir-results">
+        <h2 id="dir-h" class="visually-hidden">{t('home.pipes')}</h2>
+        <div class="dir-toolbar">
+          <p class="dir-status" id="dir-status" role="status" aria-live="polite" aria-atomic="true">{t(`count.${pluralKey(locale, pipes.length)}`, { n: pipes.length })}</p>
+          <button type="button" class="button button--ghost button--small filters-open" data-filters-open aria-expanded="false" aria-controls="dir-filters" hidden><Icon name="filter" /> {t('home.filters')} <span data-filter-count></span></button>
+        </div>
+        <ul class="dir-active" id="dir-active" aria-label={t('home.activeFilters')} hidden></ul>
+        <ul class="pipe-list" id="dir-results" data-pagefind-ignore>
+          {pipes.map((p) => <PipeCard pipe={p} />)}
+        </ul>
+        <div id="dir-state" hidden></div>
+        <div class="dir-more"><button type="button" class="button button--ghost" id="dir-more" hidden>{t('home.showMore')}</button></div>
+      </section>
+      {Object.entries(distIcons).map(([k, icon]) => <template data-dist-icon={k}><Icon name={icon} /></template>)}
+      <template data-icon="close"><Icon name="close" /></template>
+      <template data-icon="inbox"><Icon name="inbox" /></template>
+      <template data-icon="alert"><Icon name="alert" /></template>
+    </div>
+  ) : (
+    <div class="container section section--tight">
+      <div class="dir-state" data-registry-empty>
+        <Icon name="inbox" />
+        <h2>{t('home.empty.title')}</h2>
+        <p>{t('home.empty.p1')}</p>
+        <p>{t('home.empty.p2')}</p>
+        <p><a class="button" href={l('/contribute/')}>{t('home.empty.cta')}</a></p>
+      </div>
+    </div>
+  )}
+
+  <section class="section section--soft" aria-labelledby="one-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.one.eyebrow')}</p>
+        <h2 id="one-h">{t('home.one.title')}</h2>
+        <p>{t('home.one.lead')}</p>
+      </div>
+      <div class="beforeafter">
+        <div class="ba ba--before">
+          <p class="ba-label"><Icon name="x-circle" /> {t('home.one.beforeLabel')}</p>
+          <h3>{t('home.one.beforeTitle')}</h3>
+          <ul>{t.get('home.one.beforeList').map((x) => <li>{x}</li>)}</ul>
+        </div>
+        <div class="ba ba--after">
+          <p class="ba-label"><Icon name="check-circle" /> {t('home.one.afterLabel')}</p>
+          <h3>{t('home.one.afterTitle')}</h3>
+          <p>{t('home.one.afterText')}</p>
+          <CodeBlock lang="yaml" title="pipeline.yaml" code={`nodes:\n  lowercase:\n    pipe: ${first ? first.id : '<publisher>/<name>'}${first?.latestVersion ? '@' + first.latestVersion.split('.').slice(0, 2).join('.') : ''}\n    inputs:\n      text: {from: inputs.email}`} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="how-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.how.eyebrow')}</p>
+        <h2 id="how-h">{t('home.how.title')}</h2>
+        <p>{t('home.how.lead')}</p>
+      </div>
+      <DiagramRegistryFlow />
+      <div class="grid-3" style="margin-top:2rem">
+        <div class="pain"><h3>{t('home.how.c1Title')}</h3><p>{t('home.how.c1Text')}</p></div>
+        <div class="pain"><h3>{t('home.how.c2Title')}</h3><p><Fragment set:html={t('home.how.c2Text')} />{has && <> <a href="/index.json">{t('home.how.openIndex')}</a>.</>}</p></div>
+        <div class="pain"><h3>{t('home.how.c3Title')}</h3><p><Pill kind="availability" status={regStatus} /> {ui.t('tools.registry.note')} <Fragment set:html={t('home.how.c3Text')} /></p></div>
+      </div>
+    </div>
+  </section>
+</Page>
+{has && <script>import '../../scripts/directory.js';</script>}

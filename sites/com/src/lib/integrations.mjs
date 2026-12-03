@@ -29,3 +29,33 @@ export function publishIndex() {
     },
   };
 }
+
+/**
+ * OpenVaultDB discovery document. Prepared in ovdb/well-known-openvaultdb.json but NOT published by default,
+ * because the deployment it points at does not exist yet. Only with PUBLISH_OVDB_DISCOVERY=1 the file is copied
+ * byte-for-byte to /.well-known/openvaultdb (no extension) and its headers are appended to the built _headers.
+ */
+export const OVDB_HEADERS = `/.well-known/openvaultdb
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+`;
+export function publishOvdbDiscovery() {
+  return {
+    name: 'openflange-ovdb-discovery',
+    hooks: {
+      'astro:build:done': ({ dir, logger }) => {
+        if (process.env.PUBLISH_OVDB_DISCOVERY !== '1') { logger.info('ovdb: discovery document not published (PUBLISH_OVDB_DISCOVERY is not 1)'); return; }
+        const out = fileURLToPath(dir);
+        const src = path.resolve(process.cwd(), 'ovdb/well-known-openvaultdb.json');
+        JSON.parse(fs.readFileSync(src, 'utf8')); // a broken document fails the build
+        fs.mkdirSync(path.join(out, '.well-known'), { recursive: true });
+        fs.copyFileSync(src, path.join(out, '.well-known/openvaultdb'));
+        const headers = path.join(out, '_headers');
+        const cur = fs.existsSync(headers) ? fs.readFileSync(headers, 'utf8') : '';
+        fs.writeFileSync(headers, `${cur}${cur.endsWith('\n') || !cur ? '' : '\n'}\n${OVDB_HEADERS}`);
+        logger.info('ovdb: published /.well-known/openvaultdb and its headers');
+      },
+    },
+  };
+}

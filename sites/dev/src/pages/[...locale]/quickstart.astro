@@ -1,0 +1,92 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import DiagramEmail from '@openflange/ui/components/DiagramEmail.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { tool, toolNote } from '../../lib/status.mjs';
+const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const cli = tool('cli');
+const toc = ['before', 'write', 'validate', 'run', 'connect', 'test', 'lock', 'visual'].map((id) => ({ depth: 2, id, text: t(`quickstart.toc.${id}`) }));
+const h = (id) => t(`quickstart.toc.${id}`);
+const testFile = `spec: openflange.org/test/v0.1
+tests:
+  - name: lowercases mixed case
+    inputs:
+      text: {values: ["Alice@Example.COM"]}
+    expect:
+      outputs:
+        text:
+          values: ["alice@example.com"]`;
+---
+<Page title={t('quickstart.title')} description={t('quickstart.description')}
+  next={[{ href: l('/examples/'), label: t('common.examples'), desc: t('quickstart.next.examples') }, { href: l('/concepts/'), label: t('common.concepts'), desc: t('quickstart.next.concepts') }, { href: l('/cli/'), label: t('common.cliReference') }]}>
+  <PageHead title={t('quickstart.title')} lead={t('quickstart.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={cli} label={t(cli === 'available' ? 'quickstart.pill.available' : 'quickstart.pill.other')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose">
+      <h2 id="before">{h('before')}</h2>
+      {cli !== 'available' && (
+        <Callout variant="warning" title={t('quickstart.callout.title')}>
+          <p set:html={t('quickstart.callout.body', { note: toolNote('cli', ui.t) })} />
+        </Callout>
+      )}
+      <p>{t('quickstart.before')}</p>
+
+      <h2 id="write">{h('write')}</h2>
+      <p set:html={t('quickstart.write.p1')} />
+      <CodeBlock code={ex.LOWERCASE_MANIFEST} lang="markdown" title="pipes/lowercase/OPENFLANGE.md" />
+      <p set:html={t('quickstart.write.p2')} />
+
+      <h2 id="validate">{h('validate')}</h2>
+      <p>{t('quickstart.validate')}</p>
+      <CodeBlock code="openflange validate ./pipes/lowercase" lang="bash" />
+
+      <h2 id="run">{h('run')}</h2>
+      <p>{t('quickstart.run')}</p>
+      <IO cells={[
+        { label: t('io.inputStdin'), code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: t('io.command'), code: `printf '%s\\n' '"Alice@Example.COM"' \\\n  | openflange run ./pipes/lowercase`, lang: 'bash' },
+        { label: t('io.outputStdout'), code: ex.EMAIL_LOWER, lang: 'json', out: true },
+      ]} />
+
+      <h2 id="connect">{h('connect')}</h2>
+      <p set:html={t('quickstart.connect.p1')} />
+      <DiagramEmail variant="linear" bare />
+      <CodeBlock code={ex.PIPELINE_YAML} lang="yaml" title="pipeline.yaml" />
+      <p>{t('quickstart.connect.p2')}</p>
+      <CodeBlock code="openflange validate ./pipeline.yaml --plan" lang="bash" />
+      <p>{t('quickstart.connect.p3')}</p>
+      <IO cells={[
+        { label: t('io.inputStdin'), code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: t('io.command'), code: ex.RUN_COMMAND, lang: 'bash' },
+        { label: t('io.outputStdout'), code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+      ]} />
+      <p set:html={t('quickstart.connect.p4')} />
+
+      <h2 id="test">{h('test')}</h2>
+      <p>{t('quickstart.test')}</p>
+      <CodeBlock code={testFile} lang="yaml" title="pipes/lowercase/tests/lowercase.test.yaml" />
+      <CodeBlock code="openflange test ./pipes/lowercase" lang="bash" />
+
+      <h2 id="lock">{h('lock')}</h2>
+      <p>{t('quickstart.lock')}</p>
+      <CodeBlock code={`openflange resolve\nopenflange run ./pipeline.yaml --locked`} lang="bash" />
+
+      <h2 id="visual">{h('visual')}</h2>
+      <p set:html={t('quickstart.visual.p1')} />
+      <p><Pill kind="availability" status={tool('datatug-designer')} /> {t('quickstart.visual.p2')}</p>
+    </article>
+    <div style="margin-top:1.5rem"><DiagramEmail variant="canvas" /></div>
+  </DocLayout>
+</Page>

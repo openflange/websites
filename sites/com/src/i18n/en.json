@@ -1,0 +1,313 @@
+{
+  "nav": {
+    "directory": "Directory",
+    "registryData": "Registry as data",
+    "contribute": "Add a pipe",
+    "private": "Private registries",
+    "search": "Search pipes"
+  },
+  "sample": {
+    "title": "Synthetic sample data.",
+    "text": "This build uses a test fixture, not the registry. The pipes shown do not exist."
+  },
+  "facets": {
+    "language": "Language",
+    "runtime": "Runtime",
+    "license": "Licence",
+    "distribution": "Distribution",
+    "mediaType": "Media type"
+  },
+  "pipe": {
+    "unpublished": "Not yet published",
+    "sampleEntry": "Synthetic sample entry",
+    "latest": "latest"
+  },
+  "count": {
+    "one": "{n} pipe",
+    "few": "{n} pipes",
+    "many": "{n} pipes",
+    "other": "{n} pipes"
+  },
+  "home": {
+    "description": "Finding a ready-made data step means searching GitHub and guessing. The OpenFlange registry is a directory of pipes that each declare their inputs, outputs and licence — find one, see its contract, reference it in one line.",
+    "problem": "Finding a ready-made step means searching GitHub and guessing.",
+    "headline": "Discover. <em>Connect.</em> Compose.",
+    "lead": "A community-maintained directory of interoperable pipes. Each one declares what it takes, what it gives and how it is licensed — so you can read the contract before you read the code.",
+    "searchForm": "Search the directory",
+    "searchLabel": "Search pipes by name, language or capability",
+    "searchPlaceholder": "Search pipes, languages, capabilities…",
+    "searchHint": "Search runs in your browser against a static index published with this page. There is no search server.",
+    "noscript": "Search needs JavaScript. Without it, every pipe is still listed below.",
+    "filters": "Filters",
+    "clearAll": "Clear all",
+    "closeFilters": "Close filters",
+    "showResults": "Show results",
+    "pipes": "Pipes",
+    "activeFilters": "Active filters",
+    "showMore": "Show more",
+    "empty": {
+      "title": "No registry data in this build",
+      "p1": "This site is generated from the registry’s index file, and none was available when it was built. Nothing is listed, because nothing here is invented.",
+      "p2": "The registry is a Git repository. Once it publishes an index, every pipe gets a page here automatically.",
+      "cta": "How to add a pipe"
+    },
+    "one": {
+      "eyebrow": "Find it, read it, use it",
+      "title": "Reference a pipe in one line.",
+      "lead": "No download step and no copied folder. Name the pipe where a pipeline uses it; a lockfile pins exactly what you got.",
+      "beforeLabel": "Searching and guessing",
+      "beforeTitle": "Find a repository. Read the source. Hope.",
+      "beforeList": [
+        "What does it read, and in what format?",
+        "What does it write when a record is bad?",
+        "Which version did the last person copy?",
+        "What is the licence?"
+      ],
+      "afterLabel": "With the directory",
+      "afterTitle": "The contract is on the page.",
+      "afterText": "Ports, versions, licence and where the code lives, for every entry. Then one line:"
+    },
+    "how": {
+      "eyebrow": "How the directory is made",
+      "title": "A Git repository, not a platform.",
+      "lead": "Entries are added by pull request. There are no accounts here, and the registry never copies anyone’s code: it points at it.",
+      "c1Title": "No central registry required",
+      "c1Text": "A pipe can be referenced by path, Git URL, npm package or HTTPS URL without ever being listed here.",
+      "c2Title": "The index is a file",
+      "c2Text": "<code>index.json</code> and <code>index.ndjson</code> are plain static files, served with CORS so the CLI and other tools can read them. The registry itself is a database you can query: <a href=\"/registry-data/\">the registry as data</a>.",
+      "openIndex": "Open index.json",
+      "c3Title": "Status",
+      "c3Text": "Hosted private registries are <a href=\"/private-registries/\">planned</a>."
+    },
+    "next": {
+      "contribute": "Add a pipe",
+      "contributeDesc": "One YAML file in a GitHub pull request.",
+      "use": "Use a pipe",
+      "useDesc": "Quickstart on openflange.dev.",
+      "format": "Registry format",
+      "formatDesc": "The specification on openflange.org."
+    }
+  },
+  "dir": {
+    "loading": "Loading the search index…",
+    "unavailable": "Search is unavailable",
+    "errorTitle": "The search index could not be loaded",
+    "errorText": "Search needs the static index file published with this site, and your browser could not download it. Every pipe is still listed below; reload the page to try again.",
+    "noneTitle": "No pipes match",
+    "noneQ": "No pipes match “{q}”",
+    "noneF": "No pipes match {f}",
+    "noneQF": "No pipes match “{q}” with {f}",
+    "emptyQ": "Nothing in the registry matches “{q}”. Check the spelling, or remove a filter.",
+    "emptyQF": "Nothing in the registry matches “{q}” with these filters. Check the spelling, or remove a filter.",
+    "emptyF": "No pipe matches this combination of filters. Remove one to widen the search.",
+    "reset": "Clear search and filters",
+    "more": "Show {n} more",
+    "removeFilter": "Remove filter: {label}",
+    "deprecated": "Deprecated",
+    "unpublished": "Not yet published",
+    "count": {
+      "one": "{n} pipe",
+      "few": "{n} pipes",
+      "many": "{n} pipes",
+      "other": "{n} pipes"
+    },
+    "filters": {
+      "one": "{n} filter",
+      "few": "{n} filters",
+      "many": "{n} filters",
+      "other": "{n} filters"
+    },
+    "foundQ": {
+      "one": "{n} pipe matches “{q}”",
+      "few": "{n} pipes match “{q}”",
+      "many": "{n} pipes match “{q}”",
+      "other": "{n} pipes match “{q}”"
+    },
+    "foundF": {
+      "one": "{n} pipe matches {f}",
+      "few": "{n} pipes match {f}",
+      "many": "{n} pipes match {f}",
+      "other": "{n} pipes match {f}"
+    },
+    "foundQF": {
+      "one": "{n} pipe matches “{q}” with {f}",
+      "few": "{n} pipes match “{q}” with {f}",
+      "many": "{n} pipes match “{q}” with {f}",
+      "other": "{n} pipes match “{q}” with {f}"
+    }
+  },
+  "pipePage": {
+    "fallbackDesc": "an OpenFlange pipe.",
+    "crumbDirectory": "Directory",
+    "languagePrefix": "Language: ",
+    "licencePrefix": "Licence: ",
+    "deprecatedTitle": "This pipe is deprecated",
+    "deprecatedFallback": "The publisher has marked this pipe as deprecated.",
+    "useInstead": "Use instead:",
+    "unpublishedTitle": "This entry is not published yet",
+    "unpublishedFallback": "This entry has not been published yet.",
+    "unpublishedText": "Its revision and integrity values are placeholders, so it cannot be resolved or locked yet.",
+    "asPublished": "Title, description and keywords are shown as the publisher wrote them.",
+    "useTitle": "Reference it in one line",
+    "useText": "Name the pipe in a pipeline. A registry reference is resolved through an index file; the lockfile then pins exactly what you got.",
+    "terminal": "terminal",
+    "directText": "Or skip the registry and reference the source directly:",
+    "directTitle": "direct reference",
+    "cliAvailable": "CLI available",
+    "cliInDev": "openflange CLI: in development — not yet released",
+    "datatugTitle": "Use in DataTug",
+    "datatugText": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources. In its pipeline designer, registry pipes can be found in the pipe library and dropped on the canvas; it writes the same reference shown here.",
+    "datatugOptional": "DataTug is optional. This pipe works with any tool that implements OpenFlange.",
+    "contractTitle": "Contract",
+    "noPorts": "This registry index does not include port details. The manifest linked under “Versions” is the authoritative contract: it lists every input, output and parameter.",
+    "identifier": "Identifier",
+    "latestVersion": "Latest version",
+    "licence": "Licence",
+    "licenceNone": "Not stated",
+    "licenceNote": "(chosen by the publisher)",
+    "languages": "Languages",
+    "runtimes": "Runtimes needed",
+    "mediaTypes": "Media types",
+    "keywords": "Keywords",
+    "distTitle": "Distribution",
+    "distText": "The registry points at the source; it does not host or copy it.",
+    "distType": "Type",
+    "distLocation": "Location",
+    "distPackage": "Package",
+    "distPath": "Path",
+    "distRef": "Ref",
+    "versionsTitle": "Versions",
+    "noVersions": "No versions are listed for this pipe.",
+    "thVersion": "Version",
+    "thPublished": "Published",
+    "thManifest": "Manifest",
+    "thRevision": "Revision",
+    "thIntegrity": "Integrity",
+    "versionsNote": "Each version links to an immutable manifest. The integrity value is a SHA-256 of that file; <code>openflange run --locked</code> refuses to run if it differs.",
+    "generatedFrom": "Generated from registry commit <code>{commit}</code>.",
+    "next": {
+      "back": "Back to the directory",
+      "backDesc": "Search all pipes.",
+      "run": "How to run a pipe",
+      "runDesc": "Quickstart on openflange.dev.",
+      "add": "Add your own pipe"
+    }
+  },
+  "contribute": {
+    "title": "Add a pipe",
+    "description": "List your pipe in the OpenFlange registry with one YAML record in a GitHub pull request. No account to create; your GitHub login is your namespace.",
+    "lead": "Listing a pipe is one YAML record in a GitHub pull request. There is no account to create here: your GitHub login is your namespace.",
+    "pillOpen": "Open for submissions",
+    "pillClosed": "Registry: in development — not yet open for submissions",
+    "closedTitle": "The public registry is not open for submissions yet",
+    "closedText": "The registry is in development and does not accept pull requests today. Its intended home is <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>; that address may not resolve yet. This page describes the v0.1 process as specified, so you can prepare an entry.",
+    "toc": {
+      "before": "Before you start",
+      "entry": "1. Write the record",
+      "validate": "2. Validate locally",
+      "pr": "3. Open a pull request",
+      "checks": "4. What is checked",
+      "after": "5. After the merge",
+      "change": "Updating, deprecating, removing",
+      "licence": "Licence of your entry"
+    },
+    "beforeText": "Your pipe needs a manifest (<code>OPENFLANGE.md</code>) at an HTTPS URL that never changes — for a GitHub repository, the raw URL at a full 40-character commit SHA. Branch names, tags and short SHAs are rejected because they can move. The manifest body must contain a visible link to <code>https://openflange.org/</code>. The registry links to the manifest; it does not copy your code.",
+    "integrityText": "The integrity value is the SHA-256 of exactly the bytes served at that URL:",
+    "publisherText": "If your namespace is new, first add <code>publishers/$records/&lt;publisher&gt;.yaml</code>, where <code>&lt;publisher&gt;</code> is your GitHub user or organisation login in lowercase. A new namespace is accepted when it equals your own login, or when it is a GitHub organisation, you are a public member of it and you list yourself in <code>owners</code>.",
+    "entryText": "Then add <code>pipes/$records/&lt;publisher&gt;~2F&lt;name&gt;.yaml</code>. The record id is <code>&lt;publisher&gt;/&lt;name&gt;</code>; <code>~2F</code> encodes the <code>/</code> between publisher and name so that the id fits in a file name.",
+    "entryRules": "<code>name</code> must equal the manifest <code>id</code>, and each <code>versions[].version</code> must equal the manifest <code>version</code> at that URL. Quote dates (<code>publishedAt: \"2026-12-03\"</code>) and use only the columns the format defines: the registry is an <a href=\"/registry-data/\">inGitDB database</a>, and inGitDB refuses undeclared columns.",
+    "validateText": "In a checkout of the registry repository (Node 22, pnpm; the inGitDB CLI v0.71 or newer is optional locally and always run by CI):",
+    "prText": "Open the pull request from the GitHub account that owns the namespace, and keep it to your own namespace: a pull request that also touches someone else’s namespace is rejected as a whole.",
+    "checksList": [
+      "inGitDB validates the records against the collection definitions on <code>main</code>; the pipe id is unique.",
+      "You are allowed to change that namespace. Ownership is always read from the publisher record on <code>main</code>, so a pull request cannot grant its own author access.",
+      "You control what the entry points at: for a GitHub repository, the repository owner equals the publisher; otherwise a maintainer reviews.",
+      "The manifest URL is immutable, reachable over HTTPS, and matches the integrity hash.",
+      "The manifest contains the required visible link to <code>https://openflange.org/</code>."
+    ],
+    "checksNote": "Validation never installs, builds or executes submitted code and runs without access to secrets.",
+    "afterText": "One trusted build regenerates everything from that commit: a page for your pipe, the portable <code>index.json</code> and <code>index.ndjson</code>, and the search index.",
+    "changeText": "All three are pull requests to the same record. To publish a new version, append it at the end of <code>versions</code> (ascending SemVer order); do not rewrite a published version. Set <code>deprecated: {reason: …, replacedBy: publisher/name}</code> to warn users while keeping existing lockfiles working. Delete the file to remove the pipe; its page and its search result disappear at the next build.",
+    "licenceText": "The metadata you contribute to the registry is released under CC0-1.0, so that anyone can copy the index. Your pipe keeps whatever licence you chose for it, and that licence is shown on its page.",
+    "next": {
+      "write": "Write a pipe first",
+      "writeDesc": "Quickstart on openflange.dev.",
+      "format": "Registry format",
+      "formatDesc": "Every field, normatively.",
+      "data": "The registry as data",
+      "dataDesc": "Plain YAML files in Git that you can query."
+    }
+  },
+  "private": {
+    "title": "Private registries",
+    "description": "Hosted private registries and a marketplace are planned and do not exist yet. The open registry format already works privately from your own Git repository or file path.",
+    "lead": "Your team’s internal pipes, discoverable the same way as public ones, visible only to you.",
+    "nextTitle": "What you can do today",
+    "calloutTitle": "Not available",
+    "calloutText": "OpenFlange does not offer hosted private registries, and there is no marketplace. Nothing on this page can be bought, signed up for or switched on. No date is promised.",
+    "worksTitle": "What works without us",
+    "worksText": "A registry is an open file format, not a service.",
+    "steps": [
+      "Keep registry entries in a Git repository you control.",
+      "Generate <code>index.json</code> from it, the same way the public registry does.",
+      "Point the CLI at that file or URL."
+    ],
+    "cliNote": "The CLI itself is still in development; these are the specified flags. No central registry is ever required: a pipe can always be referenced by path, Git URL, npm package or HTTPS URL.",
+    "consideredTitle": "What is being considered",
+    "considered": [
+      "A hosted option for teams that do not want to run the build themselves.",
+      "Federation: searching several registries at once."
+    ],
+    "consideredNote": "These are ideas, not commitments.",
+    "next": {
+      "format": "Registry format",
+      "formatDesc": "The open format a private registry uses.",
+      "add": "Add a pipe to the public registry",
+      "browse": "Browse the directory"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page does not exist on openflange.com.",
+    "lead": "Nothing lives at this address. If you followed a link to a pipe, it may have been removed from the registry.",
+    "search": "Search the directory",
+    "nextTitle": "Try one of these",
+    "browse": "Browse the directory",
+    "add": "Add a pipe"
+  },
+  "registryData": {
+    "title": "The registry is a database",
+    "description": "A directory you can’t fork, query or audit is just a website. The OpenFlange registry is plain YAML files in Git — an inGitDB database you can read, fetch as index.json and query from the command line.",
+    "lead": "A directory you can’t fork, query or audit is just a website.",
+    "toc": {
+      "problem": "The problem",
+      "files": "Plain YAML files in Git",
+      "read": "Read the files",
+      "index": "Fetch the index",
+      "query": "Query with the inGitDB CLI",
+      "ovdb": "Through OpenVaultDB"
+    },
+    "problemP1": "Most catalogues keep their data behind a search box. You can look, but you cannot take a copy, ask your own question, or check who changed an entry and when. If the site goes away, so does the catalogue.",
+    "problemP2": "This directory is built the other way round. The data comes first: a Git repository of small YAML records. The pages you are reading are generated from it, and you can use the same data without them.",
+    "filesP1": "The registry is an <a href=\"https://ingitdb.com/\" rel=\"noopener\">inGitDB</a> database: a Git repository in which every record is one YAML file, with two collections — <code>pipes</code> and <code>publishers</code>. There is no registry server, no account system and no upload API.",
+    "filesP2": "The record id of a pipe is <code>&lt;publisher&gt;/&lt;name&gt;</code>. A file name cannot hold a slash, so <code>~2F</code> encodes the <code>/</code> between publisher and name.",
+    "layoutTitle": "repository layout",
+    "readP1": "Every record is a file you can read, diff and review, and Git history shows who changed what. Fork the repository and you have the whole registry.",
+    "readP2": "Repository: <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>. The GitHub organisation is the intended home of the project; while the registry is in development, that address may not resolve yet.",
+    "indexP1": "Each build of this site publishes the same data as one static file, served with CORS: <a href=\"/index.json\">/index.json</a>, and <a href=\"/index.ndjson\">/index.ndjson</a> with one entry per line. No key, no rate limit, no API.",
+    "indexEmpty": "This build contains no registry data, so no index file is published with it.",
+    "queryP1": "In a checkout of the repository, the <a href=\"https://github.com/ingitdb/ingitdb-cli\" rel=\"noopener\">inGitDB CLI</a> (v0.71 or newer) runs queries over the records. For example, the id, title and licence of every pipe from one publisher:",
+    "queryP2": "The command is shown literally. Its output depends on the commit you have checked out, so none is reproduced here.",
+    "terminal": "terminal",
+    "ovdbP1": "The registry is also prepared for the <a href=\"https://directory.openvaultdb.com/\" rel=\"noopener\">OpenVaultDB Directory</a>, where databases can be found and queried through one protocol. The publisher manifest and the discovery document are written; the deployment they point at does not exist yet, so the registry is not listed or served there.",
+    "ovdbP2": "Until that is live, use the files, the index or the inGitDB CLI. They need no server.",
+    "next": {
+      "browse": "Browse the directory",
+      "browseDesc": "The same data, as pages with search.",
+      "add": "Add a pipe",
+      "addDesc": "One YAML record in a pull request.",
+      "format": "Registry format",
+      "formatDesc": "The specification on openflange.org."
+    }
+  }
+}

@@ -1,6 +1,8 @@
 // Directory search for openflange.com.
 // Pagefind is a static index downloaded by the browser (no search API). It is loaded on first
 // interaction, or immediately when the URL already carries a query or filters.
+// Pagefind keeps one index per <html lang>, so /ru/ searches Russian pages and returns /ru/pipes/… URLs.
+// Every user-visible string comes from the page (#of-i18n, keys dir.*): there are no literals here.
 const root = document.querySelector('[data-directory]');
 if (root) init(root);
 
@@ -28,7 +30,16 @@ function init(root) {
   const CHUNK = 6;
   const icon = (name, attr = 'data-icon') => root.querySelector(`template[${attr}="${name}"]`)?.content.firstElementChild?.cloneNode(true) ?? document.createTextNode('');
   const labelFor = (key, value) => boxes.find((b) => b.name === key && b.value === value)?.closest('label').querySelector('.f-name').textContent ?? value;
-  const plural = (n) => `${n} ${n === 1 ? 'pipe' : 'pipes'}`;
+  const lang = document.documentElement.lang || 'en';
+  const dataLang = lang === 'en' ? null : 'en'; // registry metadata is shown as published (English)
+  let STR = {};
+  try { STR = JSON.parse(document.getElementById('of-i18n')?.textContent || '{}'); } catch {}
+  const tr = (key, vars = {}) => String(STR[`dir.${key}`] ?? '').replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  let rules;
+  try { rules = new Intl.PluralRules(lang); } catch { rules = new Intl.PluralRules('en'); }
+  // CLDR category (one / few / many / other): the dictionaries carry all four forms for every counted phrase.
+  const trN = (key, n, vars = {}) => { const c = rules.select(n); return tr(`${key}.${`dir.${key}.${c}` in STR ? c : 'other'}`, { n, ...vars }); };
+  const plural = (n) => trN('count', n);
 
   let state = read();
   let seq = 0;
@@ -72,7 +83,7 @@ function init(root) {
       b.dataset.remove = k;
       b.value = v;
       b.append(`${labelFor(k, v)} `, icon('close'));
-      b.setAttribute('aria-label', `Remove filter: ${labelFor(k, v)}`);
+      b.setAttribute('aria-label', tr('removeFilter', { label: labelFor(k, v) }));
       li.append(b);
       return li;
     })));
@@ -109,16 +120,17 @@ function init(root) {
     const m = d.meta ?? {};
     const f = d.filters ?? {};
     const li = document.createElement('li');
-    li.className = 'pipe-card' + (m.deprecated ? ' pipe-card--deprecated' : '');
+    li.className = 'pipe-card' + (m.deprecated ? ' pipe-card--deprecated' : '') + (m.unpublished ? ' pipe-card--unpublished' : '');
     const head = document.createElement('div');
     head.className = 'pipe-card-head';
     const h = document.createElement('h3');
     const a = document.createElement('a');
-    a.href = d.url;
+    a.href = d.url; // as returned by Pagefind: already language-specific
     a.textContent = m.title ?? d.url;
+    if (dataLang) a.lang = dataLang;
     h.append(a);
     head.append(h);
-    if (m.deprecated) { const p = document.createElement('span'); p.className = 'pill pill--deprecated'; p.textContent = 'Deprecated'; head.append(p); }
+    if (m.deprecated) { const p = document.createElement('span'); p.className = 'pill pill--deprecated'; p.textContent = tr('deprecated'); head.append(p); }
     const id = document.createElement('p');
     id.className = 'pipe-id';
     const idText = document.createElement('span');
@@ -128,12 +140,22 @@ function init(root) {
     const desc = document.createElement('p');
     desc.className = 'pipe-desc';
     desc.textContent = m.description ?? '';
+    if (dataLang) desc.lang = dataLang;
+    let flags = '';
+    if (m.unpublished) {
+      flags = document.createElement('p');
+      flags.className = 'pipe-flags';
+      const p = document.createElement('span');
+      p.className = 'pill pill--planned';
+      p.textContent = tr('unpublished');
+      flags.append(p);
+    }
     const meta = document.createElement('div');
     meta.className = 'card-meta';
     for (const l of f.language ?? []) meta.append(chip(labelFor('language', l), `chip--${l.toLowerCase().replace(/[^a-z0-9-]/g, '')}`));
     for (const t of f.distribution ?? []) { const c = chip('', 'chip--plain'); c.append(icon(t, 'data-dist-icon'), labelFor('distribution', t)); meta.append(c); }
     for (const l of f.license ?? []) meta.append(chip(l, 'chip--plain'));
-    li.append(head, id, desc, meta);
+    li.append(head, id, flags, desc, meta);
     return li;
   }
   function showState(kind, title, text, withClear) {
@@ -149,7 +171,7 @@ function init(root) {
       b.type = 'button';
       b.className = 'button button--ghost';
       b.dataset.reset = '';
-      b.textContent = 'Clear search and filters';
+      b.textContent = tr('reset');
       const w = document.createElement('p');
       w.append(b);
       box.append(w);
@@ -176,7 +198,7 @@ function init(root) {
       shown += nodes.length;
     }
     moreBtn.hidden = pending.length === 0;
-    if (!moreBtn.hidden) moreBtn.textContent = `Show ${Math.min(PAGE, pending.length)} more`;
+    if (!moreBtn.hidden) moreBtn.textContent = tr('more', { n: Math.min(PAGE, pending.length) });
   }
 
   async function run({ keep = 0 } = {}) {
@@ -199,7 +221,7 @@ function init(root) {
     timer = setTimeout(() => {
       if (mine !== seq) return;
       list.setAttribute('aria-busy', 'true');
-      if (!pagefind) status.textContent = 'Loading the search index…';
+      if (!pagefind) status.textContent = tr('loading');
       if (!list.children.length) list.replaceChildren(...Array.from({ length: 3 }, () => Object.assign(document.createElement('li'), { className: 'skeleton' })));
     }, 200);
     let res;
@@ -212,8 +234,8 @@ function init(root) {
       list.removeAttribute('aria-busy');
       list.innerHTML = initialHTML;
       moreBtn.hidden = true;
-      status.textContent = 'Search is unavailable';
-      showState('error', 'The search index could not be loaded', 'Search needs the static index file published with this site, and your browser could not download it. Every pipe is still listed below; reload the page to try again.', false);
+      status.textContent = tr('unavailable');
+      showState('error', tr('errorTitle'), tr('errorText'), false);
       return;
     }
     if (mine !== seq) return;
@@ -221,19 +243,21 @@ function init(root) {
     list.removeAttribute('aria-busy');
     const n = res.results.length;
     setCounts(res.filters);
-    const what = [s.q ? `“${s.q}”` : null, nFilters(s) ? `${nFilters(s)} filter${nFilters(s) === 1 ? '' : 's'}` : null].filter(Boolean).join(' with ');
+    const nf = nFilters(s);
+    const kind = s.q ? (nf ? 'QF' : 'Q') : 'F'; // which sentence: query, filters, or both
+    const vars = { q: s.q, f: trN('filters', nf) };
     if (n === 0) {
       pending = []; shown = 0;
       list.replaceChildren();
       list.hidden = true;
       moreBtn.hidden = true;
-      status.textContent = `No pipes match ${what}`;
-      showState('empty', 'No pipes match', s.q ? `Nothing in the registry matches “${s.q}”${nFilters(s) ? ' with these filters' : ''}. Check the spelling, or remove a filter.` : 'No pipe matches this combination of filters. Remove one to widen the search.', true);
+      status.textContent = tr(`none${kind}`, vars);
+      showState('empty', tr('noneTitle'), tr(`empty${kind}`, vars), true);
       return;
     }
     stateEl.hidden = true;
     list.hidden = false;
-    status.textContent = `${plural(n)} match ${what}`;
+    status.textContent = trN(`found${kind}`, n, vars);
     pending = [...res.results];
     shown = 0;
     await renderMore(mine, s.q, Math.max(PAGE, keep), true);
@@ -295,6 +319,23 @@ function init(root) {
   });
   addEventListener('popstate', () => { state = read(); run(); });
 
+  /* ---------- keyboard: ArrowDown from the search box into the results, arrows between results ---------- */
+  const firstLink = (li) => li?.querySelector('a');
+  input.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowDown' || e.altKey || e.ctrlKey || e.metaKey || list.hidden) return;
+    const a = firstLink(list.querySelector('li:not(.skeleton)'));
+    if (a) { e.preventDefault(); a.focus(); }
+  });
+  list.addEventListener('keydown', (e) => {
+    if ((e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || e.altKey || e.ctrlKey || e.metaKey) return;
+    const li = e.target.closest?.('#dir-results > li');
+    if (!li) return;
+    const to = e.key === 'ArrowDown' ? li.nextElementSibling : li.previousElementSibling;
+    if (to) { if (firstLink(to)) { e.preventDefault(); firstLink(to).focus(); } }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); input.focus(); }
+  });
+  // "/" and Ctrl/Cmd-K focus #dir-q: handled by the shared site script (packages/ui/src/scripts/site.js).
+
   /* ---------- mobile filter sheet ---------- */
   const sheet = (open) => {
     filtersEl.toggleAttribute('data-open', open);
@@ -317,7 +358,7 @@ function init(root) {
   });
 
   /* ---------- back/forward: restore results and scroll without a flash ---------- */
-  const KEY = 'of-dir';
+  const KEY = `of-dir-${lang}`; // one saved state per language: /ru/ results must not be restored on /
   addEventListener('pagehide', () => {
     try { sessionStorage.setItem(KEY, JSON.stringify({ url: location.search, html: list.innerHTML, shown: list.children.length, y: scrollY, status: status.textContent })); } catch {}
   });

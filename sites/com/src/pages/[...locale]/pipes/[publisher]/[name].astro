@@ -1,0 +1,159 @@
+---
+import '../../../../styles/directory.css';
+import Page from '../../../../layouts/Page.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import PortsDiagram from '@openflange/ui/components/PortsDiagram.astro';
+import DistChip from '../../../../components/DistChip.astro';
+import { loadRegistry, references, safeUrl, labelOf } from '../../../../lib/registry.mjs';
+import { useSite } from '../../../../lib/i18n.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { withLocales } from '@openflange/ui/lib/i18n.mjs';
+import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../../../dev/src/data/availability.json';
+
+export function getStaticPaths() {
+  return withLocales(loadRegistry().pipes.map((pipe) => ({ params: { publisher: pipe.publisher, name: pipe.name }, props: { pipe } })));
+}
+const { pipe } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+// Registry metadata (title, description, keywords, reasons, port descriptions) is shown as published: English.
+const dataLang = locale === 'en' ? undefined : 'en';
+const registry = loadRegistry();
+const ref = references(pipe);
+const d = pipe.distribution;
+const distUrl = safeUrl(d.url);
+const replaced = pipe.deprecated?.replacedBy;
+const replacedPipe = replaced ? registry.pipes.find((p) => p.id === replaced) : null;
+const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+const firstIn = pipe.ports?.inputs[0]?.name;
+const snippet = `nodes:\n  ${pipe.name.replace(/[^a-z0-9_-]/g, '-')}:\n    pipe: ${ref.registry}${firstIn ? `\n    inputs:\n      ${firstIn}: {from: inputs.${firstIn}}` : ''}`;
+const cli = statusOf(availability, 'tools', 'cli');
+const datatug = statusOf(availability, 'tools', 'datatug-designer');
+const short = (s) => (s && s.length > 16 ? `${s.slice(0, 12)}…` : s);
+const desc = `${pipe.title} (${pipe.id}): ${pipe.description || t('pipePage.fallbackDesc')}`.slice(0, 300);
+const described = pipe.ports ? [...pipe.ports.inputs, ...pipe.ports.outputs].filter((p) => p.description) : [];
+---
+<Page title={`${pipe.title} — ${pipe.id}`} description={desc} ogType="article"
+  next={[
+    { href: l('/'), label: t('pipePage.next.back'), desc: t('pipePage.next.backDesc') },
+    { href: l('https://openflange.dev/quickstart/'), label: t('pipePage.next.run'), desc: t('pipePage.next.runDesc') },
+    { href: l('/contribute/'), label: t('pipePage.next.add') },
+  ]}>
+  <div data-pagefind-filter="kind:pipe" data-pagefind-sort={`name:${pipe.id}`}>
+    <div class="page-head">
+      <div class="container">
+        <nav class="crumbs" aria-label={ui.t('docs.breadcrumb')}>
+          <ol><li><a href={l('/')}>{t('pipePage.crumbDirectory')}</a></li><li><span>{pipe.publisher}</span></li><li><span aria-current="page">{pipe.name}</span></li></ol>
+        </nav>
+        <div class="cluster">
+          {pipe.deprecated && <Pill kind="maturity" status="deprecated" />}
+          {pipe.sample && <Pill variant="sample" label={t('pipe.sampleEntry')} />}
+          {pipe.unpublished && <span data-unpublished><Pill variant="planned" label={t('pipe.unpublished')} /></span>}
+        </div>
+        <h1 lang={dataLang}>{pipe.title}</h1>
+        <p class="pipe-id" style="font-size:var(--fs-sm);margin-bottom:0.75rem"><span data-pagefind-meta="id">{pipe.id}</span>{pipe.latestVersion && <span class="ver">v<span data-pagefind-meta="version">{pipe.latestVersion}</span></span>}</p>
+        {pipe.description && <p class="lead" lang={dataLang} data-pagefind-meta="description">{pipe.description}</p>}
+        <div class="cluster" style="margin-top:1rem">
+          {pipe.languages.map((x) => <span class={cls(x)}><span class="visually-hidden">{t('pipePage.languagePrefix')}</span>{labelOf(x)}<span hidden data-pagefind-filter="language">{x}</span></span>)}
+          <DistChip type={pipe.distributionType} /><span hidden data-pagefind-filter="distribution">{pipe.distributionType}</span>
+          {pipe.license && <span class="chip chip--plain"><span class="visually-hidden">{t('pipePage.licencePrefix')}</span>{pipe.license}<span hidden data-pagefind-filter="license">{pipe.license}</span></span>}
+          {pipe.runtimes.map((r) => <span hidden data-pagefind-filter="runtime">{r}</span>)}
+          {pipe.mediaTypes.map((m) => <span hidden data-pagefind-filter="mediaType">{m}</span>)}
+          {pipe.deprecated && <span hidden data-pagefind-meta="deprecated">yes</span>}
+          {pipe.unpublished && <span hidden data-pagefind-meta="unpublished">yes</span>}
+        </div>
+      </div>
+    </div>
+
+    <div class="container section section--tight">
+      {pipe.deprecated && (
+        <Callout variant="important" title={t('pipePage.deprecatedTitle')}>
+          {pipe.deprecated.reason ? <p lang={dataLang}>{pipe.deprecated.reason}</p> : <p>{t('pipePage.deprecatedFallback')}</p>}
+          {replaced && <p>{t('pipePage.useInstead')} {replacedPipe ? <a href={l(replacedPipe.href)}><code>{replaced}</code></a> : <code>{replaced}</code>}.</p>}
+        </Callout>
+      )}
+      {pipe.unpublished && (
+        <Callout variant="planned" title={t('pipePage.unpublishedTitle')}>
+          {pipe.unpublished.reason ? <p lang={dataLang}>{pipe.unpublished.reason}</p> : <p>{t('pipePage.unpublishedFallback')}</p>}
+          <p>{t('pipePage.unpublishedText')}</p>
+        </Callout>
+      )}
+
+      <div class="grid-2" style="align-items:start" data-pagefind-ignore>
+        <section aria-labelledby="use-h">
+          <h2 id="use-h">{t('pipePage.useTitle')}</h2>
+          <p class="muted">{t('pipePage.useText')}</p>
+          <CodeBlock code={snippet} lang="yaml" title="pipeline.yaml" />
+          <CodeBlock code={`openflange inspect ${pipe.id}\nopenflange resolve`} lang="bash" title={t('pipePage.terminal')} />
+          {ref.direct && (<><p class="muted">{t('pipePage.directText')}</p><CodeBlock code={`pipe: ${ref.direct}`} lang="yaml" title={t('pipePage.directTitle')} /></>)}
+          <p class="cluster" data-pagefind-ignore><Pill kind="availability" status={cli} label={cli === 'available' ? t('pipePage.cliAvailable') : t('pipePage.cliInDev')} /></p>
+        </section>
+        <aside class="callout" aria-labelledby="dt-h" data-pagefind-ignore style="--tone:var(--border-strong);--tone-soft:var(--surface-2)">
+          <h2 id="dt-h" style="font-size:1.05rem;margin-bottom:0.4rem">{t('pipePage.datatugTitle')}</h2>
+          <p set:html={t('pipePage.datatugText')} />
+          <p><Pill kind="availability" status={datatug} /> {t('pipePage.datatugOptional')}</p>
+        </aside>
+      </div>
+
+      <section aria-labelledby="contract-h" style="margin-top:2.5rem">
+        <h2 id="contract-h">{t('pipePage.contractTitle')}</h2>
+        {pipe.ports ? (
+          <PortsDiagram name={pipe.name} inputs={pipe.ports.inputs} outputs={pipe.ports.outputs} />
+        ) : (
+          <p class="muted">{t('pipePage.noPorts')}</p>
+        )}
+        {described.length > 0 && (
+          <dl class="dl-grid">{described.map((p) => (<><dt><code>{p.name}</code></dt><dd lang={dataLang}>{p.description}</dd></>))}</dl>
+        )}
+        <dl class="dl-grid">
+          <dt>{t('pipePage.identifier')}</dt><dd><code>{pipe.id}</code></dd>
+          <dt>{t('pipePage.latestVersion')}</dt><dd class="num">{pipe.latestVersion ?? '—'}</dd>
+          <dt>{t('pipePage.licence')}</dt><dd>{pipe.license ?? t('pipePage.licenceNone')} <span class="muted">{t('pipePage.licenceNote')}</span></dd>
+          <dt>{t('pipePage.languages')}</dt><dd>{pipe.languages.length ? pipe.languages.map(labelOf).join(', ') : '—'}</dd>
+          <dt>{t('pipePage.runtimes')}</dt><dd>{pipe.runtimes.length ? pipe.runtimes.map(labelOf).join(', ') : '—'}</dd>
+          <dt>{t('pipePage.mediaTypes')}</dt><dd>{pipe.mediaTypes.length ? pipe.mediaTypes.map((m) => <><code>{m}</code>{' '}</>) : '—'}</dd>
+          {pipe.keywords.length > 0 && (<><dt>{t('pipePage.keywords')}</dt><dd lang={dataLang}>{pipe.keywords.join(', ')}</dd></>)}
+        </dl>
+        {dataLang && <p class="muted" style="font-size:var(--fs-sm)" data-pagefind-ignore>{t('pipePage.asPublished')}</p>}
+      </section>
+
+      <section aria-labelledby="dist-h" style="margin-top:2rem" data-pagefind-ignore>
+        <h2 id="dist-h">{t('pipePage.distTitle')}</h2>
+        <p class="muted">{t('pipePage.distText')}</p>
+        <dl class="dl-grid">
+          <dt>{t('pipePage.distType')}</dt><dd><DistChip type={pipe.distributionType} /></dd>
+          {d.url && (<><dt>{t('pipePage.distLocation')}</dt><dd>{distUrl ? <a href={distUrl} rel="noopener nofollow">{distUrl}</a> : <code>{d.url}</code>}</dd></>)}
+          {d.package && (<><dt>{t('pipePage.distPackage')}</dt><dd><code>{d.package}</code></dd></>)}
+          {d.path && (<><dt>{t('pipePage.distPath')}</dt><dd><code>{d.path}</code></dd></>)}
+          {d.ref && (<><dt>{t('pipePage.distRef')}</dt><dd><code>{d.ref}</code></dd></>)}
+        </dl>
+      </section>
+
+      <section aria-labelledby="ver-h" style="margin-top:2rem" data-pagefind-ignore>
+        <h2 id="ver-h">{t('pipePage.versionsTitle')}</h2>
+        {pipe.versions.length === 0 ? <p class="muted">{t('pipePage.noVersions')}</p> : (
+          <div class="table-wrap" tabindex="0" role="region" aria-label={t('pipePage.versionsTitle')}>
+            <table>
+              <thead><tr><th scope="col">{t('pipePage.thVersion')}</th><th scope="col">{t('pipePage.thPublished')}</th><th scope="col">{t('pipePage.thManifest')}</th><th scope="col">{t('pipePage.thRevision')}</th><th scope="col">{t('pipePage.thIntegrity')}</th></tr></thead>
+              <tbody>
+                {pipe.versions.map((v) => (
+                  <tr>
+                    <th scope="row" class="num">{v.version}{v.version === pipe.latestVersion && <> <Pill variant="plain" label={t('pipe.latest')} /></>}{v.deprecated && <> <Pill kind="maturity" status="deprecated" /></>}</th>
+                    <td class="num">{v.publishedAt ?? '—'}</td>
+                    <td>{safeUrl(v.manifest) ? <a href={safeUrl(v.manifest)} rel="noopener nofollow">OPENFLANGE.md</a> : '—'}</td>
+                    <td><code title={v.revision}>{short(v.revision) ?? '—'}</code></td>
+                    <td><code title={v.integrity}>{v.integrity ? `${v.integrity.slice(0, 19)}…` : '—'}</code></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        <p class="muted" style="font-size:var(--fs-sm)"><Fragment set:html={t('pipePage.versionsNote')} />{registry.commit && <> <Fragment set:html={t('pipePage.generatedFrom', { commit: short(registry.commit).replace(/[^0-9A-Za-z…._-]/g, '') })} /></>}</p>
+      </section>
+    </div>
+  </div>
+</Page>

@@ -1,0 +1,44 @@
+---
+import { withLocales } from '@openflange/ui/lib/i18n.mjs';
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+import { CONCEPTS, localizeConcept, renderConcept } from '../../../content/concepts.mjs';
+export function getStaticPaths() {
+  return withLocales(CONCEPTS.map((c, index) => ({ params: { slug: c.slug }, props: { index } })));
+}
+const { index } = Astro.props;
+const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const concepts = CONCEPTS.map((c) => localizeConcept(c, t));
+const concept = concepts[index];
+const linkTo = ui.t('docs.linkTo');
+const sections = await renderConcept(concept, t, { linkTo, table: ui.t('docs.table') });
+const toc = sections.map((s) => ({ depth: 2, id: s.id, text: s.title }));
+const prev = concepts[index - 1];
+const nextC = concepts[index + 1];
+const sidebar = [{ title: t('conceptsPage.title'), items: concepts.map((c) => ({ href: l(`/concepts/${c.slug}/`), label: c.term })) }];
+---
+<Page title={concept.title} description={`${concept.fixes} ${concept.title}.`} ogType="article">
+  <PageHead title={concept.title} lead={concept.fixes} crumbs={[{ href: l('/concepts/'), label: t('conceptsPage.title') }, { label: concept.term }]} />
+  <DocLayout sidebar={sidebar} toc={toc} sidebarLabel={t('conceptsPage.title')}>
+    <article class="prose">
+      {sections.map((s) => (
+        <>
+          <h2 id={s.id}>{s.title} <a class="anchor" href={`#${s.id}`} data-copy-link aria-label={linkTo.replace('{title}', s.title)}>#</a></h2>
+          <Fragment set:html={s.html} />
+        </>
+      ))}
+    </article>
+    <p style="margin-top:2rem"><a class="button button--ghost concept-spec" href={l(concept.spec.href)}>{t('conceptsPage.normative', { label: concept.specLabel })}</a></p>
+    <nav class="pager" aria-label={t('conceptsPage.pager.aria')} data-pagefind-ignore>
+      {prev && <a rel="prev" href={l(`/concepts/${prev.slug}/`)}><small>{t('conceptsPage.pager.prev')}</small>{prev.term}</a>}
+      {nextC ? <a rel="next" href={l(`/concepts/${nextC.slug}/`)}><small>{t('conceptsPage.pager.next')}</small>{nextC.term}</a> : <a rel="next" href={l('/examples/')}><small>{t('conceptsPage.pager.next')}</small>{t('common.examples')}</a>}
+    </nav>
+  </DocLayout>
+</Page>
+<style is:global>
+  .concept-spec { white-space: normal; text-align: left; }
+</style>

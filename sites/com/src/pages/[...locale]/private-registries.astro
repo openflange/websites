@@ -1,0 +1,39 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import { useSite } from '../../lib/i18n.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../dev/src/data/availability.json';
+const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const st = statusOf(availability, 'tools', 'private-registries');
+---
+<Page title={t('private.title')} description={t('private.description')}
+  next={[{ href: l('https://openflange.org/registry/v0.1/'), label: t('private.next.format'), desc: t('private.next.formatDesc') }, { href: l('/contribute/'), label: t('private.next.add') }, { href: l('/'), label: t('private.next.browse') }]} nextTitle={t('private.nextTitle')}>
+  <PageHead title={t('private.title')} lead={t('private.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={st} /></Fragment>
+  </PageHead>
+  <div class="container section section--tight">
+    <div class="callout callout--planned" role="note" style="max-width:var(--measure)">
+      <p class="callout-title">{t('private.calloutTitle')}</p>
+      <p>{t('private.calloutText')}</p>
+    </div>
+    <div class="prose">
+      <h2>{t('private.worksTitle')}</h2>
+      <p>{t('private.worksText')} {ui.t('tools.private-registries.note')}</p>
+      <ol>{t.get('private.steps').map((s) => <li set:html={s} />)}</ol>
+    </div>
+    <div style="max-width:var(--measure)"><CodeBlock code={`openflange search email --registry ./our-registry/dist/index.json\n# or, for every command in this shell:\nexport OPENFLANGE_REGISTRY=https://pipes.internal.example/index.json`} lang="bash" /></div>
+    <div class="prose">
+      <p>{t('private.cliNote')}</p>
+      <h2>{t('private.consideredTitle')}</h2>
+      <ul>{t.get('private.considered').map((s) => <li>{s}</li>)}</ul>
+      <p>{t('private.consideredNote')}</p>
+    </div>
+  </div>
+</Page>

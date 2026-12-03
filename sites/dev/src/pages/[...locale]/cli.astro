@@ -1,0 +1,88 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { tool } from '../../lib/status.mjs';
+const { t, l } = useSite(Astro);
+const cli = tool('cli');
+// Command syntax is the v0.1 baseline and is never translated; the description is cli.commands.<key>.
+const commands = [
+  ['search <query>', 'search'],
+  ['inspect <pipe>', 'inspect'],
+  ['validate <pipe|pipeline> [--plan] [--json]', 'validate'],
+  ['resolve', 'resolve'],
+  ['update [ref]', 'update'],
+  ['run <pipe|pipeline> [--locked] [--input name=path|-] [--output name=path|-] [--param k=v] [--grant ...] [--trusted] [--report path|-]', 'run'],
+  ['serve <pipe|pipeline|dir> [--addr 127.0.0.1:8080] [--token ...]', 'serve'],
+  ['test <pipe|dir>', 'test'],
+  ['version', 'version'],
+];
+const h = (id) => t(`cli.toc.${id}`);
+const toc = ['commands', 'example', 'exit', 'registry', 'grants', 'protocol', 'not'].map((id) => ({ depth: 2, id, text: h(id) }));
+---
+<Page title={t('cli.title')} description={t('cli.description')}
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart'), desc: t('cli.next.quickstart') }, { href: l('https://openflange.org/cli/v0.1/'), label: t('cli.next.specLabel'), desc: t('cli.next.spec') }, { href: l('/sdk/go/'), label: t('common.goSdk') }]}>
+  <PageHead title={t('cli.title')} lead={t('cli.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={cli} label={t(cli === 'available' ? 'cli.pill.available' : 'cli.pill.other')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose">
+      {cli !== 'available' && <Callout variant="warning" title={t('cli.callout.title')}><p set:html={t('cli.callout.body')} /></Callout>}
+      <h2 id="commands">{h('commands')}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={h('commands')}>
+        <table>
+          <thead><tr><th scope="col">{t('cli.table.command')}</th><th scope="col">{t('cli.table.what')}</th></tr></thead>
+          <tbody>{commands.map(([c, key]) => <tr><th scope="row" style="font-weight:400"><code>openflange {c}</code></th><td set:html={t(`cli.commands.${key}`)} /></tr>)}</tbody>
+        </table>
+      </div>
+
+      <h2 id="example">{h('example')}</h2>
+      <IO cells={[
+        { label: t('io.inputStdin'), code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: t('io.command'), code: ex.RUN_COMMAND, lang: 'bash' },
+        { label: t('io.outputStdout'), code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+      ]} />
+      <p set:html={t('cli.example.p1')} />
+      <CodeBlock code={`openflange run ./pipeline.yaml \\\n  --input email=emails.ndjson \\\n  --output masked=masked.ndjson \\\n  --output normalized=- \\\n  --param character=# \\\n  --report report.json`} lang="bash" />
+      <p set:html={t('cli.example.p2')} />
+
+      <h2 id="exit">{h('exit')}</h2>
+      <div class="table-wrap"><table>
+        <thead><tr><th scope="col">{t('cli.exit.code')}</th><th scope="col">{t('cli.exit.meaning')}</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" class="num">0</th><td>{t('cli.exit.c0')}</td></tr>
+          <tr><th scope="row" class="num">1</th><td>{t('cli.exit.c1')}</td></tr>
+          <tr><th scope="row" class="num">2</th><td>{t('cli.exit.c2')}</td></tr>
+        </tbody>
+      </table></div>
+
+      <h2 id="registry">{h('registry')}</h2>
+      <p set:html={t('cli.registry.p')} />
+      <CodeBlock code={`openflange search email --registry ./registry/dist/index.json\nOPENFLANGE_REGISTRY=https://registry.example.com/index.json openflange search email`} lang="bash" />
+      <Callout variant="planned" title={t('cli.registry.calloutTitle')}>
+        <p set:html={t('cli.registry.calloutBody')} />
+      </Callout>
+
+      <h2 id="grants">{h('grants')}</h2>
+      <p set:html={t('cli.grants')} />
+
+      <h2 id="protocol">{h('protocol')}</h2>
+      <p>{t('cli.protocol.p')}</p>
+      <ul>
+        {t.get('cli.protocol.items').map((x) => <li set:html={x} />)}
+      </ul>
+      <p set:html={t('cli.protocol.after')} />
+
+      <h2 id="not">{h('not')}</h2>
+      <p>{t('cli.not')}</p>
+    </article>
+  </DocLayout>
+</Page>

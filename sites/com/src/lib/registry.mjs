@@ -11,11 +11,12 @@ export const SAMPLE_PATH = path.resolve(SITE_DIR, 'fixtures/index.sample.json');
 const PUBLISHER_RE = /^[a-z0-9]([a-z0-9-]{0,37}[a-z0-9])?$/;
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,63}$/;
 export const FACETS = [
-  { key: 'language', label: 'Language', field: 'languages' },
-  { key: 'runtime', label: 'Runtime', field: 'runtimes' },
-  { key: 'license', label: 'Licence', field: 'license' },
-  { key: 'distribution', label: 'Distribution', field: 'distributionType' },
-  { key: 'mediaType', label: 'Media type', field: 'mediaTypes' },
+  // Group names are UI text: facets.<key> in the site dictionary. Values are raw registry data in every language.
+  { key: 'language', field: 'languages' },
+  { key: 'runtime', field: 'runtimes' },
+  { key: 'license', field: 'license' },
+  { key: 'distribution', field: 'distributionType' },
+  { key: 'mediaType', field: 'mediaTypes' },
 ];
 const LABELS = { go: 'Go', r: 'R', javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', starlark: 'Starlark', sql: 'SQL', git: 'Git', npm: 'npm', http: 'HTTP', pypi: 'PyPI', cran: 'CRAN', oci: 'OCI', node: 'Node.js', rscript: 'Rscript', duckdb: 'DuckDB', subprocess: 'Subprocess' };
 export const labelOf = (v) => LABELS[v] ?? v;
@@ -34,7 +35,7 @@ function semverDesc(a, b) {
 
 function ports(raw) {
   if (!raw) return [];
-  const one = (name, p) => ({ name: String(name), kind: str(p?.kind), required: p?.required !== false });
+  const one = (name, p) => ({ name: String(name), kind: str(p?.kind), required: p?.required !== false, description: str(p?.description) });
   if (Array.isArray(raw)) return raw.map((p) => (typeof p === 'string' ? one(p, {}) : one(p?.name ?? '?', p)));
   if (typeof raw === 'object') return Object.entries(raw).map(([n, p]) => one(n, p));
   return [];
@@ -74,7 +75,7 @@ function normalize(e, i) {
     versions, latestVersion,
     latest: versions.find((v) => v.version === latestVersion) ?? versions[0] ?? null,
     ports: inputs.length || outputs.length ? { inputs, outputs } : null,
-    unpublished: unpub ? { reason: str(unpub.reason) ?? 'This entry has not been published yet.' } : null,
+    unpublished: unpub ? { reason: str(typeof unpub === 'object' ? unpub.reason : null) } : null,
     sample: e['x-sample'] === true,
     href: `/pipes/${publisher}/${name}/`,
   };
