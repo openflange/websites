@@ -1,0 +1,49 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { loadRootDoc, renderDoc, listRfcs } from '../../../lib/spec.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+const { locale, t, l } = useSite(Astro);
+const intro = loadRootDoc(['rfcs/README.md', 'rfcs/readme.md', 'RFCS.md']);
+const rendered = intro ? await renderDoc(intro, locale) : null;
+const rfcs = listRfcs();
+// The process description and the RFC titles come from the spec repository and are English in every locale.
+const foreign = locale === 'en' ? undefined : 'en';
+---
+<Page title={t('rfcs.title')} description={t('rfcs.description')}
+  next={[{ href: '/governance/', label: t('rfcs.next.governance.label'), desc: t('rfcs.next.governance.desc') }, { href: '/changelog/', label: t('rfcs.next.changelog.label'), desc: t('rfcs.next.changelog.desc') }]}>
+  <PageHead title={t('rfcs.title')} lead={t('rfcs.lead')} />
+  <DocLayout>
+    <article class="prose">
+      {rendered ? (
+        <>
+          {foreign && <Callout variant="note" title={t('doc.englishTitle')}><p data-english-source-note>{t('doc.englishText')}</p></Callout>}
+          <div lang={foreign} data-source={intro.rel} set:html={rendered.html} />
+        </>
+      ) : (
+        <>
+          <h2 id="how">{t('rfcs.howTitle')}</h2>
+          <ol>
+            {t.get('rfcs.how').map((step) => <li set:html={step} />)}
+          </ol>
+        </>
+      )}
+      <h2 id="list">{t('rfcs.listTitle')}</h2>
+      {rfcs.length === 0 ? (
+        <div class="empty-state">
+          <h3>{t('rfcs.emptyTitle')}</h3>
+          <p>{t('rfcs.emptyText')}</p>
+        </div>
+      ) : (
+        <ul>
+          {rfcs.map((r) => <li><a href={l(`/rfcs/${r.slug}/`)} lang={foreign}>{r.title}</a> {r.status && <Pill variant="draft" label={r.status} />}</li>)}
+        </ul>
+      )}
+    </article>
+  </DocLayout>
+</Page>

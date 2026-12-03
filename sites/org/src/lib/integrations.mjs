@@ -2,12 +2,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const VERSION_RE = /^v\d+(?:\.\d+)*\.md$/;
+import { LOCALES, DEFAULT_LOCALE } from '@openflange/ui/lib/i18n.mjs';
+
+// Locales that live under a URL prefix (English is at the root).
+const PREFIXED_LOCALES = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
 
 /**
  * After the build:
  *  - copy SPEC_DIR/schemas/**.json to /schemas/ so `$id` URLs resolve;
- *  - write _redirects (old /specs/<name>/<version>/ paths, /<name>/latest);
+ *  - write _redirects (old /specs/<name>/<version>/ paths, /<name>/latest), with the same rules under /ru/;
  *  - extend _headers with a text/markdown + CORS entry for every /<name>/<version>.md.
  */
 export function specSiteFiles() {
@@ -41,17 +44,20 @@ export function specSiteFiles() {
         if (fs.existsSync(specsRoot)) for (const d of fs.readdirSync(specsRoot)) if (/^[a-z0-9][a-z0-9-]*$/.test(d) && fs.statSync(path.join(specsRoot, d)).isDirectory()) names.add(d);
         const redirects = ['# Generated at build time. Same-domain redirects only.'];
         const headers = [];
-        for (const name of names) {
-          const dirPath = path.join(out, name);
-          if (!fs.existsSync(dirPath)) continue;
-          const versions = fs.readdirSync(dirPath).filter((f) => /^v\d+(\.\d+)*$/.test(f));
-          const latest = versions.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
-          for (const v of versions) {
-            redirects.push(`/specs/${name}/${v} /${name}/${v}/ 301`, `/specs/${name}/${v}/ /${name}/${v}/ 301`);
-            if (fs.existsSync(path.join(dirPath, `${v}.md`))) headers.push(`/${name}/${v}.md\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n`);
+        for (const prefix of ['', ...PREFIXED_LOCALES.map((l) => `/${l}`)]) {
+          for (const name of names) {
+            const dirPath = path.join(out, prefix, name);
+            if (!fs.existsSync(dirPath)) continue;
+            const versions = fs.readdirSync(dirPath).filter((f) => /^v\d+(\.\d+)*$/.test(f));
+            const latest = versions.sort((a, b) => b.localeCompare(a, undefined, { numeric: true }))[0];
+            for (const v of versions) {
+              redirects.push(`${prefix}/specs/${name}/${v} ${prefix}/${name}/${v}/ 301`, `${prefix}/specs/${name}/${v}/ ${prefix}/${name}/${v}/ 301`);
+              // Raw Markdown exists once, in English, without a locale prefix.
+              if (!prefix && fs.existsSync(path.join(dirPath, `${v}.md`))) headers.push(`/${name}/${v}.md\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n`);
+            }
+            redirects.push(`${prefix}/specs/${name} ${prefix}/${name}/ 301`, `${prefix}/specs/${name}/ ${prefix}/${name}/ 301`);
+            if (latest) redirects.push(`${prefix}/${name}/latest ${prefix}/${name}/${latest}/ 302`, `${prefix}/${name}/latest/ ${prefix}/${name}/${latest}/ 302`);
           }
-          redirects.push(`/specs/${name} /${name}/ 301`, `/specs/${name}/ /${name}/ 301`);
-          if (latest) redirects.push(`/${name}/latest /${name}/${latest}/ 302`, `/${name}/latest/ /${name}/${latest}/ 302`);
         }
         fs.writeFileSync(path.join(out, '_redirects'), redirects.join('\n') + '\n');
         const hp = path.join(out, '_headers');

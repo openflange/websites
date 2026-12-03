@@ -1,0 +1,15 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import { useSite } from '../../lib/i18n.mjs';
+const { t } = useSite(Astro);
+---
+<Page title={t('notFound.title')} description={t('notFound.description')} noindex pagefind={false} alternates={false}
+  next={[{ href: '/specs/', label: t('nav.specs') }, { href: '/', label: t('common.home') }, { href: 'https://openflange.dev/', label: t('notFound.dev'), desc: 'openflange.dev' }]} nextTitle={t('notFound.nextTitle')}>
+  <PageHead title={t('notFound.title')} lead={t('notFound.lead')}>
+    <p style="margin-top:1.25rem"><button type="button" class="button" data-search-open hidden><Icon name="search" /> {t('notFound.search')}</button></p>
+  </PageHead>
+</Page>

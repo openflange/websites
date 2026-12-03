@@ -1,0 +1,55 @@
+---
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { withLocales, LOCALES } from '@openflange/ui/lib/i18n.mjs';
+import { loadRootDoc, renderDoc, renderSiteMarkdown, loadSpecs } from '../../lib/spec.mjs';
+import { DOCS, docNext } from '../../content/fallbacks.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import SpecVersions from '../../components/SpecVersions.astro';
+
+export function getStaticPaths() {
+  // Root documents (/governance/ …) and one version list per spec identifier (/pipe/ …) share this route, in every
+  // locale. A locale code can never be a document or an identifier: /ru/ is the Russian home page.
+  const specs = loadSpecs();
+  for (const s of specs) if (DOCS[s.name]) throw new Error(`Route collision: /${s.name}/ is both a document and a spec identifier`);
+  for (const name of [...Object.keys(DOCS), ...specs.map((s) => s.name)]) if (LOCALES.includes(name)) throw new Error(`Route collision: /${name}/ is a locale prefix`);
+  return withLocales([
+    ...Object.keys(DOCS).map((doc) => ({ params: { doc }, props: { slug: doc } })),
+    ...specs.map((s) => ({ params: { doc: s.name }, props: { specName: s.name } })),
+  ]);
+}
+const { slug, specName } = Astro.props;
+const { locale, t } = useSite(Astro);
+const def = slug ? DOCS[slug] : null;
+const source = def ? loadRootDoc(def.candidates) : null;
+// The source document is English in every locale; the website summary shown while it is missing is translated site copy.
+const rendered = !def ? null : source ? await renderDoc(source, locale) : await renderSiteMarkdown(t(`docs.${slug}.fallback`), locale);
+const foreign = Boolean(source) && locale !== 'en';
+// English pages take the document's own title; translated pages keep the translated title as the heading.
+const title = !def ? null : source?.data?.title && !foreign ? String(source.data.title) : t(`docs.${slug}.title`);
+const lead = def ? t(`docs.${slug}.lead`) : null;
+---
+{specName ? <SpecVersions name={specName} /> : (
+<Page title={def.draft ? t('doc.draftTitle', { title }) : title} description={lead} next={docNext(slug, t)}>
+  <PageHead title={title} lead={lead}>
+    <Fragment slot="pills">
+      {def.draft && <Pill variant="draft" label={t('doc.draftPill')} />}
+      {!source && <Pill variant="planned" label={t('doc.fallbackPill')} />}
+    </Fragment>
+  </PageHead>
+  <DocLayout toc={rendered.toc}>
+    {foreign && (
+      <Callout variant="note" title={t('doc.englishTitle')}>
+        <p data-english-source-note>{t('doc.englishText')}</p>
+      </Callout>
+    )}
+    <article class="prose" lang={foreign ? 'en' : undefined} data-source={source ? source.rel : 'fallback'} set:html={rendered.html} />
+    <p class="muted" style="font-size:var(--fs-sm);margin-top:2rem" data-pagefind-ignore>
+      {source ? <Fragment set:html={t('doc.source', { rel: source.rel })} /> : t('doc.fallbackNote')}
+    </p>
+  </DocLayout>
+</Page>
+)}

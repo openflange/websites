@@ -1,0 +1,27 @@
+---
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { withLocales } from '@openflange/ui/lib/i18n.mjs';
+import { renderDoc, listRfcs } from '../../../lib/spec.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+export function getStaticPaths() {
+  return withLocales(listRfcs().map((rfc) => ({ params: { slug: rfc.slug }, props: { rfc } })));
+}
+const { rfc } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+// An RFC is a document of the spec repository: English in every locale, with translated page chrome around it.
+const rendered = await renderDoc(rfc, locale);
+const foreign = locale === 'en' ? undefined : 'en';
+---
+<Page title={rfc.title} description={`RFC: ${rfc.title}`} ogType="article" next={[{ href: '/rfcs/', label: t('rfcs.all') }]}>
+  <PageHead title={rfc.title} crumbs={[{ href: l('/rfcs/'), label: t('rfcs.title') }, { label: rfc.slug }]}>
+    <Fragment slot="pills">{rfc.status && <Pill variant="draft" label={rfc.status} />}</Fragment>
+  </PageHead>
+  <DocLayout toc={rendered.toc}>
+    {foreign && <Callout variant="note" title={t('doc.englishTitle')}><p data-english-source-note>{t('doc.englishText')}</p></Callout>}
+    <article class="prose" lang={foreign} data-source={rfc.rel} set:html={rendered.html} />
+  </DocLayout>
+</Page>

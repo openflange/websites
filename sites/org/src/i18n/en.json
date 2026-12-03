@@ -1,0 +1,512 @@
+{
+  "nav": {
+    "specs": "Specifications",
+    "schemas": "Schemas",
+    "conformance": "Conformance",
+    "governance": "Governance",
+    "rfcs": "RFCs",
+    "changelog": "Changelog",
+    "compatibility": "Compatibility",
+    "contributing": "Contributing",
+    "licensing": "Licensing",
+    "brand": "Brand (draft)"
+  },
+  "common": {
+    "draftExperimental": "Draft v0.1 · Experimental",
+    "draftNotPublished": "Draft not yet published",
+    "maturity": "Maturity",
+    "home": "Home"
+  },
+  "callouts": {
+    "note": "Note",
+    "tip": "Tip",
+    "important": "Important",
+    "warning": "Warning",
+    "caution": "Caution"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "This page does not exist on openflange.org.",
+    "lead": "Nothing lives at this address. It may have moved while the v0.1 drafts are being reorganised.",
+    "search": "Search this site",
+    "nextTitle": "Try one of these",
+    "dev": "Developer hub"
+  },
+  "home": {
+    "description": "Your R script, SQL query and Python service can’t be plugged together without glue code. OpenFlange is an open standard that gives every data-processing step one contract, so different tools connect directly.",
+    "problem": "Your R script, your SQL query and your Python service can’t be plugged together without glue code.",
+    "lead": "OpenFlange is an open standard for a data-processing step: what it takes, what it gives, and how to run it. Steps written in any language connect directly, the way pipes with the same flange bolt together.",
+    "ctaSpecs": "Read the specifications",
+    "ctaTry": "Try it in five minutes",
+    "breaking": "Expect breaking changes before 1.0.",
+    "next": {
+      "pipe": {
+        "label": "Read the pipe specification",
+        "desc": "The contract for one step, in full."
+      },
+      "quickstart": {
+        "label": "Run your first pipe",
+        "desc": "Five minutes on openflange.dev."
+      },
+      "governance": {
+        "label": "How decisions are made",
+        "desc": "Founder-led, public RFCs and pull requests."
+      }
+    },
+    "pains": {
+      "eyebrow": "The problem",
+      "title": "Data steps don’t fit together.",
+      "lead": "Not because the work is hard, but because every tool invents its own way to say “this is what I take, this is what I give”.",
+      "items": [
+        {
+          "h": "Every team rewrites the same adapters.",
+          "p": "An R script, a SQL query and a Python service each speak their own dialect of files, flags and JSON. Joining them is glue code nobody wants to own.",
+          "fix": "One contract for a step, whatever it is written in."
+        },
+        {
+          "h": "A transformation is locked into the tool it was written for.",
+          "p": "Write it for the scheduler. Rewrite it for the SQL project. Rewrite it again for the notebook.",
+          "fix": "Write the step once; any tool that implements the standard can run it."
+        },
+        {
+          "h": "Nobody knows what a step expects until it breaks.",
+          "p": "No declared inputs, no declared outputs, no schema. The documentation is the stack trace.",
+          "fix": "Named ports with schemas, checked before anything runs."
+        },
+        {
+          "h": "You cannot safely run someone else’s step.",
+          "p": "It starts with your environment, your credentials and your network, and you find out afterwards what it used.",
+          "fix": "A step declares what it needs. It gets only what you grant."
+        }
+      ]
+    },
+    "ba": {
+      "eyebrow": "Before and after",
+      "title": "Replace the glue with a contract.",
+      "lead": "The same two steps, connected twice.",
+      "beforeLabel": "Glue code",
+      "beforeTitle": "Each connection is a custom adapter.",
+      "beforeText": "Temporary files, format converters, and a comment where the contract should be.",
+      "afterLabel": "With OpenFlange",
+      "afterTitle": "Each connection is one line.",
+      "afterText": "Both steps declare their ports, so the pipeline only says which output feeds which input. It is checked before it runs."
+    },
+    "example": {
+      "eyebrow": "One small example",
+      "title": "Mask an email address.",
+      "lead": "Two steps: make it lowercase, then hide the middle. This example is used everywhere on these sites, so you only have to learn it once.",
+      "input": "Input",
+      "pipeline": "pipeline.yaml — the whole pipeline",
+      "output": "Output",
+      "branchTitle": "Need the lowercase value too? Add a second consumer.",
+      "branchText": "Two things read <code>lowercase.outputs.text</code>. The step still runs once, and both consumers receive every record. No copy step, no temporary file. <a href=\"https://openflange.dev/examples/email-branching/\">See the branching example</a>."
+    },
+    "std": {
+      "eyebrow": "What it standardises",
+      "title": "Small specifications, versioned separately.",
+      "lead": "Each one fixes one thing. Adopt the pipe contract alone, or all of them.",
+      "notTitle": "What it deliberately is not",
+      "not": [
+        {
+          "h": "Not a scheduler",
+          "p": "It does not decide when things run. Call it from cron, CI, or the scheduler you already have."
+        },
+        {
+          "h": "Not a database",
+          "p": "It does not store your data. Streams go in and come out; where they rest is your choice."
+        },
+        {
+          "h": "Not a workflow engine",
+          "p": "No retries-with-backoff, approvals or control flow. “Workflow” is deliberately reserved for later."
+        },
+        {
+          "h": "Not a platform you must join",
+          "p": "No account, no central registry, no hosted service. A folder of files is a complete, valid project."
+        }
+      ]
+    },
+    "any": {
+      "eyebrow": "Same contract, anywhere",
+      "title": "One step. Four places to run it.",
+      "lead": "The email pipeline above does not change. Only the caller does.",
+      "cliTitle": "From a terminal",
+      "cliText": "A standalone command-line runner. No server, no account.",
+      "cliLink": "CLI reference",
+      "httpTitle": "Over HTTP",
+      "httpText": "Serve the same pipeline; any HTTP client streams records in and out.",
+      "datatugTitle": "On a canvas, in DataTug",
+      "datatugText": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and run them with your databases as sources. It is the first visual implementation of OpenFlange, not a requirement: the standard works without it, and any tool can implement it.",
+      "tugqlTitle": "Inside a query (TugQL)",
+      "tugqlText": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead. Everything inside the parentheses runs in the database; the bar hands the rows to the pipe.",
+      "tugqlCode": "TugQL — proposed syntax",
+      "rfcMissing": "RFC 0002 (not yet published)"
+    },
+    "how": {
+      "eyebrow": "How it works",
+      "title": "Describe. Connect. Run.",
+      "steps": [
+        {
+          "h": "Describe a step",
+          "p": "Add one file, <code>OPENFLANGE.md</code>, next to your code. Its header lists ports, parameters and how to start it. The rest is your documentation."
+        },
+        {
+          "h": "Connect steps",
+          "p": "In <code>pipeline.yaml</code>, each input names the output it reads from. Mistakes — a missing port, a cycle, a wrong type — are reported before anything runs."
+        },
+        {
+          "h": "Run anywhere",
+          "p": "A runner executes the plan: in-process, as subprocesses, or over HTTP. Records stream with backpressure; failures are explicit."
+        }
+      ]
+    },
+    "principles": {
+      "eyebrow": "Principles",
+      "title": "Built to be adopted in pieces.",
+      "items": [
+        {
+          "h": "Open",
+          "p": "Specifications under CC BY 4.0, schemas and code under Apache-2.0, changes by public RFC and pull request."
+        },
+        {
+          "h": "Composable",
+          "p": "Small steps with named ports. A pipeline is itself a pipe, so compositions nest."
+        },
+        {
+          "h": "Runtime-neutral",
+          "p": "In-process, a subprocess, or a remote HTTP service: the contract is the same and the caller cannot tell."
+        },
+        {
+          "h": "No central registry required",
+          "p": "Reference a pipe by path, Git URL, npm package or HTTPS URL. A registry is a convenience, never a dependency."
+        }
+      ]
+    },
+    "status": {
+      "eyebrow": "Honest status",
+      "title": "What exists today.",
+      "lead": "OpenFlange is a v0.1 draft. Nothing is labelled “Available” until it has been released and verified."
+    }
+  },
+  "specs": {
+    "description": "The OpenFlange v0.1 specifications: pipe, pipeline, CLI protocol, HTTP Pipe Protocol and registry, plus the standard library, portable tests and lockfile.",
+    "lead": "Each specification fixes one thing and is versioned on its own. Start with the pipe specification: it defines the contract for a single step, and everything else builds on it.",
+    "next": {
+      "schemas": {
+        "label": "JSON Schemas",
+        "desc": "Machine-readable versions of the contracts."
+      },
+      "conformance": {
+        "label": "Conformance",
+        "desc": "How an implementation proves it follows the specifications."
+      }
+    },
+    "emptyTitle": "Drafts not yet published in this build",
+    "emptyText": "The specification repository had no draft files when this site was built. The pages below describe what each specification will cover; they are not normative text.",
+    "updated": "updated {date}",
+    "addressTitle": "Every identifier is an address",
+    "addressText": "The value of a <code>spec:</code> field, such as <code>openflange.org/pipe/v0.1</code>, is a real URL: put <code>https://</code> in front and it opens the page that defines it. Each page is also available as Markdown, and the whole set is listed for tools and AI agents in <a href=\"{llms}\">llms.txt</a>.",
+    "colIdentifier": "Identifier",
+    "colNames": "Names",
+    "colSpecifiedIn": "Specified in",
+    "ownDocument": "its own document",
+    "maturityTitle": "Maturity labels",
+    "maturityLead": "Every specification, and individual features inside one, carries a label."
+  },
+  "spec": {
+    "markdownTitle": "This specification as Markdown",
+    "sidebarOther": "Other identifiers",
+    "sidebarReference": "Reference",
+    "glance": {
+      "title": "At a glance",
+      "identifier": "Identifier",
+      "resolvesTo": "resolves to",
+      "status": "Status",
+      "expected": "expected maturity: {status}",
+      "version": "Version",
+      "document": "document",
+      "latest": "latest",
+      "latestIs": "latest is {version}",
+      "allVersions": "all versions",
+      "updated": "Updated",
+      "schemas": "Schemas",
+      "noSchemas": "None for this specification.",
+      "notPublished": "(not yet published)",
+      "specifiedIn": "Specified in",
+      "ownerSection": "{title}, “{section}”",
+      "related": "Related",
+      "formats": "Formats",
+      "thisPage": "HTML (this page)",
+      "viewMarkdown": "View as Markdown",
+      "licensed": "licensed CC BY 4.0"
+    },
+    "older": "You are reading {version}. The latest version is <a href=\"{href}\">{latest}</a>.",
+    "authoritativeTitle": "The English text is the authoritative normative text",
+    "authoritativeText": "The specification “{title}” follows in its original English. Only the English text is normative; the summary and labels on this page are informative.",
+    "missingTitle": "Draft not yet published",
+    "missingText": "The {version} draft of this specification was not in the specification repository when this site was built, so there is no normative text to show. The identifier is reserved and this address is stable.",
+    "missingSource": "The source will live at <code>specs/{name}/{version}.md</code> in the <a href=\"https://github.com/openflange/spec\" rel=\"noopener\">spec repository</a>.",
+    "whatTitle": "What this identifier names",
+    "declares": "A file that starts with <code>spec: {identifier}</code> is declaring that it follows this format.",
+    "whereTitle": "Where it is specified",
+    "whereText": "There is no separate document for this identifier. The normative text is in the <a href=\"{href}\">{owner}</a>.",
+    "ownerSection": "{title}, section “{section}”",
+    "schemaTitle": "Schema",
+    "validate": "Validate a file against {links} (JSON Schema, dialect 2020-12).",
+    "noSchema": "The JSON Schema for this format had not been published when this site was built.",
+    "source": "Source: <code>{rel}</code> in the spec repository. Keywords such as <span class=\"rfc2119\">MUST</span> and <span class=\"rfc2119\">SHOULD</span> are used as defined in RFC 2119.",
+    "pager": "Previous and next specification",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "versions": {
+    "pageTitle": "{title} — versions",
+    "read": "Read {version}",
+    "allSpecs": "All specifications",
+    "title": "Versions",
+    "colVersion": "Version",
+    "colStatus": "Status",
+    "colUpdated": "Updated",
+    "colIdentifier": "Identifier",
+    "colFormats": "Formats",
+    "latestMark": "(latest)",
+    "latestNote": "<a href=\"{path}\"><code>{path}</code></a> always leads to the newest version."
+  },
+  "latest": {
+    "pageTitle": "{title} — latest version",
+    "text": "The latest version is <a href=\"{href}\">{version}</a>."
+  },
+  "schemas": {
+    "description": "JSON Schemas for OpenFlange manifests, pipelines, lockfiles, tests and registry entries, served at stable URLs so their $id values resolve.",
+    "lead": "Machine-readable versions of the contracts, so an editor or a CI job can check a file before a runner ever sees it. Each schema is served from this site at the URL in its $id.",
+    "next": {
+      "specs": {
+        "label": "Specifications",
+        "desc": "The prose the schemas come from."
+      },
+      "conformance": {
+        "label": "Conformance"
+      }
+    },
+    "emptyTitle": "No schemas published in this build",
+    "emptyText": "The spec repository had no <code>schemas/*.json</code> files when this site was built. When they exist they are copied to <code>/schemas/</code> unchanged and listed here.",
+    "colSchema": "Schema",
+    "colDescribes": "Describes",
+    "invalid": "Not valid JSON",
+    "resolves": "Resolves on this site",
+    "elsewhere": "Served at a different URL",
+    "english": "Titles and descriptions are taken from the schema files and are in English.",
+    "licenceTitle": "Licence and dialect",
+    "licenceText": "Schemas are licensed Apache-2.0 and use JSON Schema dialect 2020-12. They are served with <code>Access-Control-Allow-Origin: *</code> so browser tools can fetch them."
+  },
+  "rfcs": {
+    "title": "RFCs",
+    "description": "Requests for comments: how changes to the OpenFlange standard are proposed, discussed and decided in public.",
+    "lead": "A change to the standard starts as a written proposal that anyone can read and comment on. This is the list.",
+    "next": {
+      "governance": {
+        "label": "Governance",
+        "desc": "Who decides, and how."
+      },
+      "changelog": {
+        "label": "Changelog",
+        "desc": "What has already changed."
+      }
+    },
+    "howTitle": "How an RFC works",
+    "how": [
+      "Describe the problem in an issue. Agree that it is a problem before designing a fix.",
+      "Write the proposal as a Markdown file under <code>rfcs/</code> in the spec repository and open a pull request.",
+      "Discussion happens on the pull request. An accepted RFC is merged and then implemented as a change to a versioned specification."
+    ],
+    "listTitle": "Proposals",
+    "emptyTitle": "No RFCs yet",
+    "emptyText": "No RFC files were in the spec repository when this site was built. The v0.1 drafts are still being written.",
+    "all": "All RFCs"
+  },
+  "doc": {
+    "draftTitle": "{title} (draft)",
+    "draftPill": "Draft for review",
+    "fallbackPill": "Website summary — source document not yet published",
+    "source": "Source: <code>{rel}</code> in the spec repository.",
+    "fallbackNote": "This page is a summary written for the website. The authoritative document will come from the spec repository and replace this text at the next build.",
+    "englishTitle": "The source document is in English",
+    "englishText": "The text below comes from the specification repository and is shown unchanged, in its original English."
+  },
+  "docs": {
+    "governance": {
+      "title": "Governance",
+      "lead": "Who decides what goes into the standard, and how you can change it.",
+      "next": {
+        "rfcs": {
+          "label": "RFCs",
+          "desc": "Propose a change to the standard."
+        },
+        "licensing": {
+          "label": "Licensing",
+          "desc": "What you may do with the text, schemas and code."
+        }
+      },
+      "fallback": "## How decisions are made\n\nOpenFlange is **founder-led** during the v0.1 drafts. Decisions are made in public: substantial changes go through a written RFC, and every change to a specification is a pull request that anyone can read and comment on.\n\n## How to change the standard\n\n1. Open an issue describing the problem — the problem first, not the solution.\n2. For anything that changes behaviour, write an RFC as a pull request to the specification repository.\n3. Accepted RFCs are implemented as changes to the versioned specification, its JSON Schemas and its conformance fixtures, and recorded in the changelog.\n\n## Maturity and compatibility\n\nEvery specification and feature is labelled **proposed**, **experimental**, **stable** or **deprecated**. The v0.1 contracts are experimental: breaking changes are possible and will be listed in the changelog. Runners must reject mandatory features they do not understand rather than guess.\n\n## What is not decided yet\n\n- A contribution policy and a brand policy exist only as drafts for review.\n- Trademark clearance for the name has **not** been obtained.\n- There is no foundation or steering committee; the governance model will be revisited before a 1.0 release.\n"
+    },
+    "conformance": {
+      "title": "Conformance",
+      "lead": "How an implementation shows that it follows the specifications — with tests anyone can run.",
+      "next": {
+        "test": {
+          "label": "Portable test format",
+          "desc": "The file format the fixtures use."
+        },
+        "specs": {
+          "label": "Specifications"
+        }
+      },
+      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, once it is released:\n\n```bash\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The suite and the reference runner are in development; this page will list real results when they exist.\n"
+    },
+    "changelog": {
+      "title": "Changelog",
+      "lead": "Every change to a published specification, newest first.",
+      "next": {
+        "specs": {
+          "label": "Specifications"
+        },
+        "rfcs": {
+          "label": "RFCs",
+          "desc": "Changes under discussion."
+        }
+      },
+      "fallback": "## v0.1 — draft\n\nThe first drafts of the pipe, pipeline, CLI, HTTP and registry specifications are being written. Nothing has been released, so there are no changes to list yet.\n\nOnce drafts are published, each entry here will say which specification changed, whether the change is breaking, and which RFC introduced it.\n"
+    },
+    "brand": {
+      "title": "Brand policy",
+      "lead": "How the OpenFlange name and mark may be used. This is a draft for review, not a legal grant.",
+      "next": {
+        "licensing": {
+          "label": "Licensing"
+        },
+        "governance": {
+          "label": "Governance"
+        }
+      },
+      "fallback": "> [!WARNING]\n> **Trademark status: not yet cleared.** “OpenFlange” is a working name. No trademark search or registration has been completed, and this draft grants no trademark rights.\n\n## Intent of the policy\n\n- Anyone may say truthfully that their software **implements** or **is compatible with** a named version of an OpenFlange specification.\n- The mandatory attribution link in every pipe manifest — a visible Markdown link to `https://openflange.org/` — is always permitted and never implies endorsement.\n- The name and mark should not be used in a way that suggests a product *is* OpenFlange, or is endorsed or certified by the project.\n\n## The mark\n\nThe mark is a flange face: a bolt circle around one shared bore. It is original artwork made for this project. Until the brand policy is approved, please do not redistribute modified versions of it.\n\n## What is still open\n\nThe final policy, the licence for the artwork and the name itself all depend on trademark clearance, which has not happened.\n"
+    },
+    "licensing": {
+      "title": "Licensing",
+      "lead": "Different kinds of material carry different licences, so that each can be reused the way it needs to be.",
+      "next": {
+        "brand": {
+          "label": "Brand policy (draft)"
+        },
+        "governance": {
+          "label": "Governance"
+        }
+      },
+      "fallback": "| Material | Licence | Why |\n|---|---|---|\n| Software, JSON Schemas, code examples | Apache-2.0 | Use it in anything, with a patent grant. |\n| Specifications and documentation | CC BY 4.0 | Quote, translate and build on the text with attribution. |\n| Metadata contributed to the registry | CC0-1.0 | An index anyone can copy without asking. |\n\n## Pipes keep their own licences\n\nThe registry lists pipes; it does not relicense them. Each pipe author chooses a licence, and the registry shows it. CC0 applies only to the registry entry (the metadata), not to third-party documentation or code that an entry points to.\n\n## Trademarks\n\nLicences for text and code do not grant trademark rights. Trademark clearance has not been obtained; see the [draft brand policy](/brand/).\n"
+    },
+    "compatibility": {
+      "title": "Compatibility policy",
+      "lead": "What may change between versions of a specification, and what a runner must do with features it does not know.",
+      "next": {
+        "changelog": {
+          "label": "Changelog"
+        },
+        "specs": {
+          "label": "Specifications"
+        }
+      },
+      "fallback": "## Versions\n\nEach specification is versioned on its own and identified by a string such as `openflange.org/pipe/v0.1`. A file always states which version it was written for.\n\n## Maturity\n\nFeatures are labelled **proposed**, **experimental**, **stable** or **deprecated**. Everything in v0.1 is experimental unless stated otherwise, and window framing is proposed. Experimental features can change in a breaking way; such changes are listed in the changelog.\n\n## Unknown features\n\nA runner rejects a mandatory feature it does not understand instead of guessing. Namespaced `x-` extensions are allowed and ignored by runners that do not know them.\n"
+    },
+    "contributing": {
+      "title": "Contributing",
+      "lead": "How to report a problem with the standard or propose a change to it.",
+      "next": {
+        "rfcs": {
+          "label": "RFCs"
+        },
+        "governance": {
+          "label": "Governance"
+        }
+      },
+      "fallback": "## Start with the problem\n\nOpen an issue that describes what you were trying to do and where the specification got in the way. Changes that alter behaviour then go through an [RFC](/rfcs/).\n\n## Licences for contributions\n\nSpecification text is contributed under CC BY 4.0; schemas and code under Apache-2.0; registry metadata under CC0-1.0. The contribution policy itself is a draft for review.\n"
+    }
+  },
+  "identifiers": {
+    "pipe": {
+      "title": "Pipe specification",
+      "short": "Pipe",
+      "summary": "Defines the contract for one data-processing step: a Markdown file, OPENFLANGE.md, whose header lists the step's named inputs and outputs, parameters, how to run it and what it is allowed to touch. A runner reads that header to check and run the step; people read the rest as documentation."
+    },
+    "pipeline": {
+      "title": "Pipeline specification",
+      "short": "Pipeline",
+      "summary": "Defines how steps are connected into a graph: each input names the output it reads from, in a file called pipeline.yaml. It also defines the validation errors, the execution plan and what a runner must guarantee about ordering, backpressure and failure."
+    },
+    "cli": {
+      "title": "CLI protocol",
+      "short": "CLI",
+      "summary": "Defines how a local program acts as a pipe: one input on stdin and one output on stdout in the simple case, and named local HTTP endpoints when there are more ports. It also defines the commands of the standalone openflange runner."
+    },
+    "http": {
+      "title": "HTTP Pipe Protocol",
+      "short": "HTTP",
+      "summary": "Defines how a remote service acts as a pipe: a client discovers the contract, opens a session, then sends inputs and reads outputs as ordinary concurrent HTTP requests. The session status, not the response code, is the authoritative outcome."
+    },
+    "registry": {
+      "title": "Registry format",
+      "short": "Registry",
+      "summary": "Defines how pipes are listed and found: one YAML entry per pipe in a Git repository, publisher namespaces tied to GitHub accounts, and generated JSON indexes that any tool can read. No central registry is required; a private registry uses the same format."
+    },
+    "std": {
+      "title": "Standard library",
+      "short": "Standard library",
+      "summary": "Defines the portable building blocks every runner can provide under the std: prefix, such as filter, map, merge, window, CSV and JSON conversion, sources and sinks. Each one has fixed ports and parameters so that a pipeline using them behaves the same everywhere."
+    },
+    "test": {
+      "title": "Portable tests",
+      "short": "Tests",
+      "summary": "Defines a test file that travels with a pipe: inputs, parameters and the outputs expected on each port, with tolerances and structural assertions for results that are not exact. Any runner can execute these files, which is also how conformance is checked."
+    },
+    "lock": {
+      "title": "Lockfile",
+      "short": "Lockfile",
+      "summary": "Defines openflange.lock.yaml, which pins every pipe reference to an exact location, version, revision and integrity hash. A locked run refuses to start if anything differs, so the same pipeline does the same thing tomorrow."
+    },
+    "package": {
+      "title": "Package index",
+      "short": "Package",
+      "summary": "Names the optional openflange.yaml file at the root of a package, which lists the pipes a directory contains and which one is the default. It belongs to the pipe specification, which defines how packages are discovered."
+    },
+    "layout": {
+      "title": "Pipeline layout",
+      "short": "Layout",
+      "summary": "Names the pipeline.layout.yaml file that stores where a visual tool drew each node. Runners ignore it, so moving a box on a canvas never changes what a pipeline does. It belongs to the pipeline specification, which keeps layout separate from the graph."
+    }
+  },
+  "llms": {
+    "intro": "OpenFlange is an open standard (draft v0.1, experimental) for describing, connecting and running data-processing steps called pipes. A pipe is a directory with an OPENFLANGE.md manifest whose YAML frontmatter declares named input and output ports, parameters, an implementation and permissions; a pipeline.yaml connects pipes by naming, for each input, the output it reads from. Every `spec:` identifier such as `openflange.org/pipe/v0.1` is a URL on this site: prefix it with `https://`.",
+    "formats": "Each specification is available as HTML at `/<name>/<version>/` and as raw Markdown at `/<name>/<version>.md`. `/llms-full.txt` contains all specification Markdown in one file. Text is licensed CC BY 4.0; schemas are Apache-2.0.",
+    "language": "The normative text exists in English only. A Russian version of this index is at https://openflange.org/ru/llms.txt; it links to the same English Markdown files.",
+    "hSpecs": "Specifications",
+    "specTail": "Identifier `{id}`, status {status}.",
+    "noSpecs": "No specification drafts were published when this file was generated.",
+    "hOther": "Other identifiers",
+    "otherTail": "Identifier `{id}`.",
+    "hSchemas": "Schemas",
+    "noSchemas": "No JSON Schemas were published when this file was generated.",
+    "hRfcs": "RFCs",
+    "rfcList": "RFC process and list",
+    "rfcListText": "how changes to the standard are proposed and decided.",
+    "rfcStatus": "status {status}.",
+    "hProject": "Conformance and project",
+    "conformanceText": "how an implementation is checked, and where the portable conformance fixtures live (the `conformance/` directory of the spec repository).",
+    "hExamples": "Examples",
+    "exampleTitle": "Email masking example",
+    "exampleText": "the reference example — two pipes (lowercase, mask-email) connected by a 14-line pipeline.yaml; `\"Alice@Example.COM\"` becomes `\"a***e@example.com\"`.",
+    "devTitle": "Developer documentation index",
+    "devText": "quickstart, CLI reference and examples on openflange.dev.",
+    "registryTitle": "Registry index guide",
+    "registryText": "how to read the pipe directory as JSON.",
+    "hOptional": "Optional",
+    "full": "All specifications in one file",
+    "specIndex": "Specification index (HTML)"
+  }
+}

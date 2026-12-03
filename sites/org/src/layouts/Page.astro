@@ -1,9 +1,15 @@
 ---
 import Base from '@openflange/ui/layouts/Base.astro';
-import { NAV, FOOTER } from '../lib/nav.mjs';
-const props = Astro.props;
+import { nav, footer } from '../lib/nav.mjs';
+import { useSite } from '../lib/i18n.mjs';
+const { t, l } = useSite(Astro);
+const { next = [], ...props } = Astro.props;
 ---
-<Base site="org" nav={NAV} footerLinks={FOOTER} search="dialog" {...props}>
+<Base site="org" nav={nav(t, l)} footerLinks={footer(t, l)} search="dialog" next={next.map((n) => ({ ...n, href: l(n.href) }))} {...props}>
   <slot name="head" slot="head" />
   <slot />
 </Base>
+<style is:global>
+  /* Long status pills (longer still in translation) wrap instead of overflowing narrow screens. */
+  .page-head .pill, .glance .pill { white-space: normal; text-align: left; max-width: 100%; }
+</style>

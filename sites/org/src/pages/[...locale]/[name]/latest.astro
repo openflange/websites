@@ -1,0 +1,29 @@
+---
+// /<name>/latest/ (and /ru/<name>/latest/) points at the newest version in the same language. On Cloudflare Pages a
+// _redirects rule answers first (302); this page is the fallback for other static hosts and stays out of the sitemap
+// and the search index.
+import { withLocales } from '@openflange/ui/lib/i18n.mjs';
+import { loadSpecs, specByName } from '../../../lib/spec.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+export function getStaticPaths() {
+  return withLocales(loadSpecs().map((spec) => ({ params: { name: spec.name }, props: { name: spec.name } })));
+}
+const { locale, t } = useSite(Astro);
+const spec = specByName(Astro.props.name, locale);
+const { href, title } = spec;
+const version = spec.latest.version;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t('latest.pageTitle', { title })}</title>
+    <link rel="canonical" href={`https://openflange.org${href}`} />
+    <meta name="robots" content="noindex" />
+    <meta http-equiv="refresh" content={`0; url=${href}`} />
+  </head>
+  <body>
+    <main><h1>{title}</h1><p set:html={t('latest.text', { href, version })} /></main>
+  </body>
+</html>

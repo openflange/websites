@@ -1,0 +1,159 @@
+---
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { withLocales } from '@openflange/ui/lib/i18n.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { loadSpecs, specByName, renderDoc, identifierUrl } from '../../../lib/spec.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+
+export function getStaticPaths() {
+  return withLocales(loadSpecs().flatMap((spec) => spec.versions.map((v) => ({ params: { name: spec.name, version: v.version }, props: { name: spec.name, version: v.version } }))));
+}
+const { name, version } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const translated = locale !== 'en';
+const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const specs = loadSpecs(locale);
+const spec = specByName(name, locale);
+const v = spec.versions.find((x) => x.version === version);
+// The normative text is English in every locale; on translated pages only its links are localised.
+const rendered = v.doc ? await renderDoc(v, locale) : null;
+const docs = specs.filter((s) => s.document);
+const others = specs.filter((s) => !s.document);
+const index = specs.indexOf(spec);
+const prev = specs[index - 1];
+const nextSpec = specs[index + 1];
+const identifier = `openflange.org/${name}/${version}`;
+const url = identifierUrl(name, version);          // what the identifier resolves to (the English page)
+const pagePath = l(`/${name}/${version}/`);
+const pageUrl = `https://openflange.org${pagePath}`; // this language's canonical
+const mdUrl = v.doc ? `/${name}/${version}.md` : null;
+const isLatest = spec.latest.version === version;
+const schemas = spec.schemas;
+const related = spec.related.map((n) => specByName(n, locale)).filter(Boolean);
+const owner = spec.owner !== name ? specByName(spec.owner, locale) : null;
+let ownerHref = owner?.href ?? null;
+let ownerSection = null;
+if (owner?.latest.doc && spec.section) {
+  const h = (await renderDoc(owner.latest, locale)).toc.find((h) => h.text.toLowerCase().includes(spec.section.toLowerCase()));
+  if (h) { ownerHref = `${owner.href}#${h.id}`; ownerSection = h.text; }
+}
+// English pages take the document's own title; translated pages keep the translated title as the heading and
+// name the English document in the note above the normative text.
+const title = v.doc && !translated ? v.title : spec.title;
+const statusWord = translated && ui.t.has(`maturity.${v.status}.label`) ? ui.t(`maturity.${v.status}.label`).toLowerCase() : v.status;
+const sidebar = [
+  { title: t('nav.specs'), items: docs.map((s) => ({ href: s.href, label: s.short })) },
+  { title: t('spec.sidebarOther'), items: others.map((s) => ({ href: s.href, label: s.short })) },
+  { title: t('spec.sidebarReference'), items: [{ href: l('/schemas/'), label: t('nav.schemas') }, { href: l('/conformance/'), label: t('nav.conformance') }, { href: l('/changelog/'), label: t('nav.changelog') }] },
+].filter((g) => g.items.length);
+const toc = [{ depth: 2, id: 'at-a-glance', text: t('spec.glance.title') }, ...(rendered?.toc ?? [])];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: title,
+  name: title,
+  description: spec.summary,
+  identifier,
+  url: pageUrl,
+  mainEntityOfPage: pageUrl,
+  version: v.docVersion ?? version,
+  ...(v.updated ? { dateModified: v.updated } : {}),
+  creativeWorkStatus: v.status,
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  // Translated pages: summary and labels in the page language, normative text in English.
+  inLanguage: translated ? [locale, 'en'] : 'en',
+  ...(translated ? { isBasedOn: url } : {}),
+  isPartOf: { '@type': 'WebSite', name: 'OpenFlange', url: 'https://openflange.org/' },
+  publisher: { '@type': 'Organization', name: 'OpenFlange', url: 'https://openflange.org/' },
+  ...(mdUrl ? { encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', inLanguage: 'en', contentUrl: `https://openflange.org${mdUrl}` } } : {}),
+};
+const ownerLabel = (key) => (ownerSection ? t(key, { title: esc(owner.title), section: esc(ownerSection) }) : esc(owner.title));
+const schemaLinks = schemas.filter((s) => s.published).map((s) => `<a href="${esc(s.url)}">${esc(s.file)}</a>`).join(', ');
+---
+<Page title={`${title} ${version}`} description={spec.summary} ogType="article">
+  <Fragment slot="head">
+    {mdUrl && <link rel="alternate" type="text/markdown" href={mdUrl} title={t('spec.markdownTitle')} />}
+    {schemas.filter((s) => s.published).map((s) => <link rel="describedby" type="application/schema+json" href={s.url} />)}
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={title} lead={spec.summary} crumbs={[{ href: l('/specs/'), label: t('nav.specs') }, { href: l(`/${name}/`), label: spec.short }, { label: version }]} />
+  <DocLayout sidebar={sidebar} toc={toc} sidebarLabel={t('nav.specs')}>
+    <section class="glance" aria-labelledby="at-a-glance" data-glance>
+      <h2 id="at-a-glance">{t('spec.glance.title')}</h2>
+      <dl class="dl-grid">
+        <dt>{t('spec.glance.identifier')}</dt>
+        <dd><code data-identifier>{identifier}</code> — {t('spec.glance.resolvesTo')} {translated ? <span class="glance-url">{url}</span> : <a href={pagePath}>{url}</a>}</dd>
+        <dt>{t('spec.glance.status')}</dt>
+        <dd>{v.doc
+          ? <Pill kind="maturity" status={v.status} />
+          : spec.document ? <><Pill variant="draft" label={t('common.draftNotPublished')} /> {t('spec.glance.expected', { status: statusWord })}</> : <Pill kind="maturity" status={v.status} />}</dd>
+        <dt>{t('spec.glance.version')}</dt>
+        <dd>
+          <span class="num">{version}</span>{v.docVersion && <> ({t('spec.glance.document')} <span class="num">{v.docVersion}</span>)</>}{isLatest ? `, ${t('spec.glance.latest')}` : <> — <a href={spec.href}>{t('spec.glance.latestIs', { version: spec.latest.version })}</a></>}
+          {' · '}<a href={l(`/${name}/`)}>{t('spec.glance.allVersions')}</a>
+        </dd>
+        {v.updated && (<><dt>{t('spec.glance.updated')}</dt><dd class="num"><time datetime={v.updated}>{v.updated}</time></dd></>)}
+        <dt>{t('spec.glance.schemas')}</dt>
+        <dd>
+          {schemas.length === 0 ? t('spec.glance.noSchemas') : (
+            <ul class="glance-list">
+              {schemas.map((s) => <li>{s.published ? <a href={s.url}>{s.file}</a> : <><code>{s.file}</code> <span class="muted">{t('spec.glance.notPublished')}</span></>}</li>)}
+            </ul>
+          )}
+        </dd>
+        {owner && (<><dt>{t('spec.glance.specifiedIn')}</dt><dd><a href={ownerHref} set:html={ownerLabel('spec.glance.ownerSection')} /></dd></>)}
+        {related.length > 0 && (<><dt>{t('spec.glance.related')}</dt><dd>{related.map((r, i) => <>{i > 0 && ' · '}<a href={r.href}>{r.short}</a></>)}</dd></>)}
+        <dt>{t('spec.glance.formats')}</dt>
+        <dd>{t('spec.glance.thisPage')}{mdUrl && <> · <a href={mdUrl} rel="alternate" type="text/markdown" hreflang="en">{t('spec.glance.viewMarkdown')}</a></>} · {t('spec.glance.licensed')}</dd>
+      </dl>
+    </section>
+    {!isLatest && <div class="callout callout--warning" role="note"><p set:html={t('spec.older', { version, href: spec.href, latest: spec.latest.version })} /></div>}
+    {v.doc ? (
+      <>
+        {translated && (
+          <Callout variant="important" title={t('spec.authoritativeTitle')}>
+            <p data-authoritative-note>{t('spec.authoritativeText', { title: v.title })}</p>
+          </Callout>
+        )}
+        <article class="prose" lang={translated ? 'en' : undefined} data-normative set:html={rendered.html} />
+      </>
+    ) : spec.document ? (
+      <div class="empty-state" data-spec-missing>
+        <Icon name="file" />
+        <h2>{t('spec.missingTitle')}</h2>
+        <p>{t('spec.missingText', { version })}</p>
+        <p set:html={t('spec.missingSource', { name, version })} />
+      </div>
+    ) : (
+      <article class="prose" data-identifier-only>
+        <h2 id="what">{t('spec.whatTitle')}</h2>
+        <p>{spec.summary}</p>
+        <p set:html={t('spec.declares', { identifier })} />
+        <h2 id="where">{t('spec.whereTitle')}</h2>
+        <p set:html={t('spec.whereText', { href: ownerHref, owner: ownerLabel('spec.ownerSection') })} />
+        <h2 id="schema">{t('spec.schemaTitle')}</h2>
+        {schemaLinks
+          ? <p set:html={t('spec.validate', { links: schemaLinks })} />
+          : <p>{t('spec.noSchema')}</p>}
+      </article>
+    )}
+    {v.doc && <p class="muted" style="font-size:var(--fs-sm);margin-top:2rem" data-pagefind-ignore set:html={t('spec.source', { rel: v.rel })} />}
+    <nav class="pager" aria-label={t('spec.pager')} data-pagefind-ignore>
+      {prev && <a rel="prev" href={prev.href}><small>{t('spec.previous')}</small>{prev.title}</a>}
+      {nextSpec ? <a rel="next" href={nextSpec.href}><small>{t('spec.next')}</small>{nextSpec.title}</a> : <a rel="next" href={l('/schemas/')}><small>{t('spec.next')}</small>{t('nav.schemas')}</a>}
+    </nav>
+  </DocLayout>
+</Page>
+<style is:global>
+  .glance { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: 1.1rem 1.3rem 0.4rem; margin-bottom: var(--s-6); max-width: var(--measure); font-size: var(--fs-sm); box-shadow: var(--shadow-1); }
+  .glance h2 { font: 600 var(--fs-xs) / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 0.8rem; scroll-margin-top: calc(var(--header-h) + 1.25rem); }
+  .glance-list { list-style: none; margin: 0; padding: 0; }
+  .glance-list li { margin: 0 0 0.15rem; }
+  .glance dd, .glance-url { overflow-wrap: anywhere; }
+</style>

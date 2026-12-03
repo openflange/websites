@@ -9,7 +9,8 @@ import { useUi } from '../lib/ui-i18n.mjs';
 const { site, nav = [], search } = Astro.props;
 const { locale, t, l } = useUi(Astro);
 const here = Astro.url.pathname;
-const bare = splitLocale(here).path;
+const split = splitLocale(here).path;
+const bare = /^\/404(\/|\.html)?$/.test(split) ? '/' : split; // the 404 page is served for any URL: switch language to the home page
 const home = l('/');
 const current = SITES[site];
 const siteName = t(`sites.${site}.name`);

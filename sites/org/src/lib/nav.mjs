@@ -1,9 +1,4 @@
-export const NAV = [
-  { href: '/specs/', label: 'Specifications' },
-  { href: '/schemas/', label: 'Schemas' },
-  { href: '/conformance/', label: 'Conformance' },
-  { href: '/governance/', label: 'Governance' },
-  { href: '/rfcs/', label: 'RFCs' },
-  { href: '/changelog/', label: 'Changelog' },
-];
-export const FOOTER = [...NAV, { href: '/compatibility/', label: 'Compatibility' }, { href: '/contributing/', label: 'Contributing' }, { href: '/licensing/', label: 'Licensing' }, { href: '/brand/', label: 'Brand (draft)' }];
+// Header and footer link lists. `t` is the site translator, `l` localises an href (see src/lib/i18n.mjs).
+const item = (t, l, key) => ({ href: l(`/${key}/`), label: t(`nav.${key}`) });
+export const nav = (t, l) => ['specs', 'schemas', 'conformance', 'governance', 'rfcs', 'changelog'].map((k) => item(t, l, k));
+export const footer = (t, l) => [...nav(t, l), ...['compatibility', 'contributing', 'licensing', 'brand'].map((k) => item(t, l, k))];

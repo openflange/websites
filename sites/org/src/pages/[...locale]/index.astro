@@ -1,0 +1,232 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import IO from '@openflange/ui/components/IO.astro';
+import FlangeHero from '@openflange/ui/components/FlangeHero.astro';
+import DiagramEmail from '@openflange/ui/components/DiagramEmail.astro';
+import DiagramArchitecture from '@openflange/ui/components/DiagramArchitecture.astro';
+import StatusStrip from '@openflange/ui/components/StatusStrip.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { SITES } from '@openflange/ui/lib/sites.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { statusOf, labelOf, groupTools } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../dev/src/data/availability.json';
+import { loadSpecs, listRfcs } from '../../lib/spec.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const specs = loadSpecs(locale);
+const dev = SITES.dev.url;
+const pains = t.get('home.pains.items');
+const notThis = t.get('home.std.not');
+const principleIcons = ['book', 'split', 'layers', 'package'];
+const principles = t.get('home.principles.items').map((x, i) => ({ ...x, icon: principleIcons[i] }));
+const strip = groupTools(availability, ['specs', 'go-sdk', 'cli', 'conformance', 'registry', 'datatug-designer', 'tugql-pipes', 'playground', 'private-registries', 'wasm'], ui.t);
+const datatug = statusOf(availability, 'tools', 'datatug-designer');
+const cli = statusOf(availability, 'tools', 'cli');
+const serve = statusOf(availability, 'tools', 'http-serve');
+const tugql = statusOf(availability, 'tools', 'tugql-pipes');
+const hasRfc2 = listRfcs().some((r) => r.slug === '0002-pipes-as-query-functions');
+const http = specs.find((s) => s.name === 'http');
+// The brand line stays English in every language; other languages add their own subtitle under it.
+const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
+---
+<Page
+  description={t('home.description')}
+  next={[
+    { href: '/pipe/v0.1/', label: t('home.next.pipe.label'), desc: t('home.next.pipe.desc') },
+    { href: `${dev}/quickstart/`, label: t('home.next.quickstart.label'), desc: t('home.next.quickstart.desc') },
+    { href: '/governance/', label: t('home.next.governance.label'), desc: t('home.next.governance.desc') },
+  ]}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="hero-problem">{t('home.problem')}</p>
+        <h1 lang={subtitle ? 'en' : undefined}>Different pipes. <em>One standard.</em></h1>
+        {subtitle && <p class="hero-sub" data-tagline-sub>{subtitle}</p>}
+        <p class="lead">{t('home.lead')}</p>
+        <div class="cluster" style="margin-bottom:1.25rem">
+          <a class="button" href={l('/specs/')}>{t('home.ctaSpecs')} <Icon name="arrow-right" /></a>
+          <a class="button button--ghost" href={l(`${dev}/quickstart/`)}>{t('home.ctaTry')}</a>
+        </div>
+        <p class="cluster"><Pill kind="maturity" status="experimental" label={t('common.draftExperimental')} /> <span class="muted" style="font-size:var(--fs-sm)">{t('home.breaking')}</span></p>
+      </div>
+      <FlangeHero />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pains-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.pains.eyebrow')}</p>
+        <h2 id="pains-h">{t('home.pains.title')}</h2>
+        <p>{t('home.pains.lead')}</p>
+      </div>
+      <ul class="pains pains--2">
+        {pains.map((x) => (
+          <li class="pain">
+            <h3>{x.h}</h3>
+            <p>{x.p}</p>
+            <p class="fix"><Icon name="check" /> <span>{x.fix}</span></p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="ba-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.ba.eyebrow')}</p>
+        <h2 id="ba-h">{t('home.ba.title')}</h2>
+        <p>{t('home.ba.lead')}</p>
+      </div>
+      <div class="beforeafter">
+        <div class="ba ba--before">
+          <p class="ba-label"><Icon name="x-circle" /> {t('home.ba.beforeLabel')}</p>
+          <h3>{t('home.ba.beforeTitle')}</h3>
+          <p>{t('home.ba.beforeText')}</p>
+          <CodeBlock code={ex.GLUE_BEFORE} lang="bash" title="glue.sh" />
+        </div>
+        <div class="ba ba--after">
+          <p class="ba-label"><Icon name="check-circle" /> {t('home.ba.afterLabel')}</p>
+          <h3>{t('home.ba.afterTitle')}</h3>
+          <p>{t('home.ba.afterText')}</p>
+          <CodeBlock code={ex.GLUE_AFTER} lang="yaml" title="pipeline.yaml" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="ex-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.example.eyebrow')}</p>
+        <h2 id="ex-h">{t('home.example.title')}</h2>
+        <p>{t('home.example.lead')}</p>
+      </div>
+      <DiagramEmail variant="linear" />
+      <IO cells={[
+        { label: t('home.example.input'), code: ex.EMAIL_INPUT, lang: 'json' },
+        { label: t('home.example.pipeline'), code: ex.PIPELINE_YAML, lang: 'yaml' },
+        { label: t('home.example.output'), code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
+      ]} />
+      <div class="section-head" style="margin-top:3rem;margin-bottom:1.25rem">
+        <h3>{t('home.example.branchTitle')}</h3>
+        <p set:html={t('home.example.branchText')} />
+      </div>
+      <DiagramEmail variant="branching" />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="std-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.std.eyebrow')}</p>
+        <h2 id="std-h">{t('home.std.title')}</h2>
+        <p>{t('home.std.lead')}</p>
+      </div>
+      <ul class="cards">
+        {specs.filter((s) => s.document).map((s) => (
+          <Card href={s.href} title={s.title} icon={s.icon}>
+            <p>{s.summary}</p>
+            <Fragment slot="meta">
+              {s.published
+                ? <Pill kind="maturity" status={s.latest.status} prefix={t('common.maturity')} />
+                : <Pill variant="draft" label={t('common.draftNotPublished')} />}
+              <span class="chip chip--plain">{s.latest.version}</span>
+            </Fragment>
+          </Card>
+        ))}
+      </ul>
+      <h3 style="margin-top:3rem">{t('home.std.notTitle')}</h3>
+      <ul class="pains pains--2">
+        {notThis.map((x) => <li class="pain"><h3>{x.h}</h3><p>{x.p}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="any-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.any.eyebrow')}</p>
+        <h2 id="any-h">{t('home.any.title')}</h2>
+        <p>{t('home.any.lead')}</p>
+      </div>
+      <ul class="cards cards--2">
+        <Card title={t('home.any.cliTitle')} icon="terminal">
+          <p>{t('home.any.cliText')}</p>
+          <CodeBlock code={ex.RUN_COMMAND} lang="bash" />
+          <Fragment slot="meta"><Pill kind="availability" status={cli} /><a href={l(`${dev}/cli/`)}>{t('home.any.cliLink')}</a></Fragment>
+        </Card>
+        <Card title={t('home.any.httpTitle')} icon="globe">
+          <p>{t('home.any.httpText')}</p>
+          <CodeBlock code={'openflange serve ./pipeline.yaml\n# POST …/sessions, POST input, GET output'} lang="bash" />
+          <Fragment slot="meta"><Pill kind="availability" status={serve} /><a href={http.href}>{http.title}</a></Fragment>
+        </Card>
+        <Card title={t('home.any.datatugTitle')} icon="canvas">
+          <p set:html={t('home.any.datatugText')} />
+          <Fragment slot="meta"><Pill kind="availability" status={datatug} /></Fragment>
+        </Card>
+        <Card title={t('home.any.tugqlTitle')} icon="database">
+          <p>{t('home.any.tugqlText')}</p>
+          <CodeBlock code={ex.TUGQL_QUERY} lang="text" title={t('home.any.tugqlCode')} />
+          <Fragment slot="meta">
+            <Pill kind="availability" status={tugql} label={labelOf(availability, 'tools', 'tugql-pipes')} />
+            <a href="https://tugql.org/" rel="noopener">tugql.org</a>
+            {hasRfc2 ? <a href={l('/rfcs/0002-pipes-as-query-functions/')}>RFC 0002</a> : <a href={l('/rfcs/')}>{t('home.any.rfcMissing')}</a>}
+          </Fragment>
+        </Card>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="how-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.how.eyebrow')}</p>
+        <h2 id="how-h">{t('home.how.title')}</h2>
+      </div>
+      <ol class="steps" style="margin-bottom:2.5rem">
+        {t.get('home.how.steps').map((x) => <li class="step"><h3>{x.h}</h3><p set:html={x.p} /></li>)}
+      </ol>
+      <DiagramArchitecture />
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="pr-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.principles.eyebrow')}</p>
+        <h2 id="pr-h">{t('home.principles.title')}</h2>
+      </div>
+      <ul class="cards">
+        {principles.map((x) => <Card title={x.h} icon={x.icon}><p>{x.p}</p></Card>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="st-h">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.status.eyebrow')}</p>
+        <h2 id="st-h">{t('home.status.title')}</h2>
+        <p>{t('home.status.lead')}</p>
+      </div>
+      <StatusStrip groups={strip} />
+    </div>
+  </section>
+</Page>
+<style is:global>
+  /* Translated subtitle under the (English) brand line. */
+  .hero .hero-sub { font-family: var(--font-display, inherit); font-size: var(--fs-lg); font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; color: var(--muted); margin: -0.35rem 0 1.1rem; overflow-wrap: anywhere; }
+  /* Longer translated words must wrap inside cards and headings on narrow screens. */
+  .hero h1, .section-head h2, .card h3, .pain h3 { overflow-wrap: break-word; }
+</style>

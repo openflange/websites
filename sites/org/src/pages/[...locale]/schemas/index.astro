@@ -1,0 +1,51 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import { listSchemas } from '../../../lib/spec.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+const { locale, t } = useSite(Astro);
+const schemas = listSchemas();
+const served = (s) => `https://openflange.org/schemas/${s.rel}`;
+// Titles and descriptions come from the schema files, which are English in every locale.
+const foreign = locale === 'en' ? undefined : 'en';
+---
+<Page title={t('nav.schemas')} description={t('schemas.description')}
+  next={[{ href: '/specs/', label: t('schemas.next.specs.label'), desc: t('schemas.next.specs.desc') }, { href: '/conformance/', label: t('schemas.next.conformance.label') }]}>
+  <PageHead title={t('nav.schemas')} lead={t('schemas.lead')} />
+  <div class="container section section--tight">
+    {schemas.length === 0 ? (
+      <div class="empty-state" data-schemas-empty>
+        <Icon name="file" />
+        <h2>{t('schemas.emptyTitle')}</h2>
+        <p set:html={t('schemas.emptyText')} />
+      </div>
+    ) : (
+      <>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">{t('schemas.colSchema')}</th><th scope="col">{t('schemas.colDescribes')}</th><th scope="col"><code>$id</code></th></tr></thead>
+            <tbody>
+              {schemas.map((s) => (
+                <tr>
+                  <th scope="row"><a href={`/schemas/${s.rel}`}>{s.rel}</a></th>
+                  <td><span lang={foreign}>{s.title ?? '—'}{s.description && <><br /><span class="muted">{s.description}</span></>}</span>{!s.valid && <Pill variant="deprecated" label={t('schemas.invalid')} />}</td>
+                  <td>
+                    {s.id ? <code>{s.id}</code> : '—'}
+                    {s.id && (s.id === served(s) ? <><br /><Pill variant="available" label={t('schemas.resolves')} /></> : <><br /><Pill variant="proposed" label={t('schemas.elsewhere')} /></>)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {foreign && <p class="muted" style="font-size:var(--fs-sm)">{t('schemas.english')}</p>}
+      </>
+    )}
+    <h2 style="margin-top:2.5rem">{t('schemas.licenceTitle')}</h2>
+    <p set:html={t('schemas.licenceText')} />
+  </div>
+</Page>

@@ -3,15 +3,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseFrontmatter, renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
+import { LOCALES, DEFAULT_LOCALE, localizeHref, localizeHtml } from '@openflange/ui/lib/i18n.mjs';
+import { UI } from '@openflange/ui/lib/ui-i18n.mjs';
+import { DICTS } from './i18n.mjs';
 
 /** SPEC_DIR env (absolute, or relative to the site directory). Default: ../../../spec */
 export const SPEC_DIR = path.resolve(process.cwd(), process.env.SPEC_DIR || '../../../spec');
 export const REPO_URL = 'https://github.com/openflange/spec';
 
-// identifiers.json is the single mapping identifier -> page. Frontmatter in the spec repo wins when a draft exists.
+// identifiers.json is the single structural mapping identifier -> page (owner, section, schemas, status, version,
+// related, icon, document). Its human text (title, short, summary) lives in the dictionaries under
+// identifiers.<name> and is overlaid per locale. Frontmatter in the spec repo wins when a draft exists.
 import identifiers from '../data/identifiers.json';
 export const IDENTIFIERS = identifiers.identifiers;
 export const KNOWN_SPECS = Object.entries(IDENTIFIERS).map(([name, def]) => ({ name, ...def }));
+const UNKNOWN = { icon: 'file', document: true, status: 'experimental', version: 'v0.1', schemas: [], related: [] };
+/** {title, short, summary} of an identifier in one language (English when a translation is missing; the name when unknown). */
+export const identifierText = (name, locale = DEFAULT_LOCALE) =>
+  DICTS[locale]?.identifiers?.[name] ?? DICTS[DEFAULT_LOCALE].identifiers?.[name] ?? { title: name, short: name, summary: '' };
 const VERSION_RE = /^v\d+(?:\.\d+)*\.md$/;
 const NAME_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -23,23 +32,26 @@ const cmpVersion = (a, b) => {
 };
 const asDate = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : v == null ? null : String(v));
 
-let cache;
+const cache = new Map();
 /**
  * One entry per identifier (data file order), plus any extra specs/<dir> found in the repository.
  * `versions` always has at least one entry: when no document exists it is a placeholder with `doc: false`.
+ * `locale` selects the language of title/short/summary and prefixes `href` (/ru/pipe/v0.1/); the documents
+ * themselves (versions[].raw/body/title from frontmatter) are English in every locale.
  */
-export function loadSpecs() {
-  if (cache) return cache;
+export function loadSpecs(locale = DEFAULT_LOCALE) {
+  if (cache.has(locale)) return cache.get(locale);
   const root = path.join(SPEC_DIR, 'specs');
   const names = KNOWN_SPECS.map((s) => s.name);
   if (exists(root)?.isDirectory()) {
     for (const d of fs.readdirSync(root).sort()) {
-      if (NAME_RE.test(d) && !names.includes(d) && exists(path.join(root, d))?.isDirectory()) names.push(d);
+      // A directory named like a locale would collide with the /ru/ prefix, so it can never be an identifier.
+      if (NAME_RE.test(d) && !LOCALES.includes(d) && !names.includes(d) && exists(path.join(root, d))?.isDirectory()) names.push(d);
     }
   }
   const available = new Set(listSchemas().map((x) => x.rel));
-  cache = names.map((name) => {
-    const known = IDENTIFIERS[name] ?? { title: name, short: name, icon: 'file', document: true, owner: name, status: 'experimental', version: 'v0.1', schemas: [], related: [], summary: '' };
+  const specs = names.map((name) => {
+    const known = { ...(IDENTIFIERS[name] ?? { ...UNKNOWN, owner: name }), ...identifierText(name, locale) };
     const dir = path.join(root, name);
     const versions = [];
     if (exists(dir)?.isDirectory()) {
@@ -74,15 +86,16 @@ export function loadSpecs() {
       related: known.related ?? [],
       schemas: (known.schemas ?? []).map((file) => ({ file, published: available.has(file), url: `/schemas/${file}` })),
       identifier: `openflange.org/${name}/${latest.version}`,
-      href: `/${name}/${latest.version}/`,
+      href: localizeHref(`/${name}/${latest.version}/`, locale),
       published,
       versions,
       latest,
     };
   });
-  return cache;
+  cache.set(locale, specs);
+  return specs;
 }
-export const specByName = (name) => loadSpecs().find((s) => s.name === name);
+export const specByName = (name, locale = DEFAULT_LOCALE) => loadSpecs(locale).find((s) => s.name === name);
 export const identifierUrl = (name, version) => `https://openflange.org/${name}/${version}/`;
 
 /** First existing candidate (paths relative to SPEC_DIR), parsed. */
@@ -152,6 +165,27 @@ export function linkResolver(fromRel) {
   };
 }
 
-export async function renderDoc(doc) {
-  return renderMarkdown(doc.body, { resolveLink: linkResolver(doc.rel) });
+const mdLabels = (locale) => ({ linkTo: UI[locale].docs.linkTo, table: UI[locale].docs.table });
+
+/**
+ * Render a document from the spec repository. The text is English in every locale (so are the generated
+ * aria-labels inside it — the caller wraps it in lang="en"); only its links are localised: on /ru/ pages they
+ * lead to /ru/ pages, except machine files (.md, .json, .txt), which exist once, and literal URLs.
+ */
+export async function renderDoc(doc, locale = DEFAULT_LOCALE) {
+  const r = await renderMarkdown(doc.body, { resolveLink: linkResolver(doc.rel), labels: mdLabels(DEFAULT_LOCALE) });
+  if (locale === DEFAULT_LOCALE) return r;
+  // A link whose visible text is the URL itself ("published at https://openflange.org/pipe/v0.1") is a statement of
+  // the normative text: it keeps the address it shows instead of silently pointing somewhere else.
+  const html = r.html.replace(/<a href="(https?:\/\/[^"]+)"([^>]*)>(https?:\/\/[^<]*)<\/a>/g, (m, href, rest, text) => (rest.includes('data-no-l10n') ? m : `<a href="${href}"${rest} data-no-l10n>${text}</a>`));
+  return { ...r, html: localizeHtml(html, locale) };
+}
+
+/** Render site copy written in Markdown (a dictionary value): translated labels and callout titles, localised links. */
+export async function renderSiteMarkdown(source, locale = DEFAULT_LOCALE) {
+  const r = await renderMarkdown(source, { keywords: false, labels: mdLabels(locale) });
+  const titles = DICTS[locale].callouts;
+  const html = r.html.replace(/<div class="callout callout--(note|tip|important|warning|caution)" role="note"><p class="callout-title">[^<]*<\/p>/g,
+    (m, kind) => `<div class="callout callout--${kind}" role="note"><p class="callout-title">${titles[kind]}</p>`);
+  return { ...r, html: localizeHtml(html, locale) };
 }

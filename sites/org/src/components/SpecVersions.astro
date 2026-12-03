@@ -2,29 +2,34 @@
 import Page from '../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
-const { spec } = Astro.props;
+import { specByName } from '../lib/spec.mjs';
+import { useSite } from '../lib/i18n.mjs';
+const { name } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+const spec = specByName(name, locale);
+const latestPath = l(`/${spec.name}/latest/`);
 ---
-<Page title={`${spec.title} — versions`} description={spec.summary}
-  next={[{ href: spec.href, label: `Read ${spec.latest.version}`, desc: spec.title }, { href: '/specs/', label: 'All specifications' }]}>
-  <PageHead title={spec.title} lead={spec.summary} crumbs={[{ href: '/specs/', label: 'Specifications' }, { label: spec.short }]} />
+<Page title={t('versions.pageTitle', { title: spec.title })} description={spec.summary}
+  next={[{ href: spec.href, label: t('versions.read', { version: spec.latest.version }), desc: spec.title }, { href: '/specs/', label: t('versions.allSpecs') }]}>
+  <PageHead title={spec.title} lead={spec.summary} crumbs={[{ href: l('/specs/'), label: t('nav.specs') }, { label: spec.short }]} />
   <div class="container section section--tight">
-    <h2>Versions</h2>
+    <h2>{t('versions.title')}</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Updated</th><th scope="col">Identifier</th><th scope="col">Formats</th></tr></thead>
+        <thead><tr><th scope="col">{t('versions.colVersion')}</th><th scope="col">{t('versions.colStatus')}</th><th scope="col">{t('versions.colUpdated')}</th><th scope="col">{t('versions.colIdentifier')}</th><th scope="col">{t('versions.colFormats')}</th></tr></thead>
         <tbody>
           {spec.versions.map((v, i) => (
             <tr>
-              <th scope="row"><a href={`/${spec.name}/${v.version}/`}>{v.version}</a>{i === 0 && ' (latest)'}</th>
-              <td>{v.doc || !spec.document ? <Pill kind="maturity" status={v.status} /> : <Pill variant="draft" label="Draft not yet published" />}</td>
+              <th scope="row"><a href={l(`/${spec.name}/${v.version}/`)}>{v.version}</a>{i === 0 && ` ${t('versions.latestMark')}`}</th>
+              <td>{v.doc || !spec.document ? <Pill kind="maturity" status={v.status} /> : <Pill variant="draft" label={t('common.draftNotPublished')} />}</td>
               <td class="num">{v.updated ?? '—'}</td>
               <td><code>openflange.org/{spec.name}/{v.version}</code></td>
-              <td><a href={`/${spec.name}/${v.version}/`}>HTML</a>{v.doc && <> · <a href={`/${spec.name}/${v.version}.md`}>Markdown</a></>}</td>
+              <td><a href={l(`/${spec.name}/${v.version}/`)}>HTML</a>{v.doc && <> · <a href={`/${spec.name}/${v.version}.md`} hreflang="en" type="text/markdown">Markdown</a></>}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="muted"><a href={`/${spec.name}/latest/`}><code>/{spec.name}/latest/</code></a> always leads to the newest version.</p>
+    <p class="muted" set:html={t('versions.latestNote', { path: latestPath })} />
   </div>
 </Page>

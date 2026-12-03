@@ -1,0 +1,63 @@
+---
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { loadSpecs } from '../../../lib/spec.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+const { locale, t } = useSite(Astro);
+const ui = useUi(Astro);
+const specs = loadSpecs(locale);
+const published = specs.filter((s) => s.document && s.published).length;
+const MATURITY = ['proposed', 'experimental', 'stable', 'deprecated'];
+// The index for tools exists per language; both point at the same English Markdown files.
+const llms = locale === 'en' ? '/llms.txt' : `/${locale}/llms.txt`;
+---
+<Page title={t('nav.specs')} description={t('specs.description')}
+  next={[{ href: '/schemas/', label: t('specs.next.schemas.label'), desc: t('specs.next.schemas.desc') }, { href: '/conformance/', label: t('specs.next.conformance.label'), desc: t('specs.next.conformance.desc') }]}>
+  <PageHead title={t('nav.specs')} lead={t('specs.lead')}>
+    <Fragment slot="pills"><Pill kind="maturity" status="experimental" label={t('common.draftExperimental')} /></Fragment>
+  </PageHead>
+  <div class="container section section--tight">
+    {published === 0 && (
+      <Callout variant="planned" title={t('specs.emptyTitle')}>
+        <p>{t('specs.emptyText')}</p>
+      </Callout>
+    )}
+    <ul class="cards cards--wide">
+      {specs.filter((s) => s.document).map((s) => (
+        <Card href={s.href} title={s.title} icon={s.icon} as="h2">
+          <p>{s.summary}</p>
+          <p><code>{s.identifier}</code></p>
+          <Fragment slot="meta">
+            {s.published ? <Pill kind="maturity" status={s.latest.status} prefix={t('common.maturity')} /> : <Pill variant="draft" label={t('common.draftNotPublished')} />}
+            <span class="chip chip--plain">{s.latest.version}</span>
+            {s.latest.updated && <span class="muted num" style="font-size:var(--fs-xs)">{t('specs.updated', { date: s.latest.updated })}</span>}
+          </Fragment>
+        </Card>
+      ))}
+    </ul>
+    <h2 style="margin-top:3rem">{t('specs.addressTitle')}</h2>
+    <p class="muted" style="max-width:var(--measure)" set:html={t('specs.addressText', { llms })} />
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th scope="col">{t('specs.colIdentifier')}</th><th scope="col">{t('specs.colNames')}</th><th scope="col">{t('specs.colSpecifiedIn')}</th></tr></thead>
+        <tbody>
+          {specs.map((s) => {
+            const owner = specs.find((o) => o.name === s.owner);
+            return <tr><th scope="row" style="font-weight:400"><a href={s.href}><code>{s.identifier}</code></a></th><td>{s.title}</td><td>{s.owner === s.name ? t('specs.ownDocument') : <a href={owner.href}>{owner.title}</a>}{s.latest.doc && <> · <a href={`/${s.name}/${s.latest.version}.md`} hreflang="en" type="text/markdown">Markdown</a></>}</td></tr>;
+          })}
+        </tbody>
+      </table>
+    </div>
+    <h2 style="margin-top:3rem">{t('specs.maturityTitle')}</h2>
+    <p class="muted">{t('specs.maturityLead')}</p>
+    <dl class="dl-grid">
+      {MATURITY.map((k) => (<><dt><Pill kind="maturity" status={k} /></dt><dd>{ui.t(`maturity.${k}.hint`)}</dd></>))}
+    </dl>
+  </div>
+</Page>
