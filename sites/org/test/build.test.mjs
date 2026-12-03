@@ -199,7 +199,7 @@ test('every spec identifier also resolves under /ru/: Russian chrome, English no
       const firstPara = /<p>([\s\S]*?)<\/p>/.exec(body(en))[1];
       assert.ok(!CYRILLIC.test(firstPara) && firstPara.length > 20);
       assert.ok(body(html).includes(firstPara.replace(/href="\/(?!ru\/)([^"]*\/)"/g, 'href="/ru/$1"')) || body(html).includes(/^[^<]{20,}/.exec(firstPara)?.[0] ?? firstPara), `ru/${name}: English normative text present`);
-      assert.ok(!CYRILLIC.test(body(html).replace(/<[^>]+>/g, '')), `ru/${name}: normative text is not translated`);
+      assert.ok(!CYRILLIC.test(body(html).replace(/<span data-copy-label>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '')), `ru/${name}: normative text is not translated`);
       assert.doesNotMatch(en, /data-authoritative-note/, 'the English page needs no such note');
     } else {
       assert.doesNotMatch(html, /type="text\/markdown"/);
