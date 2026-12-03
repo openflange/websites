@@ -84,14 +84,21 @@ for (const [site, base] of Object.entries(SITES)) {
     expect(urls.length > 5, `only ${urls.length} URLs in the sitemap`);
     const bad = [];
     let next = 0;
-    await Promise.all(Array.from({ length: 8 }, async () => {
+    await Promise.all(Array.from({ length: 4 }, async () => {
       while (next < urls.length) {
         const url = urls[next++];
-        try {
-          const r = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: UA });
-          const type = r.headers.get('content-type') ?? '';
-          if (r.status !== 200 || !/^text\/html\b/i.test(type)) bad.push(`${url.replace(base, '')} -> ${r.status} ${type}`);
-        } catch (e) { bad.push(`${url.replace(base, '')} -> ${e.message}`); }
+        // A dropped connection is retried (twice); a wrong status or type is a failure straight away.
+        for (let attempt = 1; ; attempt++) {
+          try {
+            const r = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: UA, signal: AbortSignal.timeout(20000) });
+            const type = r.headers.get('content-type') ?? '';
+            if (r.status !== 200 || !/^text\/html\b/i.test(type)) bad.push(`${url.replace(base, '')} -> ${r.status} ${type}`);
+            break;
+          } catch (e) {
+            if (attempt === 3) { bad.push(`${url.replace(base, '')} -> ${e.message} (3 attempts)`); break; }
+            await new Promise((f) => setTimeout(f, 500 * attempt));
+          }
+        }
       }
     }));
     expect(bad.length === 0, `${bad.length} of ${urls.length}: ${bad.slice(0, 6).join('; ')}`);
