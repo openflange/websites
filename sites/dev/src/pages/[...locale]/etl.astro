@@ -17,7 +17,7 @@ import { tool, toolLabel } from '../../lib/status.mjs';
 import { benchPublished } from '../../lib/bench.mjs';
 import { stdAvailable } from '../../lib/std-dir.mjs';
 import { BATCH } from '../../content/concepts.mjs';
-import { RECORD, FILES, STD_NODES, INSTALL, CRON, ACTIONS, RFC_BATCH, file, step } from '../../content/etl.mjs';
+import { RECORD, FILES, STD_NODES, INSTALL, CRON, ACTIONS, RFC_BATCH, ETL_EXAMPLE_URL, file, step } from '../../content/etl.mjs';
 
 const { t, l } = useSite(Astro);
 const e = (k, vars) => t(`etl.${k}`, vars);
@@ -95,7 +95,7 @@ const vertical = [['in'], ['decode'], ['clean'], ['check'], ['typed', 'rejected'
       <h2 id="files">{h('files')}</h2>
       <p set:html={e('files.install')} />
       <CodeBlock code={INSTALL} lang="bash" />
-      <p>{e('files.p1')}</p>
+      <p set:html={e('files.p1', { url: ETL_EXAMPLE_URL })} />
       <CodeBlock code={tree} lang="text" />
       <p>{e('files.input')}</p>
       <CodeBlock code={file('orders.csv')} lang={lang('orders.csv')} title="orders.csv" />

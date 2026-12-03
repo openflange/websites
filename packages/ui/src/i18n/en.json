@@ -118,7 +118,8 @@
     "custom": {
       "proposed-in-development": "Proposed · in development",
       "prepared-not-yet-live": "Prepared — not yet live",
-      "available-from-source": "Available from source"
+      "available-from-source": "Available from source",
+      "release-v001": "Available — v0.0.1 (experimental)"
     }
   },
   "status": {
@@ -210,19 +211,19 @@
     },
     "cli": {
       "name": "openflange CLI",
-      "note": "Installed from source with go install; no tagged release yet."
+      "note": "Release v0.0.1 (experimental), installed with go install; no prebuilt binaries yet."
     },
     "go-sdk": {
       "name": "Go SDK and reference runner",
-      "note": "In the openflange-go repository; no tagged release yet."
+      "note": "Release v0.0.1 (experimental) of openflange-go."
     },
     "http-serve": {
       "name": "HTTP Pipe Protocol server and client (openflange serve)",
-      "note": "Server and client, in the repository; no tagged release yet."
+      "note": "Server and client, in release v0.0.1 (experimental)."
     },
     "std": {
       "name": "Standard library (std: pipes)",
-      "note": "28 pipes, in the repository; no tagged release yet."
+      "note": "28 pipes, in release v0.0.1 (experimental)."
     },
     "conformance": {
       "name": "Portable conformance suite",
@@ -286,11 +287,11 @@
     },
     "releases": {
       "name": "Tagged binary releases and Homebrew",
-      "note": "Today the CLI is installed from source with go install."
+      "note": "v0.0.1 is installed with go install; prebuilt binaries and package-manager installs are planned."
     },
     "agent-skills": {
       "name": "Agent skills repository",
-      "note": "Packaged instructions for coding agents; not published yet."
+      "note": "Two skills for coding agents (build an ad-hoc ETL, wrap a script as a pipe), pinned to v0.0.1; a Claude Code plugin."
     }
   },
   "etl": {
@@ -325,7 +326,10 @@
     "guide": "Agent guide",
     "markdown": "The same guide as Markdown",
     "llms": "llms.txt index",
-    "skills": "Agent skills repository",
-    "skillsPending": "An agent skills repository is in preparation and is not published yet."
+    "skills": "Agent skills repository (ai-plugin)",
+    "skillsPending": "An agent skills repository is in preparation and is not published yet.",
+    "skillsInstall": "In Claude Code: <code>/plugin marketplace add openflange/ai-plugin</code>, then <code>/plugin install openflange@openflange</code>.",
+    "skillsOther": "Other agents: see the <a href=\"https://github.com/openflange/ai-plugin#readme\" rel=\"noopener\">README</a> for an AGENTS.md snippet and a Cursor rule.",
+    "skillsValidated": "The install commands come from Claude Code’s documentation and the plugin passes <code>claude plugin validate</code>; the install has not yet been run end to end."
   }
 }

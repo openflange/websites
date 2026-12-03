@@ -85,24 +85,24 @@ test('availability labels come from data/availability.json, translated per langu
       // The CLI and SDK exist in source: the pill says so (label from the data file), the install command is shown,
       // and no page still claims the CLI is unreleased or that there is nothing to download.
       const pill = `>${a.custom[availability.tools.cli.label]}</span>`;
-      assert.match(a.custom[availability.tools.cli.label], lang === 'ru' ? /из исходного кода/ : /from source/);
+      assert.match(a.custom[availability.tools.cli.label], /v0\.0\.1/);
       const stale = lang === 'ru'
         ? /CLI ещё не выпущен|CLI и SDK: в разработке|CLI openflange: в разработке|Скачать пока нечего|Ни одна версия не отмечена тегом и не опубликована/
         : /CLI is not released|CLI and SDK: in development|openflange CLI: in development|nothing to download today|Not released yet|No version has been tagged or published/;
-      const noRelease = lang === 'ru' ? /(Версионных|версионных) выпусков[^.]*(пока нет|нет)/ : /no tagged release|no tagged releases/i;
+      const noRelease = lang === 'ru' ? /v0\.0\.1[^.]*экспериментальн|экспериментальн[^.]*v0\.0\.1/ : /v0\.0\.1[^.]*experimental|experimental[^.]*v0\.0\.1/i;
       for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html', 'sdk/go/index.html']) {
         const page = read(b.out, `${prefix}${rel}`);
         const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
-        assert.ok(main.includes(pill), `${lang} ${rel}: "available from source" pill`);
+        assert.ok(main.includes(pill), `${lang} ${rel}: "available — v0.0.1" pill`);
         assert.doesNotMatch(main, stale, `${lang} ${rel}: still claims the CLI is unreleased`);
-        assert.match(main.replace(/<[^>]+>/g, ''), noRelease, `${lang} ${rel}: must say plainly there is no tagged release`);
+        assert.match(main.replace(/<[^>]+>/g, ''), noRelease, `${lang} ${rel}: must say plainly the release is v0.0.1 and experimental`);
       }
       for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html'])
-        assert.ok(read(b.out, `${prefix}${rel}`).replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@main'), `${lang} ${rel}: install command`);
+        assert.ok(read(b.out, `${prefix}${rel}`).replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'), `${lang} ${rel}: install command`);
       const meta = /<meta name="description" content="([^"]*)"/.exec(read(b.out, `${prefix}quickstart/index.html`))[1];
       assert.match(meta, /go install/);
       const llms = read(b.out, `${prefix}llms.txt`);
-      assert.match(llms, /go install github\.com\/openflange\/openflange-go\/cmd\/openflange@main/);
+      assert.match(llms, /go install github\.com\/openflange\/openflange-go\/cmd\/openflange@v0\.0\.1/);
       assert.doesNotMatch(llms, /CLI is in development|CLI — в разработке/);
     }
     if (availability.tools.cli.status !== 'available') {
@@ -321,7 +321,7 @@ test('example commands are quoted verbatim from the openflange-go READMEs (when 
     const entry = availability.examples[e.slug];
     // Available means: there is a directory in the repository to point at. A proposal has none.
     assert.equal(Boolean(e.repo), entry.status === 'available', `${e.slug}: repo link and status disagree`);
-    if (entry.status === 'available') assert.equal(entry.label, 'available-from-source', `${e.slug}: nothing is a tagged release yet`);
+    if (entry.status === 'available') assert.equal(entry.label, 'release-v001', `${e.slug}: available examples are in release v0.0.1`);
   }
   if (!fs.existsSync(path.join(go, 'examples/README.md'))) return; // CI without the sibling repository: nothing to compare against
   const norm = (x) => x.replace(/\s+/g, ' ');
@@ -374,12 +374,12 @@ test('example pages: available ones link their source directory, LLM page separa
   }
 });
 
-test('performance statements name the machine and link the performance document; batch mode is available from source, not "proposed"', () => {
+test('performance statements name the machine and link the performance document; batch mode is in v0.0.1, not "proposed"', () => {
   const perf = 'https://github.com/openflange/openflange-go/blob/main/docs/performance.md';
   for (const rel of htmlFiles(b.out)) {
     const html = read(b.out, rel);
     const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
-    if (!/20\s?(ms|мс)/.test(main)) continue;
+    if (!/(?<![\d.])20\s?(ms|мс)/.test(main)) continue;
     assert.ok(main.includes(`href="${perf}"`), `${rel}: speed statement without a link to the measurements`);
     assert.match(main, /AMD EPYC 9655P/, `${rel}: speed statement without the machine`);
     assert.doesNotMatch(main, /records\/s|записей\/с|faster than|быстрее, чем [A-Z]/, `${rel}: benchmark numbers used as marketing`);
@@ -389,7 +389,7 @@ test('performance statements name the machine and link the performance document;
   const staleBatch = /RFC 0003 and in development|is proposed in|It is not usable yet|it is not available yet|RFC 0003 и находится в разработке|Пользоваться им пока нельзя|пока он недоступен/;
   for (const rel of [...htmlFiles(b.out), 'llms.txt', 'ru/llms.txt']) assert.doesNotMatch(read(b.out, rel), staleBatch, `${rel}: batch mode still presented as proposed or unusable`);
   for (const l of ['en', 'ru']) assert.doesNotMatch(JSON.stringify(dict[l]), staleBatch, `${l} dictionary`);
-  for (const [prefix, re] of [['', /Batch mode for executable and Starlark pipes is available from source/], ['ru/', /Пакетный режим для исполняемых файлов и пайпов на Starlark доступен из исходного кода/]]) {
+  for (const [prefix, re] of [['', /Batch mode for executable and Starlark pipes is in v0\.0\.1/], ['ru/', /Пакетный режим для исполняемых файлов и пайпов на Starlark есть в v0\.0\.1/]]) {
     const cli = read(b.out, `${prefix}cli/index.html`);
     assert.match(cli, re);
     assert.ok(cli.includes(`href="${prefix ? '/ru' : ''}/concepts/batch/"`), `${prefix}cli links the batch concept`);
@@ -425,7 +425,7 @@ test('batch concept: manifest, script and file delivery quoted from the reposito
     assert.ok(html.includes(`href="https://openflange.org${ru}/cli/v0.1/#52-batch-files"`), `${lang}: CLI spec link`);
     for (const slug of ['batch-python', 'batch-r', 'batch-starlark', 'batch-file-duckdb']) assert.ok(html.includes(`href="${ru}/examples/${slug}/"`), `${lang}: link to ${slug}`);
     assert.match(text, lang === 'ru' ? /исполняемых файлов и скриптов \(Starlark, R, Python, Node\)/ : /executable pipes and script pipes \(Starlark, R, Python, Node\)/);
-    assert.match(text, lang === 'ru' ? /экспериментальный и доступен из исходного кода/ : /experimental and available from source/);
+    assert.match(text, lang === 'ru' ? /экспериментальный и есть в релизе v0\.0\.1/ : /experimental and in release v0\.0\.1/);
     // No throughput number is quoted as a claim: speed is only on the benchmark page, and only when results exist.
     assert.doesNotMatch(text, /records\/s|записей\/с|\d+\s?×|\d+x faster/, `${lang}: throughput numbers on the concept page`);
     assert.equal(html.includes(`href="${ru}/benchmarks/batch/"`), benchInFull && /data-bench-state="published"/.test(read(b.out, 'benchmarks/batch/index.html')), `${lang}: benchmark link follows the results file`);
@@ -438,15 +438,15 @@ test('batch concept: manifest, script and file delivery quoted from the reposito
   assert.equal(pre('concepts/batch/index.html').length, 3);
 });
 
-test('install: the plain go install command is the instruction; GOPROXY=direct is only a short fallback tip', () => {
+test('install: go install @v0.0.1 is the instruction, @main is named as the latest development version, no GOPROXY tip', () => {
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const text = read(b.out, `${prefix}quickstart/index.html`).replace(/<[^>]+>/g, '');
-    const plainAt = text.indexOf('go install github.com/openflange/openflange-go/cmd/openflange@main');
-    const tipAt = text.indexOf('GOPROXY=direct');
-    assert.ok(plainAt > 0 && tipAt > plainAt, `${lang}: plain command first, fallback after`);
-    assert.match(text, lang === 'ru' ? /Если прокси модулей Go ещё не подхватил модуль/ : /If the Go module proxy has not picked up the module yet/);
-    assert.doesNotMatch(text, /no matching versions for query/, `${lang}: the old proxy error is no longer described as expected`);
-    for (const rel of ['index.html', 'cli/index.html', 'llms.txt']) assert.doesNotMatch(read(b.out, `${prefix}${rel}`), /GOPROXY/, `${lang} ${rel}`);
+    assert.ok(text.includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'), `${lang}: release install command`);
+    assert.match(text, lang === 'ru' ? /последнюю версию из разработки/ : /latest development version/);
+    assert.ok(text.includes('openflange 0.0.1 (go'), `${lang}: version output`);
+    assert.ok(text.includes('releases/tag/v0.0.1') || read(b.out, `${prefix}quickstart/index.html`).includes('releases/tag/v0.0.1'), `${lang}: release link`);
+    assert.ok(read(b.out, `${prefix}quickstart/index.html`).includes('CHANGELOG.md'), `${lang}: changelog link`);
+    for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html', 'llms.txt']) assert.doesNotMatch(read(b.out, `${prefix}${rel}`), /GOPROXY/, `${lang} ${rel}`);
   }
 });
 

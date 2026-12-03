@@ -16,6 +16,7 @@ import { SITES } from '@openflange/ui/lib/sites.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { statusOf, labelOf, groupTools } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../../dev/src/data/availability.json';
+import AgentsSection from '@openflange/ui/components/AgentsSection.astro';
 import { loadSpecs, listRfcs } from '../../lib/spec.mjs';
 import { useSite } from '../../lib/i18n.mjs';
 
@@ -268,6 +269,8 @@ const jsonLd = {
       </ul>
     </div>
   </section>
+
+  <AgentsSection soft skillsStatus={statusOf(availability, 'tools', 'agent-skills')} />
 
   <section class="section section--tight" aria-labelledby="st-h">
     <div class="container">

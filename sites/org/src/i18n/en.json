@@ -208,7 +208,7 @@
     "status": {
       "eyebrow": "Honest status",
       "title": "What exists today.",
-      "lead": "The v0.1 specifications are experimental drafts. The reference implementation is available from source, not yet as a tagged release. “Available” is used only for things that exist and have been verified."
+      "lead": "The v0.1 specifications are experimental drafts. The reference implementation has a first release, v0.0.1, also experimental. “Available” is used only for things that exist and have been verified."
     }
   },
   "specs": {
@@ -386,7 +386,7 @@
           "label": "Specifications"
         }
       },
-      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, which is available from source (there is no tagged release yet):\n\n```bash\ngo install github.com/openflange/openflange-go/cmd/openflange@main\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The reference runner is available from source, without a tagged release. The conformance suite is still in development; this page will list real results when they exist.\n"
+      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, release v0.0.1 (experimental):\n\n```bash\ngo install github.com/openflange/openflange-go/cmd/openflange@v0.0.1\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The reference runner has one experimental release, v0.0.1. The conformance suite is still in development; this page will list real results when they exist.\n"
     },
     "changelog": {
       "title": "Changelog",
@@ -566,7 +566,7 @@
       "diagramCaption": "std:file-source reads the file, std:cast and std:validate-schema transform the records, std:file-sink writes the valid ones. Invalid records leave through a separate output.",
       "codeTitle": "pipeline.yaml — illustration",
       "illustration": "Illustration, not a published example",
-      "note": "This file was written for this page. It uses standard pipes only and passes <code>openflange validate</code> in the reference runner built from source.",
+      "note": "This file was written for this page. It uses standard pipes only and passes <code>openflange validate</code> in the reference runner.",
       "swap": "Replace any node with your own pipe that has the same ports, and the rest of the file stays as it is.",
       "specLink": "Pipeline specification"
     },
@@ -688,7 +688,7 @@
       "lead": "Read the comparisons with these in mind.",
       "items": [
         "<strong>Draft v0.1, experimental.</strong> The specifications may change incompatibly before 1.0, and nothing in them is labelled stable.",
-        "<strong>One implementation.</strong> The only runner is the Go reference implementation. It is available from source; there are no tagged releases.",
+        "<strong>One implementation.</strong> The only runner is the Go reference implementation, whose first release, v0.0.1, is experimental.",
         "<strong>No scheduler.</strong> OpenFlange does not decide when things run, and it has no retries, backfills or run history.",
         "<strong>No warehouse.</strong> It stores nothing: streams go in and come out.",
         "<strong>A small catalogue.</strong> The standard library has 28 pipes. It is not a catalogue of hundreds of connectors.",
@@ -711,7 +711,7 @@
       "combine": "Using them together",
       "sources": "Sources",
       "source": "source",
-      "ran": "Run with the reference runner built from source; the lines after the command are its standard output."
+      "ran": "Run with the reference runner; the lines after the command are its standard output."
     },
     "names": {
       "unix": "Unix pipes"
@@ -815,11 +815,11 @@
       },
       "ready": {
         "q": "Is OpenFlange production-ready?",
-        "a": "No. The specifications are draft v0.1 and experimental: they may change incompatibly before 1.0, and nothing in them is labelled stable. The reference runner, written in Go, is available from source only, and there are no tagged releases. Use OpenFlange to experiment and to give feedback, not for work that must not break."
+        "a": "No. The specifications are draft v0.1 and experimental: they may change incompatibly before 1.0, and nothing in them is labelled stable. The reference runner, written in Go, has one experimental release, v0.0.1. Use OpenFlange to experiment and to give feedback, not for work that must not break."
       },
       "install": {
         "q": "How do I install it?",
-        "a": "There are no packaged releases yet. With Go 1.27 or newer, build the command-line runner from source: <code>go install github.com/openflange/openflange-go/cmd/openflange@main</code>. Then follow the <a href=\"https://openflange.dev/quickstart/\">quickstart</a>."
+        "a": "With Go 1.27 or newer: <code>go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1</code> installs release v0.0.1 (experimental; there are no prebuilt binaries yet). Then follow the <a href=\"https://openflange.dev/quickstart/\">quickstart</a>."
       },
       "terms": {
         "q": "What is a pipe, a pipeline and a port?",

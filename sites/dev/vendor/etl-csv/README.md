@@ -1,4 +1,4 @@
-# etl — CSV in, clean, validate, aggregate, CSV out
+# etl-csv — CSV in, clean, validate, aggregate, CSV out
 
 **Question:** what does a small, complete ETL job look like when every step
 is a pipe? **One `pipeline.yaml`**: seven standard pipes and one 15-line
@@ -9,9 +9,10 @@ Needs: nothing but `openflange`. Commands run **from this directory** (it is
 its own project: `openflange.yaml` marks the root, so `openflange resolve`
 writes the lockfile here).
 
-Verified with `openflange 0.1.0` built from openflange-go commit
-`e332062d196e1083e9d6ff2c767dae92c2d82ad0` (go1.27.1, linux/amd64). Every
-output below is copied from that run; only durations differ between runs.
+Verified with `openflange 0.0.1` built from the openflange-go commit that
+added this directory (go1.27.1, linux/amd64). Every output below is copied
+from that run; only durations differ between runs. `scripts/run-examples.sh`
+validates the pipes and runs the tests on every change.
 
 ```
 csv ─▶ decode ─▶ clean ─▶ check ─┬─▶ typed ─▶ paid ─▶ group ─▶ total ─▶ encode ─▶ totals
@@ -59,7 +60,7 @@ valid: . (8 nodes, 10 edges)
 openflange run . --input csv=orders.csv --output totals=totals.csv --output rejected=rejected.ndjson
 ```
 ```
-completed in 14ms — totals: 1 chunk, rejected: 3 records
+completed in 1ms — totals: 1 chunk, rejected: 3 records
 ```
 
 `totals.csv`:
@@ -88,7 +89,7 @@ openflange run . --input csv=orders.csv
 ```
 E_RUNTIME: item 4 does not match the schema: /amount_cents: '12.5' does not match pattern '^[0-9]+$' (node check)
   hint: connect the output `rejected` to receive invalid items as data instead of failing
-failed in 15ms — totals: 0 chunks
+failed in 1ms — totals: 0 chunks
 ```
 
 ## Lockfile
@@ -113,7 +114,7 @@ customer,orders,total_cents
 ada,2,4200
 bob,2,2550
 cy,1,450
-completed in 13ms — totals: 1 chunk, rejected: 3 records
+completed in 3ms — totals: 1 chunk, rejected: 3 records
 ```
 
 Change one byte of a pipe and the same command stops before anything runs
@@ -145,7 +146,7 @@ tests/orders-etl.test.yaml
 pipes/total-per-group/tests/total-per-group.test.yaml
   ok    one record per frame
   ok    an amount that is not an integer fails the run
-ok 7 tests passed in 2 files (26ms)
+ok 7 tests passed in 2 files (18ms)
 ```
 
 ## Read this before using it on a large file
@@ -162,8 +163,7 @@ ok 7 tests passed in 2 files (26ms)
   [`../duckdb-sql/total-by-customer`](../duckdb-sql/total-by-customer) (needs
   the `duckdb` CLI and `grants: {subprocess: true}`; its columns are
   `customer`, `day`, `amount`, so adapt the query to `amount_cents`). **That
-  variant was not run for this example** — the machine it was verified on has
-  neither DuckDB nor R.
+  variant was not run for this example**; `duckdb-sql` itself is verified.
 - Money is integer cents, so sums are exact at any size (see the test
   "large totals stay exact").
 - A row with the wrong number of fields is not a bad record but a broken

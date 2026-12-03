@@ -12,7 +12,7 @@
 import * as ex from '@openflange/ui/lib/examples.mjs';
 
 export const REPO = 'https://github.com/openflange/openflange-go';
-export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@main';
+export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1';
 export const CLONE = 'git clone https://github.com/openflange/openflange-go\ncd openflange-go';
 
 export const EXAMPLES = [

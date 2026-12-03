@@ -78,7 +78,7 @@ export const SINGER_TRANSCRIPT = `$ printf '%s\\n' '{"type":"SCHEMA","stream":"u
 {"id":1,"name":"Ada"}`;
 
 export const TRANSCRIPTS = { unix: UNIX_TRANSCRIPT, singer: SINGER_TRANSCRIPT };
-export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@main';
+export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1';
 
 // Questions on /faq/, in page order. Text: faq.items.<key>.{q, a}.
 export const FAQ = ['what', 'ready', 'install', 'terms', 'different', 'scheduler', 'languages', 'registry', 'licence', 'who', 'agents'];

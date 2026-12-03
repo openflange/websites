@@ -1,5 +1,5 @@
 // "A platform for your ETL": /etl/ and /ru/etl/.
-// The page prints a real example (websites/examples-pending/etl, the hand-over to openflange-go) and the real output of
+// The page prints a real example (openflange-go examples/etl-csv, vendored in vendor/etl-csv) and the real output of
 // its commands, both recorded in src/data/etl.json. These tests keep the three in step: example files = record = page,
 // byte for byte; and, when OPENFLANGE_BIN names a binary, the commands are run again and compared with the record.
 import { test, before } from 'node:test';
@@ -109,7 +109,7 @@ test('etl: ends with the shared strip — three cross-site links, this site mark
 });
 
 test('etl: the record is the example directory, byte for byte', () => {
-  assert.ok(fs.existsSync(ETL_DIR), `${ETL_DIR} is missing: the page quotes the files in websites/examples-pending/etl`);
+  assert.ok(fs.existsSync(ETL_DIR), `${ETL_DIR} is missing: the page quotes the files in sites/dev/vendor/etl-csv`);
   const disk = exampleFiles();
   assert.deepEqual(Object.keys(RECORD.files).sort(), Object.keys(disk).sort(), 'same set of files');
   for (const [rel, content] of Object.entries(disk)) assert.equal(RECORD.files[rel], content, `${rel} differs from src/data/etl.json — run scripts/etl-run.mjs`);
@@ -158,7 +158,9 @@ test('etl: the README of the example quotes the same commands and outputs, and n
   assert.ok(readme.includes(RECORD.files['orders.csv']));
   assert.ok(readme.includes(RECORD.steps.run.files['totals.csv']) && readme.includes(RECORD.steps.run.files['rejected.ndjson']));
   assert.match(RECORD.commit, /^[0-9a-f]{40}$/);
-  assert.ok(readme.includes(RECORD.commit), 'README names the openflange-go commit');
+  const named = readme.match(/\b[0-9a-f]{40}\b/g) ?? [];
+  if (named.length) assert.ok(named.includes(RECORD.commit), 'a commit named in the README is the one the record was made with');
+  else assert.match(readme, /commit that\s+added this directory/, 'README says which commit it was verified with');
   assert.ok(readme.includes(RECORD.version.split(' (')[0]));
   for (const rel of Object.values(PAGES)) {
     const html = read(b.out, rel);
@@ -184,8 +186,8 @@ test('etl: every standard pipe of the pipeline is used in pipeline.yaml and link
 
 test('etl: honest about what it is not and what was not run; scheduling snippets are labelled illustrations', () => {
   assert.equal(CRON.split('\n').length, 5, 'the cron snippet is five lines');
-  assert.ok(ACTIONS.includes(INSTALL) && INSTALL.endsWith('/cmd/openflange@main'), 'the workflow installs from main: there are no tagged releases');
-  assert.doesNotMatch(`${CRON}\n${ACTIONS}`, /@v\d+\.\d+\.\d+|@latest/);
+  assert.ok(ACTIONS.includes(INSTALL) && INSTALL.endsWith('/cmd/openflange@v0.0.1'), 'the workflow installs release v0.0.1');
+  assert.doesNotMatch(`${CRON}\n${ACTIONS}`, /cmd\/openflange@(?!v0\.0\.1\b)|@latest/, 'the only openflange version pinned is the release');
   for (const [locale, rel] of Object.entries(PAGES)) {
     const html = read(b.out, rel);
     const d = dict(locale).etl;
@@ -200,7 +202,7 @@ test('etl: honest about what it is not and what was not run; scheduling snippets
     assert.ok(html.includes(`href="${prefix(locale)}/concepts/batch/"`), `${rel}: links the batch concept`);
     assert.ok(has(b.out, 'concepts/batch/index.html'));
     assert.ok(html.includes('href="https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md"'), `${rel}: links RFC 0003`);
-    assert.ok(body.includes(uiDict(locale).availability.custom['available-from-source']), `${rel}: the CLI is labelled available from source`);
+    assert.ok(body.includes(uiDict(locale).availability.custom['release-v001']), `${rel}: the CLI is labelled available — v0.0.1`);
   }
   assert.match(text(read(b.out, PAGES.en)), /OpenFlange is not a scheduler\./);
   assert.match(text(read(b.out, PAGES.en)), /Run it from cron, CI or your orchestrator\./);

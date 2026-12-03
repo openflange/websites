@@ -92,6 +92,7 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 .pill--deprecated { background: var(--danger-soft); color: var(--danger); }
 .pill--available { background: var(--ok-soft); color: var(--ok); }
 .pill--planned { background: transparent; color: var(--neutral); border: 1px dashed currentColor; }
+@media (max-width: 480px) { .pill { white-space: normal; max-width: 100%; min-width: 0; border-radius: var(--r-md); } }
 .pill--planned::before { background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; }
 .pill--draft { background: transparent; color: var(--muted); border-color: var(--border-strong); }
 .pill--sample { background: var(--warn-soft); color: var(--warn); border-color: currentColor; }

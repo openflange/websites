@@ -6,19 +6,19 @@
     },
     "cli": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "go-sdk": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "http-serve": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "std": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "conformance": {
       "status": "in-development"
@@ -54,106 +54,106 @@
     },
     "starlark": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "lockfile": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "portable-tests": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "multi-port": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "batch-mode": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "releases": {
       "status": "planned"
     },
     "agent-skills": {
-      "status": "in-development"
+      "status": "available"
     }
   },
   "examples": {
     "email-masking": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "email-branching": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "r-summary": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "r-moving-window": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "multi-output": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "http-session": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "tugql-query": {
       "status": "in-development"
     },
     "llm-routing": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "lockfile": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "starlark": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "npm-package": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "npm-wrapper": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "duckdb-sql": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "go-multiport": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "python-http": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "batch-python": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "batch-r": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "batch-starlark": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     },
     "batch-file-duckdb": {
       "status": "available",
-      "label": "available-from-source"
+      "label": "release-v001"
     }
   }
 }

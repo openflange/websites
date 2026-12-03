@@ -67,9 +67,9 @@ tests:
         <p set:html={t('quickstart.install.callout')} />
       </Callout>
       <p set:html={t('quickstart.install.p2')} />
-      <CodeBlock code={`openflange version\n# openflange 0.1.0 (go1.27.1 linux/amd64)`} lang="bash" />
+      <CodeBlock code={`openflange version\n# openflange 0.0.1 (go1.27.1 linux/amd64)`} lang="bash" />
       <p set:html={t('quickstart.install.p3')} />
-      <CodeBlock code={`GOPROXY=direct ${INSTALL}\n\n# or, from a clone:\n${CLONE}\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"`} lang="bash" />
+      <CodeBlock code={`# or, from a clone (git checkout v0.0.1 for the release):\n${CLONE}\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"`} lang="bash" />
       <p>{t('quickstart.install.p4')}</p>
 
       <h2 id="write">{h('write')}</h2>

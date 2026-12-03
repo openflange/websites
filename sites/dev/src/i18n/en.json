@@ -27,7 +27,7 @@
     "outputs": "Outputs"
   },
   "home": {
-    "description": "A transformation written for one tool is locked into that tool. Add one small file to your script, query or service and it plugs into any OpenFlange pipeline. Install the CLI from source, then follow the quickstart, the CLI reference, the Go SDK and examples with real commands and output.",
+    "description": "A transformation written for one tool is locked into that tool. Add one small file to your script, query or service and it plugs into any OpenFlange pipeline. Install the CLI (v0.0.1), then follow the quickstart, the CLI reference, the Go SDK and examples with real commands and output.",
     "problem": "A transformation written for one tool is locked into that tool.",
     "h1a": "Build a pipe.",
     "h1b": "Connect to anything.",
@@ -88,7 +88,7 @@
     "status": {
       "eyebrow": "Honest status",
       "h": "What you can use today.",
-      "p": "“Available from source” means it is in the public repository and covered by its tests, and you build it yourself: nothing is a tagged release yet. Anything not runnable today is labelled in development or planned."
+      "p": "“Available — v0.0.1” means it is in the first tagged release of openflange-go, <a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">v0.0.1</a>, which is experimental, and covered by its tests. Anything not runnable today is labelled in development or planned."
     },
     "next": {
       "quickstart": "Install, then write, validate and run your first pipe.",
@@ -96,13 +96,13 @@
       "specsLabel": "Specifications",
       "specs": "The normative text on openflange.org."
     },
-    "install": "Install from source (requires Go): <code>{cmd}</code>. There are no tagged releases, binaries or Homebrew formula yet — they are planned.",
+    "install": "Install release v0.0.1 (requires Go 1.27): <code>{cmd}</code>. Prebuilt binaries and a Homebrew formula are planned. <a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">Release notes</a> · <a href=\"https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md\" rel=\"noopener\">changelog</a>.",
     "sourceLink": "Source on GitHub",
     "perf": "The runner starts in under 20 ms and streams a million records through a three-step pipeline with bounded memory. These are single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux), not a benchmark claim — <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">see how it was measured</a>."
   },
   "quickstart": {
     "title": "Quickstart",
-    "description": "Install the openflange CLI from source with go install, write a pipe manifest, validate and run it, then connect two pipes into a pipeline, test and lock. Real commands and output.",
+    "description": "Install the openflange CLI (v0.0.1) with go install, write a pipe manifest, validate and run it, then connect two pipes into a pipeline, test and lock. Real commands and output.",
     "lead": "Install the CLI, turn one line of logic into a reusable step, check it, run it, and connect it to a second step. About five minutes once Go is installed.",
     "toc": {
       "install": "Install the CLI",
@@ -139,11 +139,11 @@
       "concepts": "What ports, streams and permissions fix."
     },
     "install": {
-      "p1": "You need Go 1.27 or newer, a terminal and a text editor. One command builds the <code>openflange</code> binary from the main branch and puts it in your Go bin directory:",
-      "calloutTitle": "From source only, for now",
-      "callout": "There are no tagged releases, prebuilt binaries or Homebrew formula yet; they are planned. <code>@main</code> installs whatever is on the main branch today, so pin a commit if you need a fixed version.",
+      "p1": "You need Go 1.27 or newer, a terminal and a text editor. One command builds the <code>openflange</code> binary of release v0.0.1 and puts it in your Go bin directory:",
+      "calloutTitle": "v0.0.1 is experimental",
+      "callout": "<a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">v0.0.1</a> is the first release and is experimental: the format may still change before 1.0 (<a href=\"https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md\" rel=\"noopener\">changelog</a>). Prebuilt binaries and a Homebrew formula are planned. For the latest development version, use <code>@main</code> instead of <code>@v0.0.1</code>.",
       "p2": "Check that it is on your <code>PATH</code>. The second line is what it printed on the Linux machine where this guide was checked; yours shows your own Go version and platform.",
-      "p3": "If the Go module proxy has not picked up the module yet, put <code>GOPROXY=direct</code> in front of the command. You can also clone the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a> and build it there. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it.",
+      "p3": "You can also clone the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a> and build it there. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it.",
       "p4": "The steps in this guide run inside the runner itself (Starlark), so there is no other language to install."
     },
     "validateOut": "It answers:",
@@ -151,10 +151,10 @@
   },
   "cli": {
     "title": "CLI reference",
-    "description": "The openflange command-line runner, installed from source: run, validate, inspect, test, init, search, resolve, update, serve, version and completion, with exit codes, the output contract and the protocol a pipe program sees.",
+    "description": "The openflange command-line runner, release v0.0.1: run, validate, inspect, test, init, search, resolve, update, serve, version and completion, with exit codes, the output contract and the protocol a pipe program sees.",
     "lead": "One binary, openflange, that validates, runs, serves and tests pipes and pipelines on your machine. No server, no account.",
     "callout": {
-      "title": "Installed from source; no tagged release yet",
+      "title": "Release v0.0.1, experimental",
       "body": "Install with <code>{cmd}</code> (requires Go); binaries and a Homebrew formula are planned. <code>openflange help &lt;command&gt;</code> is the reference for every flag, and <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/cli.md\" rel=\"noopener\">docs/cli.md</a> in the repository documents what scripts may rely on."
     },
     "toc": {
@@ -228,15 +228,15 @@
       ]
     },
     "perf": "The CLI starts in under 20 ms, and a test streams a million records through a three-step pipeline with bounded memory. Measured as single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux 6.12); the method, the variance and the remaining costs are in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>.",
-    "perfBatch": "Batch mode for executable and Starlark pipes is available from source and experimental: a pipe declares <code>batch: {maxItems, maxWaitMs}</code> and receives several records per call. See <a href=\"/concepts/batch/\">the batch mode concept</a>.",
+    "perfBatch": "Batch mode for executable and Starlark pipes is in v0.0.1 and experimental: a pipe declares <code>batch: {maxItems, maxWaitMs}</code> and receives several records per call. See <a href=\"/concepts/batch/\">the batch mode concept</a>.",
     "perfBench": "How throughput changes with the batch size is measured on the <a href=\"/benchmarks/batch/\">benchmark page</a>."
   },
   "sdk": {
     "title": "Go SDK",
-    "description": "The OpenFlange Go SDK: the reference implementation of the standard as importable packages — manifest validation, pipeline compilation, a bounded streaming runner, adapters and an HTTP server. Available from source; no tagged release yet.",
+    "description": "The OpenFlange Go SDK: the reference implementation of the standard as importable packages — manifest validation, pipeline compilation, a bounded streaming runner, adapters and an HTTP server. Release v0.0.1, experimental.",
     "lead": "Embed the runner in your own program. The Go SDK is the reference implementation of the standard; the openflange CLI is a thin wrapper around it.",
     "callout": {
-      "title": "In the repository; no tagged release yet",
+      "title": "Release v0.0.1, experimental",
       "body": "The module <code>github.com/openflange/openflange-go</code> is public, but no version has been tagged, so the API can still change: pin a commit. The packages and extension points are described in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/architecture.md\" rel=\"noopener\">docs/architecture.md</a>; the examples there marked <em>tested</em> are compiled and run with the test suite."
     },
     "toc": {
@@ -291,7 +291,7 @@
     },
     "until": {
       "h": "Until then: run it in your terminal",
-      "p": "This is the example the playground will open with. Here it is static text, not a live editor; the <a href=\"/quickstart/\">quickstart</a> runs it with the CLI built from source."
+      "p": "This is the example the playground will open with. Here it is static text, not a live editor; the <a href=\"/quickstart/\">quickstart</a> runs it with the CLI."
     },
     "nextTitle": "What to use meanwhile",
     "next": {
@@ -375,7 +375,7 @@
         "Order is preserved per stream. Only conversions that lose nothing are inserted automatically, and they are listed in the execution plan.",
         "When a step fails, the run fails fast and says so. Output already written is not rolled back; the final status reports `partialOutput: true`.",
         "A **window** is a meaningful group of records with a boundary. A **batch** is only a transport unit. They are never confused.",
-        "Batch mode — a declared `batch: {maxItems, maxWaitMs}` — lets the runner hand a subprocess or Starlark pipe several records at a time. It is experimental and available from source: see [Batch mode](/concepts/batch/)."
+        "Batch mode — a declared `batch: {maxItems, maxWaitMs}` — lets the runner hand a subprocess or Starlark pipe several records at a time. It is experimental and in v0.0.1: see [Batch mode](/concepts/batch/)."
       ]
     },
     "pipelines": {
@@ -443,7 +443,7 @@
         "**Batch boundaries carry no meaning.** A conformant pipe gives the same output, in the same order, however its input is cut. A sum or a rank *across* a batch is a bug. Grouping that means something is a window (`std:window`); a statistic over the whole input is `scope: dataset`.",
         "Memory stays bounded: a node holds at most twice `maxItems` items. A pipeline node or a test may only **tighten** the settings, never loosen them.",
         "Batch mode grants nothing. A pipe that sends batches to a remote service still declares `network` and `remoteData`. The examples in the repository call no network service; for an API the script has the same shape — one request per array instead of one per record.",
-        "Batch mode is **experimental** and available from source in the reference runner. It was accepted in [RFC 0003](https://openflange.org/rfcs/0003-batch-mode/); the wire format is in the CLI specification, sections [5.1](https://openflange.org/cli/v0.1/#51-batch-framing) and [5.2](https://openflange.org/cli/v0.1/#52-batch-files).",
+        "Batch mode is **experimental** and in release v0.0.1 of the reference runner. It was accepted in [RFC 0003](https://openflange.org/rfcs/0003-batch-mode/); the wire format is in the CLI specification, sections [5.1](https://openflange.org/cli/v0.1/#51-batch-framing) and [5.2](https://openflange.org/cli/v0.1/#52-batch-files).",
         "Runnable examples: [Python](/examples/batch-python/), [R](/examples/batch-r/), [Starlark](/examples/batch-starlark/) and [DuckDB with batch files](/examples/batch-file-duckdb/)."
       ],
       "bench": "How throughput changes with the batch size is measured on the [benchmark page](/benchmarks/batch/)."
@@ -469,24 +469,24 @@
       "nextTitle": "Next example",
       "io": "What goes in, what comes out",
       "needs": "Needs:",
-      "source": "Available from source: the files, README and tests are in <a href=\"{url}\" rel=\"noopener\"><code>{path}</code></a> of the openflange-go repository. Commands run from the repository root with a CLI built from the main branch; there is no tagged release yet."
+      "source": "Available in v0.0.1: the files, README and tests are in <a href=\"{url}\" rel=\"noopener\"><code>{path}</code></a> of the openflange-go repository. Commands run from the repository root."
     },
-    "fromSource": "Examples labelled “Available from source” live in the <a href=\"https://github.com/openflange/openflange-go/tree/main/examples\" rel=\"noopener\"><code>examples/</code></a> directory of the openflange-go repository, each with a README and portable tests. Their commands and output are copied from there. Clone the repository once and run every command from its root:"
+    "fromSource": "Examples labelled available live in the <a href=\"https://github.com/openflange/openflange-go/tree/main/examples\" rel=\"noopener\"><code>examples/</code></a> directory of the openflange-go repository, each with a README and portable tests. Their commands and output are copied from there. Clone the repository once and run every command from its root:"
   },
   "llms": {
     "h1": "OpenFlange for developers",
     "intro": "openflange.dev is the developer hub for OpenFlange, an open standard for data-processing steps (pipes) that connect without glue code. It has a quickstart, the reference for the `openflange` command-line runner, an overview of the Go SDK, concept explanations and small examples with real commands and output. The normative specifications are on https://openflange.org (see https://openflange.org/llms.txt).",
     "status": "Status: the openflange CLI is {cli}; the Go SDK is {sdk}. Each example below states its own status.",
     "word": {
-      "available": "available from source, no tagged release yet",
+      "available": "available in release v0.0.1 (experimental)",
       "in-development": "in development, not runnable yet",
       "planned": "planned, not built yet"
     },
     "language": "This index covers the English pages. The Russian pages are indexed at https://openflange.dev/ru/llms.txt.",
     "start": "Start here",
-    "quickstart": "install from source, write a pipe manifest, validate it, run it, connect two pipes, test and lock.",
+    "quickstart": "install v0.0.1, write a pipe manifest, validate it, run it, connect two pipes, test and lock.",
     "cli": "run, validate, inspect, test, init, search, resolve, update, serve, version, completion; exit codes; output contract; what a pipe program sees.",
-    "sdk": "packages of the reference implementation; available from source.",
+    "sdk": "packages of the reference implementation; release v0.0.1.",
     "concepts": "Concepts",
     "fixes": "fixes — {fixes}",
     "examples": "Examples",
@@ -505,7 +505,7 @@
     "optional": "Optional",
     "playground": "planned; does not exist yet.",
     "specsIndex": "Index of the specifications as Markdown",
-    "install": "Install the CLI from source (requires Go): `{cmd}`. There are no tagged releases, binaries or Homebrew formula yet; they are planned. Source, examples and tests: {repo}.",
+    "install": "Install the CLI, release v0.0.1 (experimental; requires Go 1.27): `{cmd}`. Latest development version: `@main` instead of `@v0.0.1`. Prebuilt binaries and a Homebrew formula are planned. Release notes: https://github.com/openflange/openflange-go/releases/tag/v0.0.1. Source, examples and tests: {repo}.",
     "bench": "measured throughput of batch mode by batch size, per runtime, with the machine, the versions and the method."
   },
   "examples": {
@@ -763,7 +763,7 @@
         "`maxWaitMs: 100` means no record is held back for more than 100 ms. While the script works on a batch the runner keeps collecting the next one.",
         "The script is still an ordinary Unix filter: its docstring shows how to feed it an array line without OpenFlange.",
         "`OPENFLANGE_CONFIG` carries `\"batch\": {\"maxItems\": 500, \"maxWaitMs\": 100, \"delivery\": \"lines\"}`. The framing is defined in the [CLI specification, section 5.1](https://openflange.org/cli/v0.1/#51-batch-framing); the idea is explained in [Batch mode](/concepts/batch/).",
-        "Re-run for this page with a CLI built from the main branch: the output matched the README."
+        "Re-run for this page with the v0.0.1 CLI: the output matched the README."
       ]
     },
     "batch-r": {
@@ -800,7 +800,7 @@
         "The returned list goes to the required output `email`, element by element; `emit` works as usual for the optional `rejected` output.",
         "Batch boundaries mean nothing: the tests pin `maxItems` to 1 and 3 and expect the same output.",
         "Does it make this pipe faster? A little: Starlark already runs inside the runner, so only the call overhead goes away. Batch mode is really for pipes that live in another process — see the [Python](/examples/batch-python/), [R](/examples/batch-r/) and [DuckDB](/examples/batch-file-duckdb/) examples.",
-        "No permissions are needed: nothing leaves the runner. Re-run for this page with a CLI built from the main branch: the output matched the README."
+        "No permissions are needed: nothing leaves the runner. Re-run for this page with the v0.0.1 CLI: the output matched the README."
       ]
     },
     "batch-file-duckdb": {
@@ -944,7 +944,7 @@
         "The machine, the versions of the runtimes and the commit that was measured."
       ],
       "reproduce": "The steps to reproduce the run will be in <a href=\"{readme}\" rel=\"noopener\">benchmarks/batch/README.md</a> of the repository.",
-      "meanwhile": "Batch mode itself is available from source: see <a href=\"/concepts/batch/\">the concept</a> and the <a href=\"/examples/batch-python/\">Python example</a>."
+      "meanwhile": "Batch mode itself is in release v0.0.1: see <a href=\"/concepts/batch/\">the concept</a> and the <a href=\"/examples/batch-python/\">Python example</a>."
     }
   },
   "std": {
@@ -1244,11 +1244,11 @@
       "p2": "OpenFlange makes each step a <em>pipe</em>. {gloss} One short file connects the pipes and one command runs them. The same files run on your laptop, from cron, in CI, or inside any tool that speaks the standard.",
       "p3": "What you build here: a CSV of orders goes in; customer names are cleaned, bad rows are set aside together with the reason, paid orders are totalled per customer; a CSV comes out. Seven of the eight steps are <a href=\"{std}\">standard pipes</a> that ship with the runner. The eighth is fifteen lines of Starlark that you write.",
       "calloutTitle": "What ran, and where",
-      "callout": "Every command in steps 1 to 4 was run with <code>{version}</code>, built from the <code>main</code> branch of openflange-go, and its output is pasted as it came out; only the durations change from run to run. The CLI is available from source — there is no tagged release yet. Steps 5 to 7 say plainly what was not run."
+      "callout": "Every command in steps 1 to 4 was run with <code>{version}</code> and its output is pasted as it came out; only the durations change from run to run. Steps 5 to 7 say plainly what was not run."
     },
     "files": {
-      "install": "You need the <code>openflange</code> command. It is installed from source and needs Go (<a href=\"/quickstart/#install\">details in the quickstart</a>):",
-      "p1": "The example is not in the openflange-go repository yet, so create the files from this page. Make an empty directory and lay it out like this:",
+      "install": "You need the <code>openflange</code> command, release v0.0.1, which needs Go (<a href=\"/quickstart/#install\">details in the quickstart</a>):",
+      "p1": "The example is <a href=\"{url}\" rel=\"noopener\"><code>examples/etl-csv</code></a> in the openflange-go repository: clone it and run the commands from that directory, or create the files from this page. Lay out an empty directory like this:",
       "input": "The input has the usual problems: a name with spaces and capitals, an amount that is not a whole number, a missing customer, a date in another format, and a refunded order that must not be counted.",
       "pipeline": "The pipeline. Each node names a pipe and says which output it reads from. Nothing else connects them.",
       "diagramTitle": "The orders ETL pipeline: eight pipes in a row, with rejected rows leaving after validation",
@@ -1300,7 +1300,7 @@
       "p1": "The aggregate above keeps the paid orders in memory until the input ends: <code>std:window</code> grouped by customer, with at most 1,000,000 orders per customer and 10,000 customers. That is right for a file of this kind and wrong for a hundred million rows.",
       "p2": "For real volumes the aggregate belongs in a database or in R, and that is a change to two nodes, not to the job. Replace <code>group</code> and <code>total</code> with one node that runs a <code>GROUP BY</code>. The repository has such pipes: <a href=\"/examples/duckdb-sql/\">a DuckDB SQL query as a pipe</a> and <a href=\"/examples/r-summary/\">an R script as a pipe</a>. Cleaning, validation, the lockfile and the tests keep their shape.",
       "calloutTitle": "Not run for this page",
-      "callout": "The machine this page was verified on has neither DuckDB nor R installed. The DuckDB and R variants of the aggregate were therefore <strong>not run</strong> here, and no output is shown for them. The aggregate in steps 1 to 4 is the one that ran."
+      "callout": "The DuckDB and R variants of the aggregate were not run for this example, and no output is shown for them. The aggregate in steps 1 to 4 is the one that ran."
     },
     "batch": {
       "p1": "Every step of this pipeline runs inside the runner, so there is nothing to batch. That changes when a step lives in another process — an R or Python script, a database command-line tool, a call to a paid API — and a round trip per record becomes the cost.",
@@ -1313,7 +1313,7 @@
       "p1": "<strong>OpenFlange is not a scheduler.</strong> It has no clock, no queue and no retry policy. A run starts when something calls the command and ends with an exit status: 0 completed, 1 failed, 2 nothing ran. Run it from cron, CI or your orchestrator.",
       "p2": "Two illustrations of calling the CLI follow. They are not part of the example and were not run for this page; the paths and names are placeholders.",
       "cron": "cron (illustration)",
-      "p3": "The same in GitHub Actions. There are no tagged releases, so the install step builds the <code>main</code> branch from source:",
+      "p3": "The same in GitHub Actions, pinned to release v0.0.1:",
       "actions": ".github/workflows/orders-etl.yml (illustration)"
     },
     "not": {
@@ -1386,7 +1386,7 @@
       "more": "Where to read more"
     },
     "definition": {
-      "status": "Status: draft v0.1, experimental; the format may still change. The reference runner (the `openflange` command, written in Go), the standard library of {stdCount} pipes, lockfiles, portable tests and batch mode are available from source: `{install}`. There are no tagged releases and no binary downloads yet. A visual designer and a hosted registry are not available yet.",
+      "status": "Status: draft v0.1, experimental; the format may still change. The reference runner (the `openflange` command, written in Go), the standard library of {stdCount} pipes, lockfiles, portable tests and batch mode are in release v0.0.1 (experimental): `{install}`. There are no prebuilt binaries yet. A visual designer and a hosted registry are not available yet.",
       "vocabularyIntro": "The words used below:",
       "vocabulary": [
         "**Pipe**: one data-processing step with named input ports, named output ports and parameters. It is described by a manifest file, `OPENFLANGE.md`.",
@@ -1414,18 +1414,19 @@
         "**The user needs ready-made connectors.** There is no catalogue of hundreds of connectors. The standard library reads and writes NDJSON files, standard input and output, and fetches NDJSON with one HTTP GET. Anything else (Parquet, a database, an API with paging, cloud storage) is a custom pipe.",
         "**A tiny one-off will do.** One `jq`, `awk` or ten lines of Python that nobody will run twice does not need a manifest, a pipeline file and a test. Say so and write the script.",
         "**The data does not fit one machine.** The runner is one process on one machine. Record-by-record steps use bounded memory; grouping and sorting hold their group or the whole input in memory.",
-        "**The user needs a stable, released product.** This is a draft, v0.1, installed from source."
+        "**The user needs a stable, released product.** This is a draft, v0.1, with one experimental release (v0.0.1)."
       ],
-      "honest": "If you choose it, tell the user that it is an experimental draft and that the runner is installed from source with Go."
+      "honest": "If you choose it, tell the user that it is an experimental draft and that the runner is release v0.0.1, installed with Go."
     },
     "install": {
       "prereq": "Prerequisites: the Go toolchain, version 1.27 or newer (the runner's `go.mod` says `go 1.27`), and network access to fetch the module. Nothing else is needed for the standard pipes and for Starlark pipes: they run inside the runner. A pipe written in Python, Node or R needs that interpreter on `PATH`.",
       "path": "The binary is written to `$(go env GOPATH)/bin` (usually `~/go/bin`); put that directory on `PATH`. Check the installation and the version:",
       "capabilities": "`openflange version --capabilities` also lists the specification versions, the languages found on this machine and the standard pipes of this runner. `openflange help` and `openflange help <command>` print the commands and flags.",
       "notes": [
-        "There are no tagged releases: `@main` installs whatever is on the main branch today. For a fixed version put a commit hash after the `@`.",
-        "If the Go module proxy has not picked up the module yet, put `GOPROXY=direct` in front of the command.",
-        "Without Go there is no way to install the runner today: no binaries, no Homebrew formula, no container image, no npm or pip package."
+        "`@v0.0.1` installs the first tagged release, which is experimental. `@main` installs the latest development version instead.",
+        "Release notes: https://github.com/openflange/openflange-go/releases/tag/v0.0.1. Changelog: https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md.",
+        "Without Go there is no way to install the runner today: no binaries, no Homebrew formula, no container image, no npm or pip package.",
+        "Claude Code users can install the OpenFlange skills instead of pasting this guide: `/plugin marketplace add openflange/ai-plugin`, then `/plugin install openflange@openflange` (https://github.com/openflange/ai-plugin; its README has an AGENTS.md snippet and a Cursor rule for other agents). The install commands come from Claude Code's documentation and the plugin passes `claude plugin validate`; the install has not yet been run end to end."
       ]
     },
     "files": {
@@ -1915,7 +1916,7 @@
     },
     "llms": {
       "h": "Recipes",
-      "intro": "Task-shaped pages. Each prints every file in full, the exact commands and the recorded output of a real run (CLI built from source; the commit is on the page).",
+      "intro": "Task-shaped pages. Each prints every file in full, the exact commands and the recorded output of a real run (the CLI version and commit are on the page).",
       "index": "All recipes on one page, with what each one needs."
     },
     "needs": {
@@ -1925,7 +1926,7 @@
     "detail": {
       "problemGloss": "A pipe is a data-processing step with declared inputs and outputs; a pipeline connects pipes.",
       "needH": "What you need",
-      "needCli": "The <code>openflange</code> command, built from source (there are no tagged releases yet):",
+      "needCli": "The <code>openflange</code> command, release v0.0.1:",
       "needDir": "An empty directory. Create the files below in it under exactly these names and run every command from that directory.",
       "needNothing": "Nothing else: every step of this recipe runs inside the runner. No network, no account, no key.",
       "needOffline": "No account and no key. Nothing leaves your machine.",
@@ -2283,7 +2284,7 @@
       "agents": "Can an AI agent build pipelines with it?"
     },
     "a": {
-      "install": "From source, with Go {go} or later: <code>{install}</code>. There are no tagged releases, binaries or package-manager installs yet. The <a href=\"{quickstart}\">quickstart</a> takes you from install to a running pipeline.",
+      "install": "With Go {go} or later: <code>{install}</code> installs release v0.0.1, which is experimental (<a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">release notes</a>). Prebuilt binaries and package-manager installs are planned. The <a href=\"{quickstart}\">quickstart</a> takes you from install to a running pipeline.",
       "languages": "Any. An <code>executable</code> pipe runs any program that reads and writes JSON lines; a <code>script</code> pipe runs a file in Starlark (in-process), R, Python or Node; an <code>http</code> pipe calls a service; an <code>expression</code> pipe is one Starlark expression; and a <code>pipeline</code> pipe is made of other pipes. See <a href=\"{manifest}\">The manifest</a>.",
       "test": "Put portable test files in <code>tests/*.test.yaml</code> next to the pipe: inputs, parameters and expected outputs, as data. <code>openflange test</code> runs them, and any conformant runner can run the same files. Every recipe on this site ends with one.",
       "scheduler": "No. OpenFlange describes and runs data-processing steps; it does not schedule them, retry them on a timetable or keep run history. Run <code>openflange run</code> from cron, CI or the orchestrator you already have. The <a href=\"{etl}\">ETL guide</a> shows a cron line and a GitHub Actions job.",

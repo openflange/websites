@@ -24,8 +24,17 @@ const prefix = locale === 'ru' ? '/ru' : '';
         ? <li><a href={`${GITHUB_URL}/ai-plugin`} rel="noopener" data-agent-skills>{t('agents.skills')}</a></li>
         : <li class="muted" data-agent-skills-pending>{t('agents.skillsPending')}</li>}
     </ul>
+    {skillsStatus === 'available' && (
+      <div class="agents-install" data-agent-skills-install>
+        <p set:html={t('agents.skillsInstall')} />
+        <p set:html={t('agents.skillsOther')} />
+        <p class="muted" set:html={t('agents.skillsValidated')} />
+      </div>
+    )}
   </div>
 </section>
 <style>
+  .agents-install { margin-top: 1.25rem; max-width: var(--measure); }
+  .agents-install p { margin: 0.4rem 0; overflow-wrap: anywhere; }
   .link-row { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
 </style>

@@ -1,11 +1,13 @@
 // The /etl/ walkthrough: structure only. Prose is in the site dictionary under `etl`.
-// The example itself lives outside the site, in websites/examples-pending/etl/ (the hand-over to openflange-go, where it
-// becomes examples/etl/). Its files and the real output of every command below are recorded in src/data/etl.json by
+// The example is examples/etl-csv/ of openflange-go (release v0.0.1); a byte-identical snapshot is vendored in
+// sites/dev/vendor/etl-csv/. Its files and the real output of every command below are recorded in src/data/etl.json by
 // scripts/etl-run.mjs, so the site build needs neither Go nor the binary. test/etl.test.mjs checks that the record is
 // byte-identical to the files and, when OPENFLANGE_BIN is set, re-runs the commands.
 import record from '../data/etl.json' with { type: 'json' };
 
-export const ETL_EXAMPLE_DIR = '../../examples-pending/etl'; // relative to sites/dev
+export const ETL_EXAMPLE_DIR = 'vendor/etl-csv'; // relative to sites/dev
+export const ETL_EXAMPLE_PATH = 'examples/etl-csv';
+export const ETL_EXAMPLE_URL = 'https://github.com/openflange/openflange-go/tree/v0.0.1/examples/etl-csv';
 export const GO_REPO = 'https://github.com/openflange/openflange-go';
 export const RFC_BATCH = 'https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md';
 
@@ -48,7 +50,7 @@ export const stable = (s) => s.replace(/\b\d+(?:\.\d+)?(?:ns|µs|ms|s)\b/g, '<t>
 export const STD_NODES = [['decode', 'csv-decode'], ['clean', 'map'], ['check', 'validate-schema'], ['typed', 'cast'], ['paid', 'filter'], ['group', 'window'], ['encode', 'csv-encode']];
 
 // Illustrations of calling the CLI from a scheduler. Not part of the example and not run by the tests.
-export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@main';
+export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1';
 export const CRON = `# crontab -e: every night at 02:15. A crontab entry is one line.
 PATH=/usr/local/bin:/usr/bin:/bin:/home/etl/go/bin
 ETL=/srv/orders-etl

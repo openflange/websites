@@ -155,8 +155,8 @@ test('faq: every question is on the page, and the FAQPage JSON-LD is exactly the
 
 test('faq: the status it states matches the availability file and the specification repository', () => {
   const availability = json(path.resolve(site, '../dev/src/data/availability.json')).tools;
-  assert.equal(availability.cli.label, 'available-from-source', 'FAQ says the runner is available from source only');
-  assert.equal(availability.releases.status, 'planned', 'FAQ says there are no tagged releases');
+  assert.equal(availability.cli.label, 'release-v001', 'FAQ says the runner is release v0.0.1');
+  assert.equal(availability.releases.status, 'planned', 'FAQ says prebuilt binaries are planned');
   assert.equal(availability.registry.status, 'in-development', 'FAQ says the public directory is in development');
   const std = path.join(SPEC_DIR, 'std/0.1');
   if (fs.existsSync(std)) {
@@ -217,7 +217,7 @@ test('compare: summary table with a caption, the limits of OpenFlange, the revie
     for (const tool of TOOLS) assert.ok(text(table).includes(text(d.tools[tool.key].row.choose)), `${tool.key}: "choose it for" cell`);
     const limits = text(slice(html, 'data-limits', '</ul>'));
     for (const re of locale === 'en'
-      ? [/Draft v0\.1, experimental/, /One implementation/, /No scheduler/, /No warehouse/, /28 pipes/, /no tagged releases/]
+      ? [/Draft v0\.1, experimental/, /One implementation/, /No scheduler/, /No warehouse/, /28 pipes/, /v0\.0\.1, is experimental/]
       : [/Черновик v0\.1, экспериментально/, /Одна реализация/, /Не планировщик/, /Не хранилище/, /28 пайпов/]) assert.match(limits, re);
     assert.equal(REVIEWED, '2026-12-03');
     assert.ok(slice(html, 'data-reviewed', '</p>').includes(`<time datetime="${REVIEWED}">`), `${locale}: last reviewed date`);

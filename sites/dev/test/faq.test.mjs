@@ -37,7 +37,7 @@ test('dev /faq/: questions in order, shared definition, real install command, li
     assert.deepEqual(sections.map((m) => m[1]), IDS);
     const byId = Object.fromEntries(sections.map((m) => [m[1], m[3]]));
     assert.equal(text(byId.what), ui(lang).brand.definition);
-    assert.ok(text(byId.install).includes('go install github.com/openflange/openflange-go/cmd/openflange@main'));
+    assert.ok(text(byId.install).includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'));
     for (const href of [...html.matchAll(/data-faq-a[^>]*>[\s\S]*?<\/p>/g)].flatMap((m) => [...m[0].matchAll(/href="(\/[^"#]*)"/g)].map((x) => x[1]))) {
       const file = href.endsWith('/') ? `${href.slice(1)}index.html` : href.slice(1);
       assert.ok(fs.existsSync(path.join(out, file)), `${rel}: ${href} exists`);

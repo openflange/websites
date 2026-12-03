@@ -3,15 +3,15 @@
   "recorded": "2026-12-03",
   "runner": {
     "repository": "https://github.com/openflange/openflange-go",
-    "commit": "e332062d196e1083e9d6ff2c767dae92c2d82ad0",
+    "commit": "11cf8cc5378d70858724b16aa937d7f3b98c085d",
     "dirty": false,
-    "version": "openflange 0.1.0 (go1.27.1 linux/amd64)"
+    "version": "openflange 0.0.1 (go1.27.1 linux/amd64)"
   },
   "steps": {
     "version": {
       "command": "openflange version",
       "exit": 0,
-      "output": "openflange 0.1.0 (go1.27.1 linux/amd64)\n"
+      "output": "openflange 0.0.1 (go1.27.1 linux/amd64)\n"
     },
     "init": {
       "command": "openflange init ./pipes/shout",
@@ -25,7 +25,7 @@
     "init-run": {
       "command": "printf '\"hello\"\\n' | openflange run ./pipes/shout",
       "exit": 0,
-      "output": "\"HELLO\"\ncompleted in 138µs — text: 1 record\n"
+      "output": "\"HELLO\"\ncompleted in 209µs — text: 1 record\n"
     },
     "inspect": {
       "command": "openflange inspect std:validate-schema",
@@ -45,12 +45,12 @@
     "test": {
       "command": "openflange test .",
       "exit": 0,
-      "output": "tests/signups-etl.test.yaml\n  ok    cleans, validates and casts\n  ok    without a rejected consumer an invalid row fails the run\nok 2 tests passed in 1 file (11ms)\n"
+      "output": "tests/signups-etl.test.yaml\n  ok    cleans, validates and casts\n  ok    without a rejected consumer an invalid row fails the run\nok 2 tests passed in 1 file (8ms)\n"
     },
     "run": {
       "command": "openflange run . --input csv=signups.csv --output clean=clean.ndjson --output rejected=rejected.ndjson",
       "exit": 0,
-      "output": "completed in 448µs — clean: 2 records, rejected: 2 records\n",
+      "output": "completed in 551µs — clean: 2 records, rejected: 2 records\n",
       "files": {
         "clean.ndjson": "{\"email\":\"ada@example.com\",\"country\":\"GB\",\"age\":36}\n{\"email\":\"carol@example.net\",\"country\":\"DE\",\"age\":29}\n",
         "rejected.ndjson": "{\"item\":{\"email\":\"bob@example.org\",\"country\":\"US\",\"age\":\"abc\"},\"errors\":[{\"path\":\"/age\",\"message\":\"'abc' does not match pattern '^[0-9]+$'\"}]}\n{\"item\":{\"email\":\"not-an-email\",\"country\":\"FR\",\"age\":\"41\"},\"errors\":[{\"path\":\"/email\",\"message\":\"'not-an-email' does not match pattern '^[^@ ]+@[^@ ]+$'\"}]}\n"
@@ -67,27 +67,27 @@
     "locked": {
       "command": "openflange run . --locked --input csv=signups.csv --output clean=- --output rejected=rejected.ndjson",
       "exit": 0,
-      "output": "{\"email\":\"ada@example.com\",\"country\":\"GB\",\"age\":36}\n{\"email\":\"carol@example.net\",\"country\":\"DE\",\"age\":29}\ncompleted in 398µs — clean: 2 records, rejected: 2 records\n"
+      "output": "{\"email\":\"ada@example.com\",\"country\":\"GB\",\"age\":36}\n{\"email\":\"carol@example.net\",\"country\":\"DE\",\"age\":29}\ncompleted in 4ms — clean: 2 records, rejected: 2 records\n"
     },
     "window-frames": {
       "command": "printf '{\"value\":%s}\\n' 10 20 30 | openflange run std:window --param size=2",
       "exit": 0,
-      "output": "{\"window\":{\"index\":0,\"partition\":null,\"start\":0,\"end\":1,\"final\":false,\"partial\":false},\"items\":[{\"value\":10},{\"value\":20}]}\n{\"window\":{\"index\":1,\"partition\":null,\"start\":2,\"end\":2,\"final\":true,\"partial\":true},\"items\":[{\"value\":30}]}\ncompleted in 452µs — out: 2 windows\n"
+      "output": "{\"window\":{\"index\":0,\"partition\":null,\"start\":0,\"end\":1,\"final\":false,\"partial\":false},\"items\":[{\"value\":10},{\"value\":20}]}\n{\"window\":{\"index\":1,\"partition\":null,\"start\":2,\"end\":2,\"final\":true,\"partial\":true},\"items\":[{\"value\":30}]}\ncompleted in 355µs — out: 2 windows\n"
     },
     "window-test": {
       "command": "openflange test . ./pipes/window-mean",
       "exit": 0,
-      "output": "tests/signups-etl.test.yaml\n  ok    cleans, validates and casts\n  ok    without a rejected consumer an invalid row fails the run\npipes/window-mean/tests/window-mean.test.yaml\n  ok    mean of one frame\nok 3 tests passed in 2 files (11ms)\n"
+      "output": "tests/signups-etl.test.yaml\n  ok    cleans, validates and casts\n  ok    without a rejected consumer an invalid row fails the run\npipes/window-mean/tests/window-mean.test.yaml\n  ok    mean of one frame\nok 3 tests passed in 2 files (9ms)\n"
     },
     "window-run": {
       "command": "printf '{\"value\":%s}\\n' 10 20 30 40 55 | openflange run ./moving-average.yaml",
       "exit": 0,
-      "output": "{\"end\":2,\"mean\":20}\n{\"end\":3,\"mean\":30}\n{\"end\":4,\"mean\":41.666666666666664}\ncompleted in 520µs — means: 3 records\n"
+      "output": "{\"end\":2,\"mean\":20}\n{\"end\":3,\"mean\":30}\n{\"end\":4,\"mean\":41.666666666666664}\ncompleted in 2ms — means: 3 records\n"
     },
     "window-param": {
       "command": "printf '{\"value\":%s}\\n' 10 20 30 40 55 | openflange run ./moving-average.yaml --param size=2",
       "exit": 0,
-      "output": "{\"end\":1,\"mean\":15}\n{\"end\":2,\"mean\":25}\n{\"end\":3,\"mean\":35}\n{\"end\":4,\"mean\":47.5}\ncompleted in 537µs — means: 4 records\n"
+      "output": "{\"end\":1,\"mean\":15}\n{\"end\":2,\"mean\":25}\n{\"end\":3,\"mean\":35}\n{\"end\":4,\"mean\":47.5}\ncompleted in 404µs — means: 4 records\n"
     },
     "python-denied": {
       "command": "printf '{\"country\":\"%s\"}\\n' GB DE GB | openflange run ./pipes/count-by-country",
@@ -97,22 +97,22 @@
     "python-granted": {
       "command": "printf '{\"country\":\"%s\"}\\n' GB DE GB | openflange run ./pipes/count-by-country --grant subprocess",
       "exit": 0,
-      "output": "{\"country\": \"DE\", \"count\": 1}\n{\"country\": \"GB\", \"count\": 2}\ncompleted in 28ms — counts: 2 records\n"
+      "output": "{\"country\": \"DE\", \"count\": 1}\n{\"country\": \"GB\", \"count\": 2}\ncompleted in 22ms — counts: 2 records\n"
     },
     "python-node": {
       "command": "printf '{\"country\":\"%s\"}\\n' GB DE GB | openflange run ./count.yaml",
       "exit": 0,
-      "output": "{\"country\": \"DE\", \"count\": 1}\n{\"country\": \"GB\", \"count\": 2}\ncompleted in 45ms — counts: 2 records\n"
+      "output": "{\"country\": \"DE\", \"count\": 1}\n{\"country\": \"GB\", \"count\": 2}\ncompleted in 22ms — counts: 2 records\n"
     },
     "python-test": {
       "command": "openflange test ./pipes/count-by-country",
       "exit": 0,
-      "output": "pipes/count-by-country/tests/count-by-country.test.yaml\n  ok    counts and sorts\nok 1 test passed in 1 file (30ms)\n"
+      "output": "pipes/count-by-country/tests/count-by-country.test.yaml\n  ok    counts and sorts\nok 1 test passed in 1 file (25ms)\n"
     },
     "batch-run": {
       "command": "printf '{\"email\":\"%s\"}\\n' ada@example.com carol@example.net | openflange run ./pipes/email-domain --grant subprocess",
       "exit": 0,
-      "output": "{\"email\": \"ada@example.com\", \"domain\": \"example.com\"}\n{\"email\": \"carol@example.net\", \"domain\": \"example.net\"}\ncompleted in 31ms — records: 2 records\n"
+      "output": "{\"email\": \"ada@example.com\", \"domain\": \"example.com\"}\n{\"email\": \"carol@example.net\", \"domain\": \"example.net\"}\ncompleted in 23ms — records: 2 records\n"
     },
     "ref-port": {
       "command": "openflange validate .",
@@ -162,7 +162,7 @@
     "permission-fixed": {
       "command": "printf '{\"a\":1}\\n' | openflange run std:file-sink --param path=out.ndjson --grant filesystem.write=out.ndjson",
       "exit": 0,
-      "output": "completed in 513µs\n",
+      "output": "completed in 3ms\n",
       "files": {
         "out.ndjson": "{\"a\":1}\n"
       }
@@ -175,7 +175,7 @@
     "lock-drift": {
       "command": "openflange run . --locked --input csv=signups.csv --output clean=- --output rejected=rejected.ndjson",
       "exit": 2,
-      "output": "E_LOCK: reference \"./\" does not match openflange.lock.yaml: /work/signups-etl/OPENFLANGE.md now hashes to sha256-4df4baa1acb5…, the lockfile has sha256-c744e64b7498…\n  hint: run `openflange update ./` if the change is intended\n"
+      "output": "E_LOCK: reference \"./\" does not match openflange.lock.yaml: ./OPENFLANGE.md now hashes to sha256-4df4baa1acb5…, the lockfile has sha256-c744e64b7498…\n  hint: run `openflange update ./` if the change is intended\n"
     },
     "lock-drift-fixed": {
       "command": "openflange update ./",
@@ -185,22 +185,22 @@
     "runtime-rejected": {
       "command": "openflange run . --input csv=signups.csv",
       "exit": 1,
-      "output": "E_RUNTIME: item 2 does not match the schema: /age: 'abc' does not match pattern '^[0-9]+$' (node check)\n  hint: connect the output `rejected` to receive invalid items as data instead of failing\nfailed in 893µs — clean: 0 records\n"
+      "output": "E_RUNTIME: item 2 does not match the schema: /age: 'abc' does not match pattern '^[0-9]+$' (node check)\n  hint: connect the output `rejected` to receive invalid items as data instead of failing\nfailed in 528µs — clean: 0 records\n"
     },
     "runtime-key": {
       "command": "openflange run . --input csv=signups.csv --output clean=- --output rejected=rejected.ndjson",
       "exit": 1,
-      "output": "E_RUNTIME: item 1: key \"e-mail\" not in dict (node clean)\nfailed in 216µs — clean: 0 records, rejected: 0 records\n"
+      "output": "E_RUNTIME: item 1: key \"e-mail\" not in dict (node clean)\nfailed in 248µs — clean: 0 records, rejected: 0 records\n"
     },
     "format-csv": {
       "command": "printf 'email,country,age\\nada@example.com,GB\\n' | openflange run . --output clean=- --output rejected=rejected.ndjson",
       "exit": 1,
-      "output": "E_FORMAT: CSV row 2 has 2 fields, expected 3 (node decode)\nfailed in 224µs — clean: 0 records, rejected: 0 records\n"
+      "output": "E_FORMAT: CSV row 2 has 2 fields, expected 3 (node decode)\nfailed in 257µs — clean: 0 records, rejected: 0 records\n"
     },
     "format-ndjson": {
       "command": "printf '{\"a\":1}\\n\\n{\"a\":2}\\n' | openflange run std:filter --param expr='item[\"a\"] > 1'",
       "exit": 1,
-      "output": "E_FORMAT: NDJSON line 2: blank lines are not allowed (node filter)\nfailed in 385µs — out: 0 records\n"
+      "output": "E_FORMAT: NDJSON line 2: blank lines are not allowed (node filter)\nfailed in 155µs — out: 0 records\n"
     },
     "usage-ports": {
       "command": "printf '{\"a\":1}\\n' | openflange run std:split --param expr='item[\"a\"] > 1'",

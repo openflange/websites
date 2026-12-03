@@ -17,6 +17,7 @@ import { EXAMPLES, LADDER, REPO, INSTALL, bySlug, localizeExample } from '../../
 import { CONCEPTS, localizeConcept } from '../../content/concepts.mjs';
 import * as etl from '../../content/etl.mjs';
 import { stdAvailable } from '../../lib/std-dir.mjs';
+import AgentsSection from '@openflange/ui/components/AgentsSection.astro';
 
 const { t, l } = useSite(Astro);
 const ui = useUi(Astro);
@@ -155,6 +156,8 @@ const designer = tool('datatug-designer');
       </div>
     </div>
   </section>
+
+  <AgentsSection soft skillsStatus={tool('agent-skills')} />
 
   <section class="section section--tight" aria-labelledby="st-h">
     <div class="container">
