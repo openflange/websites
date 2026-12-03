@@ -77,6 +77,26 @@ for (const [site, base] of Object.entries(SITES)) {
     expect(r.status === 301, `status ${r.status}`);
     expect(r.headers.get('location') === `${base}/ru/check-live/?q=1`, `location: ${r.headers.get('location')}`);
   });
+  await check(site, 'every page in the sitemap is served as text/html with status 200', async () => {
+    // Regression: a `/schemas/*` header rule once re-typed the HTML page /schemas/ as application/schema+json.
+    const xml = (await get(`${base}/sitemap-0.xml`)).text;
+    const urls = [...new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]))];
+    expect(urls.length > 5, `only ${urls.length} URLs in the sitemap`);
+    const bad = [];
+    let next = 0;
+    await Promise.all(Array.from({ length: 8 }, async () => {
+      while (next < urls.length) {
+        const url = urls[next++];
+        try {
+          const r = await fetch(url, { method: 'HEAD', redirect: 'manual', headers: UA });
+          const type = r.headers.get('content-type') ?? '';
+          if (r.status !== 200 || !/^text\/html\b/i.test(type)) bad.push(`${url.replace(base, '')} -> ${r.status} ${type}`);
+        } catch (e) { bad.push(`${url.replace(base, '')} -> ${e.message}`); }
+      }
+    }));
+    expect(bad.length === 0, `${bad.length} of ${urls.length}: ${bad.slice(0, 6).join('; ')}`);
+    return `${urls.length} pages`;
+  });
   await check(site, 'no cross-site redirect', async () => {
     const r = await get(`${base}/`);
     expect(!header(r, 'location'), `location: ${header(r, 'location')}`);
@@ -101,6 +121,14 @@ await check('org', 'every spec identifier resolves; no-slash form reaches the pa
     expect(followed.status === 200, `/${id}/v0.1 followed: ${followed.status}`);
     const ru = await get(`${ORG}/ru/${id}/v0.1/`);
     expect(ru.status === 200 && ru.text.includes(`<link rel="canonical" href="${ORG}/ru/${id}/v0.1/"`), `/ru/${id}/v0.1/`);
+  }
+});
+await check('org', 'schema index pages are HTML (the schema header rule applies to the .json files only)', async () => {
+  for (const p of ['/schemas/', '/ru/schemas/']) {
+    const r = await get(ORG + p);
+    expect(r.status === 200, `${p} status ${r.status}`);
+    expect(/^text\/html\b/i.test(header(r, 'content-type')), `${p} content-type ${header(r, 'content-type')}`);
+    expect(/<html lang="(en|ru)"/.test(r.text) && r.text.includes('.schema.json'), `${p} body`);
   }
 });
 await check('org', 'raw Markdown: text/markdown utf-8 with CORS', async () => {

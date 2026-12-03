@@ -14,7 +14,7 @@
     "build:org": "pnpm --filter @openflange/site-org build",
     "build:dev": "pnpm --filter @openflange/site-dev build",
     "build:com": "pnpm --filter @openflange/site-com build",
-    "test": "node --test packages/ui/test/*.test.mjs && pnpm -r --workspace-concurrency=1 --filter './sites/*' test",
+    "test": "node --test packages/ui/test/*.test.mjs scripts/*.test.mjs && pnpm -r --workspace-concurrency=1 --filter './sites/*' test",
     "test:e2e": "playwright test",
     "screenshots": "node scripts/screenshots.mjs",
     "lighthouse": "node scripts/lighthouse.mjs"

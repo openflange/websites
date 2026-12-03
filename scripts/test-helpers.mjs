@@ -107,3 +107,44 @@ export async function withPagefindLang(out, lang, fn) {
   globalThis.document = { querySelector: () => ({ getAttribute: () => lang }), currentScript: null };
   try { return await withPagefind(out, fn); } finally { if (had) globalThis.document = prev; else delete globalThis.document; }
 }
+
+/**
+ * Parse a built `_headers` file into [{ pattern, headers: {name: value} }] (Cloudflare static-assets syntax:
+ * an unindented URL pattern followed by indented `Name: value` lines; `*` is a greedy splat, `:name` one segment).
+ */
+export function headerRules(out) {
+  const rules = [];
+  let cur = null;
+  for (const line of read(out, '_headers').split('\n')) {
+    if (!line.trim() || line.trim().startsWith('#')) continue;
+    if (!/^\s/.test(line)) { cur = { pattern: line.trim(), headers: {} }; rules.push(cur); continue; }
+    const m = /^\s+([^:]+):\s*(.*)$/.exec(line);
+    if (m && cur) cur.headers[m[1].toLowerCase()] = m[2];
+  }
+  return rules;
+}
+export const headerPatternToRegExp = (pattern) => new RegExp('^' + pattern.split(/(\*|:[A-Za-z_]\w*)/).map((part) =>
+  (part === '*' ? '.*' : /^:[A-Za-z_]/.test(part) ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
+/** Headers the hosting applies to a URL path: every matching rule, later rules adding to earlier ones. */
+export function headersFor(rules, urlPath) {
+  const applied = {};
+  for (const r of rules) if (headerPatternToRegExp(r.pattern).test(urlPath)) Object.assign(applied, r.headers);
+  return applied;
+}
+/**
+ * Every HTML page of a build, under each URL form the hosting serves it at, that a `_headers` rule would re-type
+ * (a Content-Type other than text/html) — e.g. `/schemas/*` re-typing the index page /schemas/. Must be empty.
+ */
+export function retypedHtmlPages(out) {
+  const rules = headerRules(out);
+  const bad = [];
+  for (const rel of htmlFiles(out)) {
+    const p = '/' + rel.split(path.sep).join('/');
+    const forms = p.endsWith('/index.html') ? [p.slice(0, -'index.html'.length), p.slice(0, -'/index.html'.length) || '/', p] : [p, p.replace(/\.html$/, '')];
+    for (const url of new Set(forms)) {
+      const type = headersFor(rules, url)['content-type'];
+      if (type && !/^text\/html\b/i.test(type)) bad.push(`${url} -> ${type}`);
+    }
+  }
+  return bad;
+}

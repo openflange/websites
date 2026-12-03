@@ -94,12 +94,16 @@ Checked by `node scripts/check-live.mjs` (read-only requests to the production d
 - `_headers` (generated into each `dist`): `/_astro/*` is immutable for one year (file names are content-hashed);
   HTML keeps the platform default (`max-age=0, must-revalidate`); `index.json`, `index.ndjson`, `/pagefind/*`,
   `/schemas/*`, `/llms*.txt` and raw Markdown are cached for five minutes.
-- CORS `Access-Control-Allow-Origin: *` on: org `/schemas/*`, `/<name>/<version>.md`, `/llms.txt`, `/ru/llms.txt`,
+- CORS `Access-Control-Allow-Origin: *` on: org `/schemas/*.json`, `/<name>/<version>.md`, `/llms.txt`, `/ru/llms.txt`,
   `/llms-full.txt`; dev `/llms.txt`, `/ru/llms.txt`; com `/index.json`, `/index.ndjson`, `/pagefind/*`, `/llms.txt`,
   `/ru/llms.txt`.
-- Content types set in `_headers`: `/schemas/*` → `application/schema+json`; `/<name>/<version>.md` →
+- Content types set in `_headers`: `/schemas/*.json` → `application/schema+json`; `/<name>/<version>.md` →
   `text/markdown; charset=utf-8`; `/llms*.txt` → `text/plain; charset=utf-8`; `/index.ndjson` →
   `application/x-ndjson` (the platform sends no type for that extension otherwise).
+- A rule that sets `Content-Type` must name a file extension or an exact file. `/schemas/*` once re-typed the HTML
+  index page `/schemas/` as `application/schema+json` and browsers showed its source; `scripts/hosting.test.mjs`
+  (part of `pnpm test`) fails on any rule that re-types an HTML page, and `check-live.mjs` requests every sitemap
+  URL and requires `text/html`.
 - `_redirects` (org only, same-domain): `/specs/<name>/<version>/` → `/<name>/<version>/` (301) and
   `/<name>/latest` → newest version (302), plus the `/ru/` equivalents.
 - Spec identifiers are URLs: `https://openflange.org/pipe/v0.1` reaches the page with a single redirect to the
