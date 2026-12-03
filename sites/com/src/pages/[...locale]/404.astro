@@ -1,5 +1,7 @@
 ---
-import Page from '../layouts/Page.astro';
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Icon from '@openflange/ui/components/Icon.astro';
 ---

@@ -58,7 +58,7 @@ function plainText(tokens) {
  * @returns {Promise<{ html: string, toc: { depth: number, id: string, text: string }[], title: string | null }>}
  */
 export async function renderMarkdown(source, options = {}) {
-  const { resolveLink, stripTitle = true, tocDepth = 3, keywords = true } = options;
+  const { resolveLink, stripTitle = true, tocDepth = 3, keywords = true, labels = { linkTo: 'Link to section: {title}', table: 'Table' } } = options;
   const highlighter = await getHighlighter();
   const slugger = new GithubSlugger();
   const toc = [];
@@ -77,7 +77,7 @@ export async function renderMarkdown(source, options = {}) {
         if (depth >= 2 && depth <= tocDepth) toc.push({ depth, id, text });
         // The page supplies the single <h1>; any further top-level heading in the body is demoted.
         if (depth === 1) { depth = 2; toc.push({ depth, id, text }); }
-        return `<h${depth} id="${id}">${inner} <a class="anchor" href="#${id}" data-copy-link aria-label="Link to section: ${escapeHtml(text)}">#</a></h${depth}>\n`;
+        return `<h${depth} id="${id}">${inner} <a class="anchor" href="#${id}" data-copy-link aria-label="${escapeHtml(labels.linkTo.replace('{title}', text))}">#</a></h${depth}>\n`;
       },
       code({ text, lang }) {
         return codeFigureSync(highlighter, text, (lang || 'text').split(/\s+/)[0]);
@@ -95,7 +95,7 @@ export async function renderMarkdown(source, options = {}) {
   let html = marked.parser(tokens);
   // Make wide content keyboard-scrollable instead of breaking the layout.
   html = html
-    .replace(/<table>/g, '<div class="table-wrap" tabindex="0" role="region" aria-label="Table"><table>')
+    .replace(/<table>/g, `<div class="table-wrap" tabindex="0" role="region" aria-label="${labels.table}"><table>`)
     .replace(/<\/table>/g, '</table></div>');
   html = markCallouts(html);
   if (keywords) html = markKeywords(html);

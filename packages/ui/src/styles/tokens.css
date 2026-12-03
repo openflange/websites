@@ -2,7 +2,7 @@
    Themes use light-dark(): the system preference applies with no JS; the toggle sets data-theme. */
 :root {
   color-scheme: light dark;
-  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Geologica Variable', 'Inter Variable', system-ui, sans-serif;
   --font-text: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 

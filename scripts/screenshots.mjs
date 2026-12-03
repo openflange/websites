@@ -13,7 +13,7 @@ const firstPipe = (() => {
   try { const d = fs.readdirSync(path.join(root, 'sites/com/dist/pipes')); const p = d[0]; return `/pipes/${p}/${fs.readdirSync(path.join(root, 'sites/com/dist/pipes', p))[0]}/`; } catch { return null; }
 })();
 const PAGES = {
-  org: [['home', '/'], ['specs', '/specs/'], ['spec-pipe', '/specs/pipe/v0.1/'], ['spec-std', '/specs/std/v0.1/'], ['schemas', '/schemas/'], ['governance', '/governance/'], ['404', '/nope/']],
+  org: [['home', '/'], ['specs', '/specs/'], ['spec-pipe', '/pipe/v0.1/'], ['spec-std', '/std/v0.1/'], ['identifier-package', '/package/v0.1/'], ['schemas', '/schemas/'], ['governance', '/governance/'], ['404', '/nope/']],
   dev: [['home', '/'], ['quickstart', '/quickstart/'], ['cli', '/cli/'], ['examples', '/examples/'], ['example-email', '/examples/email-masking/'], ['concept-ports', '/concepts/ports/'], ['playground', '/playground/']],
   com: [['home', '/'], ['search', '/?q=email'], ...(firstPipe ? [['pipe', firstPipe]] : []), ['contribute', '/contribute/'], ['private-registries', '/private-registries/']],
 };

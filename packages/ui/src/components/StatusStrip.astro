@@ -1,7 +1,9 @@
 ---
 import Pill from './Pill.astro';
 // groups: {available: [{name, note}], 'in-development': [...], planned: [...]}
-const { groups } = Astro.props;
+const { groups, empty } = Astro.props; // empty: text shown for a group with no entries
+import { useUi } from '../lib/ui-i18n.mjs';
+const { t } = useUi(Astro);
 const order = ['available', 'in-development', 'planned'];
 ---
 <div class="statusstrip">
@@ -9,7 +11,7 @@ const order = ['available', 'in-development', 'planned'];
     <div>
       <h3><Pill kind="availability" status={k} /></h3>
       {(groups[k] ?? []).length === 0
-        ? <p class="muted" style="font-size:var(--fs-sm);margin:0">Nothing yet. We will not label anything “Available” until it has been released and verified.</p>
+        ? <p class="muted" style="font-size:var(--fs-sm);margin:0">{empty ?? t('status.none')}</p>
         : <ul>{groups[k].map((i) => <li><strong>{i.name}</strong>{i.note && <> — {i.note}</>}</li>)}</ul>}
     </div>
   ))}

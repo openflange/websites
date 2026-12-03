@@ -1,5 +1,7 @@
 ---
-import Page from '../layouts/Page.astro';
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
@@ -7,7 +9,7 @@ import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import DiagramRegistryFlow from '@openflange/ui/components/DiagramRegistryFlow.astro';
 import { statusOf } from '@openflange/ui/lib/availability.mjs';
-import availability from '../../../dev/src/data/availability.json';
+import availability from '../../../../dev/src/data/availability.json';
 const st = statusOf(availability, 'tools', 'registry');
 const entry = `spec: openflange.org/registry/v0.1
 publisher: your-github-login

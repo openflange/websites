@@ -1,71 +1,52 @@
 {
-  "$comment": "Single source of truth for Available / In development / Planned labels on all three sites. Flip a status here; pages need no edits. Allowed status values: available | in-development | planned. Only mark something 'available' after it has been released AND verified. An optional 'label' overrides the pill text (the status still drives the colour).",
+  "$comment": "Single source of truth for Available / In development / Planned labels on all three sites. Flip a status here; pages need no edits. Allowed status values: available | in-development | planned. Only mark something 'available' after it has been released AND verified. An optional 'label' is the key of a custom pill text in packages/ui/src/i18n/*.json under availability.custom (the status still drives the colour). Display names and notes live in the same dictionaries under tools.<key>.",
   "tools": {
     "specs": {
-      "name": "v0.1 draft specifications",
-      "status": "in-development",
-      "note": "Experimental drafts; window framing is proposed."
+      "status": "in-development"
     },
     "cli": {
-      "name": "openflange CLI",
-      "status": "in-development",
-      "note": "Not yet released."
+      "status": "in-development"
     },
     "go-sdk": {
-      "name": "Go SDK and reference runner",
-      "status": "in-development",
-      "note": "Not yet released."
+      "status": "in-development"
     },
     "http-serve": {
-      "name": "HTTP Pipe Protocol server (openflange serve)",
-      "status": "in-development",
-      "note": "Not yet released."
+      "status": "in-development"
     },
     "std": {
-      "name": "Standard library (std: pipes)",
-      "status": "in-development",
-      "note": "Not yet released."
+      "status": "in-development"
     },
     "conformance": {
-      "name": "Portable conformance suite",
-      "status": "in-development",
-      "note": "Not yet released."
+      "status": "in-development"
     },
     "registry": {
-      "name": "Public registry (Git repository + this directory)",
-      "status": "in-development",
-      "note": "Not yet open for submissions."
+      "status": "in-development"
     },
     "datatug-designer": {
-      "name": "DataTug visual pipeline designer",
-      "status": "in-development",
-      "note": "First visual implementation; not yet released."
+      "status": "in-development"
     },
     "tugql-pipes": {
-      "name": "Pipes inside TugQL queries",
       "status": "in-development",
-      "label": "Proposed · in development",
-      "note": "Proposed in RFC 0002; the query syntax is illustrative and not final."
+      "label": "proposed-in-development"
     },
     "playground": {
-      "name": "Browser playground",
-      "status": "planned",
-      "note": "Needs browser adapters that do not exist yet."
+      "status": "planned"
     },
     "private-registries": {
-      "name": "Hosted private registries / marketplace",
-      "status": "planned",
-      "note": "The registry format already works privately from your own Git repository."
+      "status": "planned"
     },
     "installers": {
-      "name": "Installing pypi:, cran: and oci: references",
-      "status": "planned",
-      "note": "Recognised by v0.1 runners but reported as unsupported."
+      "status": "planned"
     },
     "wasm": {
-      "name": "WASM implementation type",
-      "status": "planned",
-      "note": "Reserved in the specification."
+      "status": "planned"
+    },
+    "ingitdb-layout": {
+      "status": "available"
+    },
+    "ovdb-directory": {
+      "status": "in-development",
+      "label": "prepared-not-yet-live"
     }
   },
   "examples": {
@@ -86,7 +67,7 @@
     },
     "tugql-query": {
       "status": "in-development",
-      "label": "Proposed · in development"
+      "label": "proposed-in-development"
     },
     "llm-routing": {
       "status": "planned"

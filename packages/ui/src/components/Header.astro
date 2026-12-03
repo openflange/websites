@@ -1,21 +1,30 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { SITES, SITE_ORDER, GITHUB_URL, TAGLINE } from '../lib/sites.mjs';
+import { SITES, SITE_ORDER, GITHUB_URL } from '../lib/sites.mjs';
+import { LOCALES, LOCALE_META, splitLocale, localizePath } from '../lib/i18n.mjs';
+import { useUi } from '../lib/ui-i18n.mjs';
+// nav: [{href, label}] with hrefs already localised by the site.
 // search: 'dialog' (org/dev: Pagefind dialog) | { href, label } (com: link to the directory search) | undefined
 const { site, nav = [], search } = Astro.props;
+const { locale, t, l } = useUi(Astro);
 const here = Astro.url.pathname;
+const bare = splitLocale(here).path;
+const home = l('/');
 const current = SITES[site];
-const isCurrent = (href) => (href === '/' ? here === '/' : here === href || here.startsWith(href));
+const siteName = t(`sites.${site}.name`);
+const host = current.url.replace('https://', '');
+const isCurrent = (href) => (href === home ? here === home : here === href || here.startsWith(href));
+const themes = [['light', 'sun', t('header.themeLight')], ['dark', 'moon', t('header.themeDark')], ['system', 'monitor', t('header.themeSystem')]];
 ---
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">{t('header.skip')}</a>
 <div class="site-topbar">
   <div class="container">
-    <p>{TAGLINE}</p>
-    <nav class="site-switcher" aria-label="OpenFlange sites">
+    <p lang="en">{t('brand.tagline')}</p>
+    <nav class="site-switcher" aria-label={t('header.sites')}>
       <ul>
         {SITE_ORDER.map((key) => (
-          <li><a href={key === site ? '/' : `${SITES[key].url}/`} aria-current={key === site ? 'true' : undefined}>{SITES[key].label}</a></li>
+          <li><a href={key === site ? home : l(`${SITES[key].url}/`)} aria-current={key === site ? 'true' : undefined}>{t(`sites.${key}.name`)}</a></li>
         ))}
         <li><a href={GITHUB_URL} rel="noopener">GitHub <Icon name="external" /></a></li>
       </ul>
@@ -24,46 +33,58 @@ const isCurrent = (href) => (href === '/' ? here === '/' : here === href || here
 </div>
 <header class="site-header" data-site-header>
   <div class="container header-row">
-    <a class="brand" href="/" aria-label={`OpenFlange ${current.name} home`}>
+    <a class="brand" href={home}>
       <Logo size={30} />
       <span>OpenFlange</span>
-      <span class="brand-site">{current.name}</span>
+      <span class="brand-site">{siteName}</span>
+      <span class="visually-hidden">— {t('header.home')}</span>
     </a>
-    <nav class="site-nav" id="site-nav" aria-label={`${current.name} sections`}>
-      <ul>
-        {nav.map((item) => (
-          <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+    <div class="site-nav" id="site-nav">
+      <nav aria-label={t('header.sections', { site: siteName })}>
+        <ul>
+          {nav.map((item) => (
+            <li><a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>{item.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <div class="theme-switch" role="radiogroup" aria-label={t('header.theme')} data-theme-switch hidden>
+        {themes.map(([value, icon, label]) => (
+          <button type="button" role="radio" aria-checked={value === 'system' ? 'true' : 'false'} tabindex={value === 'system' ? 0 : -1} data-theme-value={value} aria-label={label} title={label}><Icon name={icon} /></button>
         ))}
-      </ul>
-    </nav>
+      </div>
+    </div>
     <div class="header-tools">
+      <nav class="lang-switch" aria-label={t('header.language')}>
+        <ul>
+          {LOCALES.map((loc) => (
+            <li><a href={localizePath(bare, loc)} hreflang={loc} lang={loc} aria-current={loc === locale ? 'true' : undefined} title={LOCALE_META[loc].name} data-pagefind-ignore><span aria-hidden="true">{LOCALE_META[loc].short}</span><span class="visually-hidden">{LOCALE_META[loc].name}</span></a></li>
+          ))}
+        </ul>
+      </nav>
       {search === 'dialog' && (
         <button type="button" class="search-trigger" data-search-open hidden aria-haspopup="dialog" aria-keyshortcuts="/ Control+K Meta+K">
-          <Icon name="search" /><span>Search</span><kbd aria-hidden="true">/</kbd>
+          <Icon name="search" /><span>{t('header.search')}</span><kbd aria-hidden="true">/</kbd>
         </button>
       )}
       {search && search !== 'dialog' && (
         <a class="icon-btn" href={search.href} data-search-link aria-label={search.label} title={search.label}><Icon name="search" /></a>
       )}
-      <button type="button" class="icon-btn theme-toggle" data-theme-toggle hidden aria-label="Switch colour theme" title="Switch colour theme">
-        <Icon name="sun" class="icon-sun" /><Icon name="moon" class="icon-moon" />
-      </button>
-      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label="Menu">
+      <button type="button" class="icon-btn nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="site-nav" aria-label={t('header.menu')}>
         <Icon name="menu" />
       </button>
     </div>
   </div>
 </header>
 {search === 'dialog' && (
-  <dialog class="search-dialog" id="search-dialog" aria-label={`Search OpenFlange ${current.name}`}>
+  <dialog class="search-dialog" id="search-dialog" aria-label={t('header.searchSite', { host })}>
     <div class="search-dialog-head">
       <Icon name="search" />
-      <label class="visually-hidden" for="search-dialog-input">Search {current.url.replace('https://', '')}</label>
-      <input type="search" id="search-dialog-input" placeholder={`Search ${current.url.replace('https://', '')}`} autocomplete="off" spellcheck="false" enterkeyhint="search" />
-      <button type="button" class="copy-btn" data-search-close>Close <kbd aria-hidden="true">Esc</kbd></button>
+      <label class="visually-hidden" for="search-dialog-input">{t('header.searchSite', { host })}</label>
+      <input type="search" id="search-dialog-input" placeholder={t('header.searchSite', { host })} autocomplete="off" spellcheck="false" enterkeyhint="search" />
+      <button type="button" class="copy-btn" data-search-close>{t('header.close')} <kbd aria-hidden="true">Esc</kbd></button>
     </div>
-    <p class="search-dialog-status" id="search-dialog-status" role="status" aria-live="polite">Type to search this site.</p>
-    <ul class="search-dialog-results" id="search-dialog-results" aria-label="Search results"></ul>
-    <p class="search-dialog-foot">Search runs in your browser against a static index built with this site (Pagefind). Nothing you type is sent to a server.</p>
+    <p class="search-dialog-status" id="search-dialog-status" role="status" aria-live="polite">{t('search.hint')}</p>
+    <ul class="search-dialog-results" id="search-dialog-results" aria-label={t('search.results')}></ul>
+    <p class="search-dialog-foot">{t('search.foot')}</p>
   </dialog>
 )}

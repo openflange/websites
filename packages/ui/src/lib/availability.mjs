@@ -12,13 +12,15 @@ export function labelOf(data, section, key) {
   return typeof l === 'string' && l.trim() ? l : undefined;
 }
 
-/** Group tools for the status strip: {available: [...], 'in-development': [...], planned: [...]} */
-export function groupTools(data, keys) {
+/**
+ * Group tools for the status strip: {available: [...], 'in-development': [...], planned: [...]}.
+ * `t` is the shared UI translator (useUi(Astro).t): names and notes come from tools.<key> in the UI dictionary.
+ */
+export function groupTools(data, keys, t) {
   const groups = { available: [], 'in-development': [], planned: [] };
   for (const key of keys ?? Object.keys(data.tools)) {
-    const t = data.tools[key];
-    if (!t) continue;
-    groups[statusOf(data, 'tools', key)].push({ name: t.name, note: t.note });
+    if (!data.tools[key]) continue;
+    groups[statusOf(data, 'tools', key)].push({ name: t(`tools.${key}.name`), note: t(`tools.${key}.note`) });
   }
   return groups;
 }

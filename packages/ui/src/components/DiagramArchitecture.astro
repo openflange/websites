@@ -1,21 +1,23 @@
 ---
+import { useUi } from '../lib/ui-i18n.mjs';
+const { t } = useUi(Astro);
 import FlowDiagram from './FlowDiagram.astro';
 const nodes = [
-  { id: 'spec', x: 330, y: 16, w: 220, h: 60, title: 'OpenFlange specification', sub: 'contracts · schemas · tests', tone: 'accent' },
-  { id: 'registry', x: 660, y: 16, w: 200, h: 60, title: 'Registry', sub: 'Git-backed discovery' },
-  { id: 'sdk', x: 330, y: 136, w: 220, h: 60, title: 'Go SDK + openflange CLI', sub: 'reference runner' },
-  { id: 'datatug', x: 20, y: 136, w: 200, h: 60, title: 'DataTug', sub: 'visual designer' },
-  { id: 'other', x: 660, y: 136, w: 200, h: 60, title: 'Any other tool', sub: 'can implement it', tone: 'ghost' },
-  { id: 'native', x: 20, y: 262, w: 195, h: 56, title: 'In-process', sub: 'Go · Starlark' },
-  { id: 'sub', x: 235, y: 262, w: 195, h: 56, title: 'Subprocess', sub: 'R · Node · Python' },
-  { id: 'http', x: 450, y: 262, w: 195, h: 56, title: 'Remote HTTP', sub: 'independent services' },
-  { id: 'comp', x: 665, y: 262, w: 195, h: 56, title: 'Composite', sub: 'nested pipeline' },
+  { id: 'spec', x: 330, y: 16, w: 220, h: 60, title: t('diagram.arch.spec'), sub: t('diagram.arch.specSub'), tone: 'accent' },
+  { id: 'registry', x: 660, y: 16, w: 200, h: 60, title: t('diagram.arch.registry'), sub: t('diagram.arch.registrySub') },
+  { id: 'sdk', x: 330, y: 136, w: 220, h: 60, title: 'Go SDK + openflange CLI', sub: t('diagram.arch.sdkSub') },
+  { id: 'datatug', x: 20, y: 136, w: 200, h: 60, title: 'DataTug', sub: t('diagram.arch.datatugSub') },
+  { id: 'other', x: 660, y: 136, w: 200, h: 60, title: t('diagram.arch.other'), sub: t('diagram.arch.otherSub'), tone: 'ghost' },
+  { id: 'native', x: 20, y: 262, w: 195, h: 56, title: t('diagram.arch.inproc'), sub: 'Go · Starlark' },
+  { id: 'sub', x: 235, y: 262, w: 195, h: 56, title: t('diagram.arch.subproc'), sub: 'R · Node · Python' },
+  { id: 'http', x: 450, y: 262, w: 195, h: 56, title: t('diagram.arch.http'), sub: t('diagram.arch.httpSub') },
+  { id: 'comp', x: 665, y: 262, w: 195, h: 56, title: t('diagram.arch.composite'), sub: t('diagram.arch.compositeSub') },
 ];
 const edges = [
-  { from: 'sdk', to: 'spec', label: 'implements', tone: 'accent' },
-  { from: 'datatug', to: 'sdk', label: 'imports' },
-  { from: 'other', to: 'spec', label: 'implements', dashed: true, fromSide: 't', toSide: 'r' },
-  { from: 'registry', to: 'spec', label: 'indexes pipes' },
+  { from: 'sdk', to: 'spec', label: t('diagram.arch.implements'), tone: 'accent' },
+  { from: 'datatug', to: 'sdk', label: t('diagram.arch.imports') },
+  { from: 'other', to: 'spec', label: t('diagram.arch.implements'), dashed: true, fromSide: 't', toSide: 'r' },
+  { from: 'registry', to: 'spec', label: t('diagram.arch.indexes') },
   { from: 'sdk', to: 'native', fromSide: 'b', toSide: 't' },
   { from: 'sdk', to: 'sub', fromSide: 'b', toSide: 't' },
   { from: 'sdk', to: 'http', fromSide: 'b', toSide: 't' },
@@ -23,5 +25,5 @@ const edges = [
 ];
 ---
 <FlowDiagram id="arch" width={880} height={334} nodes={nodes} edges={edges} minWidth="44rem"
-  title="The specification is independent. The Go SDK and CLI implement it; DataTug imports the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines."
-  caption="The standard stands alone. DataTug consumes the shared implementation rather than defining a second contract, and no central registry is required." />
+  title={t('diagram.arch.title')}
+  caption={t('diagram.arch.caption')} />

@@ -1,10 +1,12 @@
 ---
+import { useUi } from '../lib/ui-i18n.mjs';
+const { t } = useUi(Astro);
 const { title, lead, crumbs = [], eyebrow } = Astro.props;
 ---
 <div class="page-head">
   <div class="container">
     {crumbs.length > 0 && (
-      <nav class="crumbs" aria-label="Breadcrumb">
+      <nav class="crumbs" aria-label={t('docs.breadcrumb')}>
         <ol>{crumbs.map((c) => <li>{c.href ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</li>)}</ol>
       </nav>
     )}

@@ -1,0 +1,266 @@
+{
+  "brand": {
+    "tagline": "Different pipes. One standard.",
+    "taglineSub": "Different pipes. One standard.",
+    "summary": "An open standard for describing, connecting and running data-processing steps. Draft v0.1 — experimental."
+  },
+  "sites": {
+    "org": {
+      "name": "Standard",
+      "description": "The OpenFlange standard: specifications, schemas, governance and conformance."
+    },
+    "dev": {
+      "name": "Developers",
+      "description": "OpenFlange developer hub: quickstart, CLI, Go SDK, concepts and examples."
+    },
+    "com": {
+      "name": "Registry",
+      "description": "Community-maintained directory of interoperable OpenFlange pipes."
+    }
+  },
+  "header": {
+    "skip": "Skip to content",
+    "sites": "OpenFlange sites",
+    "home": "home",
+    "sections": "{site} sections",
+    "menu": "Menu",
+    "search": "Search",
+    "searchSite": "Search {host}",
+    "close": "Close",
+    "language": "Language",
+    "theme": "Colour theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System"
+  },
+  "search": {
+    "hint": "Type to search this site.",
+    "results": "Search results",
+    "foot": "Search runs in your browser against a static index built with this site (Pagefind). Nothing you type is sent to a server."
+  },
+  "js": {
+    "copy": "Copy",
+    "copied": "Copied",
+    "copyFailed": "Copy failed",
+    "copiedAnnounce": "Copied to clipboard",
+    "linkCopied": "Link copied",
+    "searchHint": "Type to search this site.",
+    "searching": "Searching…",
+    "searchNone": "No results for “{q}”.",
+    "searchOne": "1 result for “{q}”.",
+    "searchMany": "{n} results for “{q}”.",
+    "searchError": "Search could not be loaded. Check your connection and try again."
+  },
+  "page": {
+    "nextSteps": "Next steps"
+  },
+  "code": {
+    "copy": "Copy",
+    "copyLabel": "Copy code",
+    "input": "Input",
+    "output": "Output"
+  },
+  "docs": {
+    "onThisPage": "On this page",
+    "sections": "Sections",
+    "linkTo": "Link to section: {title}",
+    "breadcrumb": "Breadcrumb",
+    "table": "Table",
+    "diagram": "Diagram"
+  },
+  "footer": {
+    "related": "Related projects",
+    "datatug": "Visual pipelines over your databases. The first visual tool built on OpenFlange; the standard does not depend on it.",
+    "tugql": "A portable query language. OpenFlange pipes are proposed as its extension mechanism.",
+    "thisSite": "This site",
+    "sites": "OpenFlange sites (footer)",
+    "project": "Project",
+    "governance": "Governance",
+    "licensing": "Licensing",
+    "brand": "Brand policy (draft)",
+    "licences": "Licences: software, schemas and code examples — Apache-2.0. Specifications and documentation — CC BY 4.0. Contributed registry metadata — CC0-1.0. Pipe authors choose their own licences. <a href=\"https://openflange.org/licensing/\">Details</a>.",
+    "trademark": "Trademark status: not yet cleared — <a href=\"https://openflange.org/brand/\">draft brand policy</a>. “OpenFlange” is used as a working name.",
+    "privacy": "No tracking, no cookies, no third-party requests. Fonts are self-hosted."
+  },
+  "maturity": {
+    "proposed": {
+      "label": "Proposed",
+      "hint": "Under discussion; may change or be withdrawn."
+    },
+    "experimental": {
+      "label": "Experimental",
+      "hint": "Implemented for feedback; breaking changes are possible."
+    },
+    "stable": {
+      "label": "Stable",
+      "hint": "Covered by the compatibility policy."
+    },
+    "deprecated": {
+      "label": "Deprecated",
+      "hint": "Scheduled for removal; avoid in new work."
+    },
+    "unlabelled": "Unlabelled"
+  },
+  "availability": {
+    "available": {
+      "label": "Available",
+      "hint": "Released and verified."
+    },
+    "in-development": {
+      "label": "In development",
+      "hint": "Being built; not yet released."
+    },
+    "planned": {
+      "label": "Planned",
+      "hint": "Not built yet."
+    },
+    "custom": {
+      "proposed-in-development": "Proposed · in development",
+      "prepared-not-yet-live": "Prepared — not yet live"
+    }
+  },
+  "status": {
+    "available": "Available now",
+    "in-development": "In development",
+    "planned": "Planned",
+    "none": "Nothing yet."
+  },
+  "diagram": {
+    "reg": {
+      "pr": "GitHub pull request",
+      "prSub": "one YAML file",
+      "validation": "Validation",
+      "validationSub": "schema · ownership",
+      "merge": "Merge to main",
+      "mergeSub": "Git is authoritative",
+      "build": "Trusted build",
+      "buildSub": "one commit",
+      "pages": "Static pages",
+      "pagesSub": "one per pipe",
+      "index": "Portable index",
+      "pagefind": "Pagefind index",
+      "pagefindSub": "search in the browser",
+      "title": "A pipe is added by pull request, validated without running submitted code, merged to main, then one trusted build generates the static pages, the portable JSON and NDJSON index, and the Pagefind search index.",
+      "caption": "Everything published comes from one commit of the registry repository. There is no search server: the index is a static file your browser downloads."
+    },
+    "arch": {
+      "spec": "OpenFlange specification",
+      "specSub": "contracts · schemas · tests",
+      "registry": "Registry",
+      "registrySub": "Git-backed discovery",
+      "sdkSub": "reference runner",
+      "datatugSub": "visual designer",
+      "other": "Any other tool",
+      "otherSub": "can implement it",
+      "inproc": "In-process",
+      "subproc": "Subprocess",
+      "http": "Remote HTTP",
+      "httpSub": "independent services",
+      "composite": "Composite",
+      "compositeSub": "nested pipeline",
+      "implements": "implements",
+      "imports": "imports",
+      "indexes": "indexes pipes",
+      "title": "The specification is independent. The Go SDK and CLI implement it; DataTug imports the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
+      "caption": "The standard stands alone. DataTug consumes the shared implementation rather than defining a second contract, and no central registry is required."
+    },
+    "email": {
+      "once": "runs once",
+      "sql": "SQL query",
+      "sqlSub": "your database",
+      "duck": "DuckDB dataset",
+      "duckSub": "materialised result",
+      "linearTitle": "Two pipes with named ports. The input email goes into lowercase (port text to port text), then into mask-email (port email to port email). Alice@Example.COM becomes alice@example.com, then a***e@example.com.",
+      "linearCaption": "Two small pipes. Each one names its ports, so connecting them is a line of YAML rather than glue code.",
+      "branchTitle": "Branching: the lowercase pipe runs once and its text output is consumed twice — by mask-email, which feeds the output named masked, and directly by the output named normalized.",
+      "branchCaption": "Two consumers reference the same output. That is a broadcast: lowercase runs once, and both get every record.",
+      "canvasTitle": "Illustration of the email-masking pipeline on a visual canvas: a SQL query source feeds lowercase, then mask-email, and the result is materialised into a DuckDB dataset.",
+      "canvasCaption": "Illustration, not a product screenshot: the same two pipes on a canvas, fed by a SQL query and materialised into a DuckDB dataset."
+    },
+    "hero": {
+      "title": "Pipes written in R, Go, SQL, Python, an HTTP service and an LLM all connect through one standard flange and continue as a single pipeline: lowercase, then mask, with two outputs.",
+      "contract": "one contract"
+    },
+    "http": {
+      "label": "Diagram: HTTP session in four requests",
+      "title": "A runner opens a session on a remote pipe, POSTs the input stream and GETs the output stream concurrently, then reads the session status for the final outcome.",
+      "runner": "Runner (client)",
+      "remote": "Remote pipe",
+      "concurrent": "concurrent",
+      "n1": "201 · sessionId, token, expiresAt",
+      "n2": "streaming request body",
+      "n3": "streaming response body",
+      "n4": "state: completed — the authoritative outcome",
+      "caption": "Input and output are independent HTTP requests that overlap: output starts flowing before the input ends. Plain HTTP/1.1 chunked streaming — no WebSockets, no custom framing. Credentials travel only in the <code>Authorization</code> header."
+    },
+    "ports": {
+      "label": "Diagram: ports",
+      "desc": "{name} takes {inputs} and produces {outputs}.",
+      "noInputs": "no inputs",
+      "noOutputs": "no outputs",
+      "caption": "Named ports from the latest published contract. Dashed lines are optional ports."
+    }
+  },
+  "tools": {
+    "specs": {
+      "name": "v0.1 draft specifications",
+      "note": "Experimental drafts; window framing is proposed."
+    },
+    "cli": {
+      "name": "openflange CLI",
+      "note": "Not yet released."
+    },
+    "go-sdk": {
+      "name": "Go SDK and reference runner",
+      "note": "Not yet released."
+    },
+    "http-serve": {
+      "name": "HTTP Pipe Protocol server (openflange serve)",
+      "note": "Not yet released."
+    },
+    "std": {
+      "name": "Standard library (std: pipes)",
+      "note": "Not yet released."
+    },
+    "conformance": {
+      "name": "Portable conformance suite",
+      "note": "Not yet released."
+    },
+    "registry": {
+      "name": "Public registry (Git repository + this directory)",
+      "note": "Not yet open for submissions."
+    },
+    "datatug-designer": {
+      "name": "DataTug visual pipeline designer",
+      "note": "First visual implementation; not yet released."
+    },
+    "tugql-pipes": {
+      "name": "Pipes inside TugQL queries",
+      "note": "Proposed in RFC 0002; the query syntax is illustrative and not final."
+    },
+    "playground": {
+      "name": "Browser playground",
+      "note": "Needs browser adapters that do not exist yet."
+    },
+    "private-registries": {
+      "name": "Hosted private registries / marketplace",
+      "note": "The registry format already works privately from your own Git repository."
+    },
+    "installers": {
+      "name": "Installing pypi:, cran: and oci: references",
+      "note": "Recognised by v0.1 runners but reported as unsupported."
+    },
+    "wasm": {
+      "name": "WASM implementation type",
+      "note": "Reserved in the specification."
+    },
+    "ingitdb-layout": {
+      "name": "Registry as an inGitDB database (plain YAML files in Git)",
+      "note": "The registry repository uses the inGitDB layout today."
+    },
+    "ovdb-directory": {
+      "name": "Listing in the OpenVaultDB Directory",
+      "note": "The discovery document is prepared; the deployment it points at does not exist yet."
+    }
+  }
+}

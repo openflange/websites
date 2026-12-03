@@ -6,10 +6,12 @@ const rowH = 46;
 const H = rows * rowH + 40;
 const boxX = 290, boxW = 220, W = 800;
 const y = (i, n) => H / 2 + (i - (n - 1) / 2) * rowH;
-const desc = `${name} takes ${inputs.length ? inputs.map((p) => p.name).join(', ') : 'no inputs'} and produces ${outputs.length ? outputs.map((p) => p.name).join(', ') : 'no outputs'}.`;
+import { useUi } from '../lib/ui-i18n.mjs';
+const { t } = useUi(Astro);
+const desc = t('diagram.ports.desc', { name, inputs: inputs.length ? inputs.map((p) => p.name).join(', ') : t('diagram.ports.noInputs'), outputs: outputs.length ? outputs.map((p) => p.name).join(', ') : t('diagram.ports.noOutputs') });
 ---
 <figure class="diagram" style="--diagram-min:34rem">
-  <div class="diagram-scroll" tabindex="0" role="group" aria-label="Diagram: ports">
+  <div class="diagram-scroll" tabindex="0" role="group" aria-label={t('diagram.ports.label')}>
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-labelledby={`${id}-t`}>
       <title id={`${id}-t`}>{desc}</title>
       <defs><marker id={`${id}-arr`} markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker></defs>
@@ -33,5 +35,5 @@ const desc = `${name} takes ${inputs.length ? inputs.map((p) => p.name).join(', 
       ))}
     </svg>
   </div>
-  <figcaption>Named ports from the latest published contract. Dashed lines are optional ports.</figcaption>
+  <figcaption>{t('diagram.ports.caption')}</figcaption>
 </figure>

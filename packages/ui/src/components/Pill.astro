@@ -1,20 +1,23 @@
 ---
-import { MATURITY, AVAILABILITY } from '../lib/sites.mjs';
+import { useUi } from '../lib/ui-i18n.mjs';
 // kind: 'maturity' | 'availability' | undefined (free label with `variant`)
+// label: optional custom text. For availability it may be a key of availability.custom in the UI dictionary.
 const { kind, status, variant, label, prefix } = Astro.props;
+const { t } = useUi(Astro);
+const MATURITY = ['proposed', 'experimental', 'stable', 'deprecated'];
+const AVAILABILITY = ['available', 'in-development', 'planned'];
 let v = variant ?? 'neutral';
 let text = label;
 let hint;
 if (kind === 'maturity') {
-  const m = MATURITY[status];
-  v = m ? status : 'draft';
-  text = label ?? (m ? m.label : 'Unlabelled');
-  hint = m?.hint;
+  const known = MATURITY.includes(status);
+  v = known ? status : 'draft';
+  text = label ?? (known ? t(`maturity.${status}.label`) : t('maturity.unlabelled'));
+  hint = known ? t(`maturity.${status}.hint`) : undefined;
 } else if (kind === 'availability') {
-  const a = AVAILABILITY[status] ?? AVAILABILITY.planned;
-  v = AVAILABILITY[status] ? status : 'planned';
-  text = label ?? a.label;
-  hint = a.hint;
+  v = AVAILABILITY.includes(status) ? status : 'planned';
+  text = label && t.has(`availability.custom.${label}`) ? t(`availability.custom.${label}`) : label ?? t(`availability.${v}.label`);
+  hint = t(`availability.${v}.hint`);
 }
 ---
 <span class:list={['pill', `pill--${v}`]} title={hint} data-status={status}>{prefix && <span class="visually-hidden">{prefix}: </span>}{text}<slot /></span>

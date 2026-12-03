@@ -1,4 +1,6 @@
 ---
+import { useUi } from '../lib/ui-i18n.mjs';
+const ui = useUi(Astro);
 import CodeBlock from './CodeBlock.astro';
 // Terminal/editor window with CSS-only tabs (radio inputs; arrow keys switch tabs; no JS).
 // tabs: [{label, code, lang}] (max 4)
@@ -11,7 +13,7 @@ const { tabs, id = 'win', label = 'Example files' } = Astro.props;
     <div class="tabs">
       {tabs.map((t, i) => <label for={`${id}-tab-${i}`}>{t.label}</label>)}
     </div>
-    <button type="button" class="copy-btn" data-copy hidden><span data-copy-label>Copy</span></button>
+    <button type="button" class="copy-btn" data-copy hidden><span data-copy-label>{ui.t('code.copy')}</span></button>
   </div>
   <div class="tab-panels">
     {tabs.map((t, i) => (

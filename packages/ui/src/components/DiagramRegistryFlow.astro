@@ -1,13 +1,15 @@
 ---
+import { useUi } from '../lib/ui-i18n.mjs';
+const { t } = useUi(Astro);
 import FlowDiagram from './FlowDiagram.astro';
 const nodes = [
-  { id: 'pr', x: 12, y: 92, w: 150, title: 'GitHub pull request', sub: 'one YAML file' },
-  { id: 'val', x: 200, y: 92, w: 150, title: 'Validation', sub: 'schema · ownership' },
-  { id: 'main', x: 388, y: 92, w: 150, title: 'Merge to main', sub: 'Git is authoritative', tone: 'accent' },
-  { id: 'build', x: 576, y: 92, w: 150, title: 'Trusted build', sub: 'one commit' },
-  { id: 'pages', x: 780, y: 12, w: 168, title: 'Static pages', sub: 'one per pipe' },
-  { id: 'index', x: 780, y: 92, w: 168, title: 'Portable index', sub: 'index.json · .ndjson' },
-  { id: 'pf', x: 780, y: 172, w: 168, title: 'Pagefind index', sub: 'search in the browser' },
+  { id: 'pr', x: 12, y: 92, w: 150, title: t('diagram.reg.pr'), sub: t('diagram.reg.prSub') },
+  { id: 'val', x: 200, y: 92, w: 150, title: t('diagram.reg.validation'), sub: t('diagram.reg.validationSub') },
+  { id: 'main', x: 388, y: 92, w: 150, title: t('diagram.reg.merge'), sub: t('diagram.reg.mergeSub'), tone: 'accent' },
+  { id: 'build', x: 576, y: 92, w: 150, title: t('diagram.reg.build'), sub: t('diagram.reg.buildSub') },
+  { id: 'pages', x: 780, y: 12, w: 168, title: t('diagram.reg.pages'), sub: t('diagram.reg.pagesSub') },
+  { id: 'index', x: 780, y: 92, w: 168, title: t('diagram.reg.index'), sub: 'index.json · .ndjson' },
+  { id: 'pf', x: 780, y: 172, w: 168, title: t('diagram.reg.pagefind'), sub: t('diagram.reg.pagefindSub') },
 ];
 const edges = [
   { from: 'pr', to: 'val' }, { from: 'val', to: 'main' }, { from: 'main', to: 'build', tone: 'accent' },
@@ -15,5 +17,5 @@ const edges = [
 ];
 ---
 <FlowDiagram id="regflow" width={960} height={240} nodes={nodes} edges={edges} minWidth="46rem"
-  title="A pipe is added by pull request, validated without running submitted code, merged to main, then one trusted build generates the static pages, the portable JSON and NDJSON index, and the Pagefind search index."
-  caption="Everything published comes from one commit of the registry repository. There is no search server: the index is a static file your browser downloads." />
+  title={t('diagram.reg.title')}
+  caption={t('diagram.reg.caption')} />

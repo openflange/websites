@@ -1,28 +1,30 @@
 ---
+import { useUi } from '../lib/ui-i18n.mjs';
+const { t } = useUi(Astro);
 // Sequence diagram: the HTTP Pipe Protocol in four requests (+ status).
 const rows = [
-  { y: 96, dir: 'r', label: 'POST /pipes/mask-email/sessions', note: '201 · sessionId, token, expiresAt' },
-  { y: 156, dir: 'r', label: 'POST /sessions/{id}/inputs/email', note: 'streaming request body', stream: true },
-  { y: 216, dir: 'l', label: 'GET /sessions/{id}/outputs/email', note: 'streaming response body', stream: true },
-  { y: 276, dir: 'r', label: 'GET /sessions/{id}', note: 'state: completed — the authoritative outcome' },
+  { y: 96, dir: 'r', label: 'POST /pipes/mask-email/sessions', note: t('diagram.http.n1') },
+  { y: 156, dir: 'r', label: 'POST /sessions/{id}/inputs/email', note: t('diagram.http.n2'), stream: true },
+  { y: 216, dir: 'l', label: 'GET /sessions/{id}/outputs/email', note: t('diagram.http.n3'), stream: true },
+  { y: 276, dir: 'r', label: 'GET /sessions/{id}', note: t('diagram.http.n4') },
 ];
 const L = 130, R = 690;
 ---
 <figure class="diagram" style="--diagram-min:38rem">
-  <div class="diagram-scroll" tabindex="0" role="group" aria-label="Diagram: HTTP session in four requests">
+  <div class="diagram-scroll" tabindex="0" role="group" aria-label={t('diagram.http.label')}>
     <svg viewBox="0 0 820 320" width="820" height="320" role="img" aria-labelledby="httpseq-t">
-      <title id="httpseq-t">A runner opens a session on a remote pipe, POSTs the input stream and GETs the output stream concurrently, then reads the session status for the final outcome.</title>
+      <title id="httpseq-t">{t('diagram.http.title')}</title>
       <defs>
         <marker id="httpseq-arr" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0.5 L9,4.5 L0,8.5 z" class="dg-arrow dg-arrow--accent" /></marker>
       </defs>
       <rect x={L - 90} y="12" width="180" height="44" rx="9" class="dg-box" />
-      <text x={L} y="39" text-anchor="middle" class="dg-title">Runner (client)</text>
+      <text x={L} y="39" text-anchor="middle" class="dg-title">{t('diagram.http.runner')}</text>
       <rect x={R - 90} y="12" width="180" height="44" rx="9" class="dg-box dg-box--accent" />
-      <text x={R} y="39" text-anchor="middle" class="dg-title">Remote pipe</text>
+      <text x={R} y="39" text-anchor="middle" class="dg-title">{t('diagram.http.remote')}</text>
       <path d={`M${L},56 V306 M${R},56 V306`} class="dg-edge dg-edge--dashed" />
       <rect x={L + 240} y="132" width="250" height="100" rx="9" class="dg-box dg-box--ghost" style="opacity:.0" />
       <path d={`M${R + 26},140 h10 v92 h-10`} class="dg-edge" />
-      <text x={R + 44} y="182" class="dg-label" transform={`rotate(90 ${R + 44} 182)`} text-anchor="middle">concurrent</text>
+      <text x={R + 44} y="182" class="dg-label" transform={`rotate(90 ${R + 44} 182)`} text-anchor="middle">{t('diagram.http.concurrent')}</text>
       {rows.map((r, i) => {
         const x1 = r.dir === 'r' ? L : R;
         const x2 = r.dir === 'r' ? R - 3 : L + 3;
@@ -39,5 +41,5 @@ const L = 130, R = 690;
       })}
     </svg>
   </div>
-  <figcaption>Input and output are independent HTTP requests that overlap: output starts flowing before the input ends. Plain HTTP/1.1 chunked streaming — no WebSockets, no custom framing. Credentials travel only in the <code>Authorization</code> header.</figcaption>
+  <figcaption set:html={t('diagram.http.caption')} />
 </figure>

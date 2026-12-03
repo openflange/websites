@@ -1,20 +1,23 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { SITES, SITE_ORDER, GITHUB_URL, TAGLINE } from '../lib/sites.mjs';
+import { SITES, SITE_ORDER, GITHUB_URL } from '../lib/sites.mjs';
+import { useUi } from '../lib/ui-i18n.mjs';
 const { site, links = [] } = Astro.props;
-const org = site === 'org' ? '' : SITES.org.url;
+const { locale, t, l } = useUi(Astro);
+const org = (p) => l(site === 'org' ? p : SITES.org.url + p);
+const own = (html) => (site === 'org' ? html.replaceAll('href="https://openflange.org/', 'href="/').replaceAll('href="/ru/ru/', 'href="/ru/') : html);
 ---
 <aside class="ecosystem" aria-labelledby="eco-h" data-pagefind-ignore>
   <div class="container">
-    <h2 id="eco-h">Related projects</h2>
+    <h2 id="eco-h">{t('footer.related')}</h2>
     <div>
       <a href="https://datatug.io/" rel="noopener">DataTug <Icon name="external" /></a>
-      <p>Visual pipelines over your databases. The first visual tool built on OpenFlange; the standard does not depend on it.</p>
+      <p>{t('footer.datatug')}</p>
     </div>
     <div>
       <a href="https://tugql.org/" rel="noopener">TugQL <Icon name="external" /></a>
-      <p>A portable query language. OpenFlange pipes are proposed as its extension mechanism.</p>
+      <p>{t('footer.tugql')}</p>
     </div>
   </div>
 </aside>
@@ -22,38 +25,38 @@ const org = site === 'org' ? '' : SITES.org.url;
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        <a class="brand" href="/"><Logo size={30} /><span>OpenFlange</span></a>
-        <p class="footer-tagline">{TAGLINE}</p>
-        <p>An open standard for describing, connecting and running data-processing steps. Draft v0.1 — experimental.</p>
+        <a class="brand" href={l('/')}><Logo size={30} /><span>OpenFlange</span></a>
+        <p class="footer-tagline"><span lang="en">{t('brand.tagline')}</span>{locale !== 'en' && <small>{t('brand.taglineSub')}</small>}</p>
+        <p>{t('brand.summary')}</p>
       </div>
       {links.length > 0 && (
-        <nav aria-label="This site">
-          <h2>{SITES[site].name}</h2>
+        <nav aria-label={t('footer.thisSite')}>
+          <h2>{t(`sites.${site}.name`)}</h2>
           <ul>{links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul>
         </nav>
       )}
-      <nav aria-label="OpenFlange sites (footer)">
+      <nav aria-label={t('footer.sites')}>
         <h2>OpenFlange</h2>
         <ul>
           {SITE_ORDER.map((key) => (
-            <li><a href={key === site ? '/' : `${SITES[key].url}/`}>{SITES[key].label} — {SITES[key].url.replace('https://', '')}</a></li>
+            <li><a href={key === site ? l('/') : l(`${SITES[key].url}/`)}>{t(`sites.${key}.name`)} — {SITES[key].url.replace('https://', '')}</a></li>
           ))}
           <li><a href={GITHUB_URL} rel="noopener">GitHub</a></li>
         </ul>
       </nav>
-      <nav aria-label="Project">
-        <h2>Project</h2>
+      <nav aria-label={t('footer.project')}>
+        <h2>{t('footer.project')}</h2>
         <ul>
-          <li><a href={`${org}/governance/`}>Governance</a></li>
-          <li><a href={`${org}/licensing/`}>Licensing</a></li>
-          <li><a href={`${org}/brand/`}>Brand policy (draft)</a></li>
+          <li><a href={org('/governance/')}>{t('footer.governance')}</a></li>
+          <li><a href={org('/licensing/')}>{t('footer.licensing')}</a></li>
+          <li><a href={org('/brand/')}>{t('footer.brand')}</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer-legal">
-      <p>Licences: software, schemas and code examples — Apache-2.0. Specifications and documentation — CC BY 4.0. Contributed registry metadata — CC0-1.0. Pipe authors choose their own licences. <a href={`${org}/licensing/`}>Details</a>.</p>
-      <p>Trademark status: not yet cleared — <a href={`${org}/brand/`}>draft brand policy</a>. “OpenFlange” is used as a working name.</p>
-      <p>No tracking, no cookies, no third-party requests. Fonts are self-hosted.</p>
+      <p set:html={own(t('footer.licences'))} />
+      <p set:html={own(t('footer.trademark'))} />
+      <p>{t('footer.privacy')}</p>
     </div>
   </div>
 </footer>

@@ -1,4 +1,6 @@
 ---
+import { useUi } from '../lib/ui-i18n.mjs';
+const ui = useUi(Astro);
 // Data-driven box-and-arrow diagram rendered as a theme-aware inline SVG.
 // nodes: [{id,x,y,w,h,title,sub,tone,inPort,outPort,shape}]  edges: [{from,to,label,tone,dashed,anim,fromSide,toSide}]
 const { id, width, height, nodes, edges = [], title, caption, minWidth, canvas = false, bare = false } = Astro.props;
@@ -30,7 +32,7 @@ const paths = edges.map((e) => {
 const Wrap = bare ? 'div' : 'figure';
 ---
 <Wrap class:list={[!bare && 'diagram']} style={minWidth ? `--diagram-min:${minWidth}` : undefined}>
-  <div class="diagram-scroll" tabindex={bare ? undefined : '0'} role={bare ? undefined : 'group'} aria-label={bare ? undefined : `Diagram: ${title}`}>
+  <div class="diagram-scroll" tabindex={bare ? undefined : '0'} role={bare ? undefined : 'group'} aria-label={bare ? undefined : `${ui.t('docs.diagram')}: ${title}`}>
     <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} role="img" aria-labelledby={`${id}-t`}>
       <title id={`${id}-t`}>{title}</title>
       <defs>

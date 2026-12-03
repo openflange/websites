@@ -55,3 +55,55 @@ export async function withPagefind(out, fn) {
 }
 
 export const BUDGET = { jsGzip: 30 * 1024, cssGzip: 40 * 1024, fonts: 3 };
+
+/* ------------------------------------------------------------------ i18n dictionaries */
+// Identical en/ru values are allowed only when the text has no translatable words: after removing code,
+// tags, placeholders, URLs and the proper nouns / technical tokens below, nothing alphabetic is left.
+const SAME_OK = /\b(OpenFlange|DataTug|TugQL|inGitDB|OpenVaultDB|Pagefind|GitHub|DuckDB|Starlark|Cloudflare|Astro|Go|R|SQL|Python|Node|npm|PyPI|CRAN|OCI|WASM|CLI|SDK|HTTP|HTTPS|API|JSON|NDJSON|YAML|CSV|Arrow|Parquet|LLM|RFC|URL|SPDX|CC|BY|Apache|MIT|CC0|EN|RU|Esc|Git|POST|GET|v\d+(\.\d+)*|std|id|OK)\b/g;
+const flatten = (o, prefix = '', acc = {}) => {
+  for (const [k, v] of Object.entries(o)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (v && typeof v === 'object') flatten(v, key, acc); else acc[key] = v;
+  }
+  return acc;
+};
+const residue = (s) => String(s).replace(/<code>[\s\S]*?<\/code>/g, '').replace(/<[^>]+>/g, '').replace(/\{\w+\}/g, '').replace(/https?:\/\/\S+/g, '').replace(SAME_OK, '').replace(/[^A-Za-z]/g, '');
+
+/**
+ * Compare <dir>/en.json and <dir>/ru.json. Returns a list of problems (empty = fine):
+ * missing keys on either side, type mismatches, placeholder mismatches, Russian values identical to English
+ * (unless nothing in them is translatable or the key is listed in <dir>/same.json), Russian values without Cyrillic.
+ */
+export function checkDictionaries(dir) {
+  const load = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const en = flatten(load('en.json'));
+  const ru = flatten(load('ru.json'));
+  const allow = new Set(fs.existsSync(path.join(dir, 'same.json')) ? load('same.json') : []);
+  const allowed = (key) => allow.has(key) || [...allow].some((a) => a.endsWith('.*') && key.startsWith(a.slice(0, -1)));
+  const problems = [];
+  for (const k of Object.keys(en)) if (!(k in ru)) problems.push(`missing in ru: ${k}`);
+  for (const k of Object.keys(ru)) if (!(k in en)) problems.push(`missing in en: ${k}`);
+  for (const [k, e] of Object.entries(en)) {
+    if (!(k in ru)) continue;
+    const r = ru[k];
+    if (typeof e !== typeof r) { problems.push(`type differs: ${k}`); continue; }
+    if (typeof e !== 'string') continue;
+    const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
+    if (ph(e) !== ph(r)) problems.push(`placeholders differ: ${k}`);
+    const links = (s) => [...s.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).sort().join(' ');
+    if (links(e) !== links(r)) problems.push(`links differ: ${k}`);
+    if (allowed(k)) continue;
+    const translatable = residue(e).length > 0;
+    if (translatable && e === r) problems.push(`not translated (identical to English): ${k}`);
+    if (translatable && !/[А-Яа-яЁё]/.test(r)) problems.push(`no Cyrillic in ru: ${k}`);
+  }
+  return problems;
+}
+
+/** Pagefind picks its per-language index from <html lang>. In Node there is no document, so provide one. */
+export async function withPagefindLang(out, lang, fn) {
+  const had = 'document' in globalThis;
+  const prev = globalThis.document;
+  globalThis.document = { querySelector: () => ({ getAttribute: () => lang }), currentScript: null };
+  try { return await withPagefind(out, fn); } finally { if (had) globalThis.document = prev; else delete globalThis.document; }
+}
