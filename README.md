@@ -11,7 +11,7 @@ Three static sites that share one design system. English at the root, Russian un
 Shared code is in `packages/ui` (`@openflange/ui`): layout, header (site switcher, language switcher, light / dark /
 system theme control), footer, tokens, components, diagrams, Markdown renderer, i18n helpers.
 
-Status: draft v0.1, experimental. Nothing is deployed. "OpenFlange" is a working name (trademark not cleared).
+Status: draft v0.1, experimental. The sites are live; deployment is described in `DEPLOY.md` (Cloudflare Workers static assets, `wrangler deploy` per site, then `node scripts/check-live.mjs`). "OpenFlange" is a working name (trademark not cleared).
 
 ## Requirements
 
@@ -25,7 +25,8 @@ pnpm build                 # build all three sites into sites/<site>/dist (Astro
 pnpm build:org             # or build:dev / build:com
 pnpm test                  # dictionary checks + per-site build tests (node:test); builds into sites/<site>/.test-dist
 pnpm test:e2e              # Playwright: directory search, search dialog, languages, themes, axe-core accessibility
-pnpm screenshots           # full-page screenshots into docs/screenshots (EN + RU, light + dark, 1440 + 390)
+pnpm screenshots           # full-page screenshots into the git-ignored docs/screenshots-full (EN + RU, light + dark, 1440 + 390)
+node scripts/check-live.mjs  # assert headers, redirects, 404s and identifiers on the production domains
 pnpm lighthouse            # Lighthouse mobile + desktop on the built sites -> docs/lighthouse.md
 pnpm dev:org               # Astro dev server for one site (dev:dev, dev:com); search needs a real build
 ```
@@ -41,6 +42,8 @@ root, `. scripts/browser-env.sh` unpacks the missing system libraries into `~/.c
 | `REGISTRY_INDEX` | com | `../../../registry/dist/index.json` | Registry index. With no index the site renders "No registry data in this build". |
 | `ALLOW_SAMPLE_INDEX` | com | unset | `1`: fall back to the synthetic `sites/com/fixtures/index.sample.json` (clearly labelled, `noindex`). |
 | `PUBLISH_OVDB_DISCOVERY` | com | unset | `1`: publish the prepared OpenVaultDB discovery document at `/.well-known/openvaultdb`. |
+| `STD_DIR` | dev | `../../../spec/std/0.1` | Standard-library manifests and tests for the `/std/` catalogue. |
+| `BENCH_RESULTS` | dev | `../../../openflange-go/benchmarks/batch/results.json` | Batch benchmark results for `/benchmarks/batch/`; absent = honest empty state. |
 | `OUT_DIR` | all | `dist` | Build output directory. |
 
 Single data files:
@@ -69,11 +72,11 @@ Single data files:
 
 ```
 packages/ui/          shared design system and i18n
-sites/org|dev|com/    one Astro project each: astro.config.mjs, wrangler.toml, public/_headers, src/, test/
+sites/org|dev|com/    one Astro project each: astro.config.mjs, wrangler.jsonc, public/_headers, src/, test/
 scripts/              build-site, serve (static preview server), screenshots, lighthouse, brand assets, test helpers
 e2e/                  Playwright tests
-docs/                 screenshots/, lighthouse.md, glossary-ru.md
-DEPLOY.md             Cloudflare Pages: manual and CI
+docs/                 screenshots/ (four curated images), lighthouse.md, glossary-ru.md
+DEPLOY.md             Cloudflare Workers static assets: manual and CI deploy, live checks
 ```
 
 Licences: code Apache-2.0; documentation CC BY 4.0.

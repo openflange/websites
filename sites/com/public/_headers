@@ -1,22 +1,26 @@
-# Cloudflare Pages headers for openflange.com
+# Cloudflare Workers static-assets headers (_headers) for openflange.com
 # The portable index and the Pagefind index are static files meant to be read cross-origin
 # (the openflange CLI, DataTug, other tools). There is no search API behind them.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
 /index.json
+  Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 
 /index.ndjson
+  Content-Type: application/x-ndjson
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 
 /llms.txt
+  Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 
 /ru/llms.txt
+  Content-Type: text/plain; charset=utf-8
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=300
 

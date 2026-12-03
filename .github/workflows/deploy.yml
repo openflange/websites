@@ -1,5 +1,5 @@
 name: deploy
-# Manual only. Nothing deploys on push. Each run deploys ONE site to its own Cloudflare Pages project and
+# Manual only. Nothing deploys on push. Each run deploys ONE site as its own Cloudflare Worker (static assets only) and
 # must be approved through the GitHub environment named below (configure required reviewers there).
 on:
   workflow_dispatch:
@@ -35,10 +35,15 @@ jobs:
         with:
           path: websites
       - uses: actions/checkout@v4
-        if: inputs.site == 'org'
+        if: inputs.site == 'org' || inputs.site == 'dev'
         with:
           repository: openflange/spec
           path: spec
+      - uses: actions/checkout@v4
+        if: inputs.site == 'dev'
+        with:
+          repository: openflange/openflange-go
+          path: openflange-go
       - uses: actions/checkout@v4
         if: inputs.site == 'com'
         with:
@@ -55,7 +60,9 @@ jobs:
       - name: Build the registry index
         if: inputs.site == 'com'
         working-directory: registry
-        run: node tools/build-index.mjs
+        run: |
+          (cd tools && pnpm install --frozen-lockfile --ignore-scripts)
+          node tools/build-index.mjs
       - name: Install
         working-directory: websites
         run: pnpm install --frozen-lockfile
@@ -66,9 +73,12 @@ jobs:
         run: |
           pnpm --filter "@openflange/site-${{ inputs.site }}" build
           pnpm --filter "@openflange/site-${{ inputs.site }}" test
-      - name: Deploy to Cloudflare Pages
+      - name: Deploy (Cloudflare Workers static assets, wrangler.jsonc in the site directory)
         working-directory: websites/sites/${{ inputs.site }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm dlx wrangler@4 pages deploy ./dist --project-name "openflange-${{ inputs.site }}" --branch main
+        run: pnpm dlx wrangler@4 deploy
+      - name: Check the live site
+        working-directory: websites
+        run: node scripts/check-live.mjs ${{ inputs.site }}

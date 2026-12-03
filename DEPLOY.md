@@ -1,17 +1,31 @@
 # Deploying the OpenFlange sites
 
-Three independent static sites, one Cloudflare Pages project each. Nothing here has been deployed: the projects,
-domains and secrets below still have to be created by a person with access to the Cloudflare account.
+Three independent static sites, each served as a **Cloudflare Workers static-assets** deployment (assets only, no
+Worker script). They are live at https://openflange.org, https://openflange.dev and https://openflange.com.
 
-| Site | Domain | Pages project | Directory | Build output |
+| Site | Domain | Worker name | Directory | Assets directory |
 |---|---|---|---|---|
 | Standard | openflange.org | `openflange-org` | `sites/org` | `sites/org/dist` |
 | Developers | openflange.dev | `openflange-dev` | `sites/dev` | `sites/dev/dist` |
 | Registry | openflange.com | `openflange-com` | `sites/com` | `sites/com/dist` |
 
-Each site has its own `wrangler.toml` (`name`, `pages_build_output_dir = "./dist"`), `_headers`, `robots.txt`,
-sitemap and Pagefind index. No site redirects to another: `.com` and `.dev` are sites in their own right.
-Each site is published in English (root) and Russian (`/ru/`).
+Each site has its own `wrangler.jsonc`:
+
+- `assets.directory: "./dist"`;
+- `assets.not_found_handling: "404-page"` — an unknown URL returns status 404 with the nearest `404.html`
+  (`/404.html`, or `/ru/404.html` for `/ru/…`);
+- `assets.html_handling: "auto-trailing-slash"` — `/registry/v0.1/` serves `registry/v0.1/index.html`;
+  `/registry/v0.1` answers with one redirect (307) to the slash form. Canonical tags and sitemaps use the slash form;
+- `routes: [{ "pattern": "openflange.<tld>", "custom_domain": true }]` — the apex domain only.
+
+`_headers` and `_redirects` in each `dist` are honoured by static assets. No site redirects to another: `.com` and
+`.dev` are sites in their own right. Each site is published in English (root) and Russian (`/ru/`).
+
+**`www.` hosts redirect to the apex; they are not a second copy of the site.** This is configured at the Cloudflare
+zone level for each of the three domains, not in this repository: a proxied placeholder `AAAA` record for `www` plus
+a zone Redirect Rule (`https://www.openflange.<tld>/*` → `https://openflange.<tld>/*`, 301, path and query
+preserved). Do not add `www` routes to `wrangler.jsonc`. All links, canonical URLs and sitemaps use the apex.
+`scripts/check-live.mjs` checks the redirect.
 
 ## Inputs
 
@@ -21,6 +35,8 @@ Each site is published in English (root) and Russian (`/ru/`).
 | `REGISTRY_INDEX` | com | `../../../registry/dist/index.json` (relative to `sites/com`) | Generated registry index (`node tools/build-index.mjs` in the registry repository). `index.ndjson` next to it is copied too. |
 | `ALLOW_SAMPLE_INDEX` | com | unset | `1` = if the index is missing, build from the synthetic `sites/com/fixtures/index.sample.json` (banner + `noindex`). For previews and tests only; never set it for production. |
 | `PUBLISH_OVDB_DISCOVERY` | com | unset | `1` = publish `sites/com/ovdb/well-known-openvaultdb.json` at `/.well-known/openvaultdb`. Leave unset until the OpenVaultDB deployment it points at exists. |
+| `STD_DIR` | dev | `../../../spec/std/0.1` (relative to `sites/dev`) | Standard-library pipe manifests and tests (`<name>/OPENFLANGE.md`, `<name>/tests/*.test.yaml`) for the `/std/` catalogue. Missing directory = honest empty state. |
+| `BENCH_RESULTS` | dev | `../../../openflange-go/benchmarks/batch/results.json` (relative to `sites/dev`) | Batch benchmark results for `/benchmarks/batch/`. Missing file = "results not published yet", page kept out of nav and sitemap. |
 | `OUT_DIR` | all | `dist` | Output directory (tests use it for isolated builds). |
 
 Availability labels (Available / In development / Planned) on all three sites come from one file:
@@ -28,75 +44,71 @@ Availability labels (Available / In development / Planned) on all three sites co
 
 ## Manual deploy
 
-Requirements: Node 22, pnpm 12, a Cloudflare API token with "Cloudflare Pages: Edit", and the account id.
+Requirements: Node 22, pnpm 12, and Cloudflare credentials in the environment: `CLOUDFLARE_API_TOKEN` (a token
+allowed to edit Workers scripts and routes for the account and zones) and `CLOUDFLARE_ACCOUNT_ID`. Keep them in a
+file outside the repository and source it; never commit them.
 
 ```sh
 pnpm install --frozen-lockfile
 
-# content: sibling checkouts, or point the variables elsewhere
+# content: sibling checkouts, or point SPEC_DIR / REGISTRY_INDEX elsewhere
 (cd ../registry && node tools/build-index.mjs)
 
 pnpm build          # all three; or pnpm build:org | build:dev | build:com
 pnpm test           # must pass before deploying
 
-# one-time, per project
-npx wrangler@4 pages project create openflange-org --production-branch main
-npx wrangler@4 pages project create openflange-dev --production-branch main
-npx wrangler@4 pages project create openflange-com --production-branch main
+# deploy one site (run from the site directory so wrangler.jsonc is picked up)
+(cd sites/org && npx wrangler@4 deploy)
+(cd sites/dev && npx wrangler@4 deploy)
+(cd sites/com && npx wrangler@4 deploy)
 
-# deploy (run from the site directory so wrangler.toml is picked up)
-(cd sites/org && npx wrangler@4 pages deploy ./dist --project-name openflange-org --branch main)
-(cd sites/dev && npx wrangler@4 pages deploy ./dist --project-name openflange-dev --branch main)
-(cd sites/com && npx wrangler@4 pages deploy ./dist --project-name openflange-com --branch main)
+node scripts/check-live.mjs      # asserts the hosting behaviour below against the production domains
 ```
 
-Then, in the Cloudflare dashboard, attach the custom domain to each project (Pages → project → Custom domains):
-`openflange.org`, `openflange.dev`, `openflange.com`. Add `www.` only as a redirect to the apex if wanted.
+The first `wrangler deploy` of a site creates the Worker and attaches the custom domain named in `routes` (the zone
+must be in the same Cloudflare account). There is nothing else to create.
 
 Preview without deploying: `pnpm --filter @openflange/site-org preview` (also `site-dev`, `site-com`) serves the
-built `dist` with the dependency-free server in `scripts/serve.mjs`.
+built `dist` with the dependency-free server in `scripts/serve.mjs`, which mimics the 404 and trailing-slash
+behaviour but not `_headers` or `_redirects`.
 
 ## CI deploy
 
-`.github/workflows/deploy.yml` is `workflow_dispatch` only: choose a site, the job builds and tests it, then deploys
-with Wrangler. It runs in the GitHub environment `production-org`, `production-dev` or `production-com`.
+`.github/workflows/deploy.yml` is `workflow_dispatch` only: choose a site, the job builds and tests it, runs
+`wrangler deploy` in the site directory and then `node scripts/check-live.mjs <site>`. It runs in the GitHub
+environment `production-org`, `production-dev` or `production-com`.
 
 Set up once:
 
 1. Create the three environments (Settings → Environments) and add required reviewers to each, so every deploy
    needs an approval.
 2. Add the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` to each environment (not to the repository).
-3. Create the three Pages projects (commands above) and attach the domains.
 
 `.github/workflows/ci.yml` builds all three sites and runs the build tests and browser tests on every push and
 pull request. It never deploys.
 
 ## What the hosting must honour
 
+Checked by `node scripts/check-live.mjs` (read-only requests to the production domains; exits non-zero on failure).
+
 - `_headers` (generated into each `dist`): `/_astro/*` is immutable for one year (file names are content-hashed);
-  HTML keeps the Pages default (revalidated on each request); `index.json`, `index.ndjson`, `/pagefind/*`,
+  HTML keeps the platform default (`max-age=0, must-revalidate`); `index.json`, `index.ndjson`, `/pagefind/*`,
   `/schemas/*`, `/llms*.txt` and raw Markdown are cached for five minutes.
-- CORS `Access-Control-Allow-Origin: *` on: org `/schemas/*`, `/<name>/<version>.md`, `/llms.txt`, `/llms-full.txt`;
-  dev `/llms.txt`; com `/index.json`, `/index.ndjson`, `/pagefind/*`, `/llms.txt`.
+- CORS `Access-Control-Allow-Origin: *` on: org `/schemas/*`, `/<name>/<version>.md`, `/llms.txt`, `/ru/llms.txt`,
+  `/llms-full.txt`; dev `/llms.txt`, `/ru/llms.txt`; com `/index.json`, `/index.ndjson`, `/pagefind/*`, `/llms.txt`,
+  `/ru/llms.txt`.
 - Content types set in `_headers`: `/schemas/*` → `application/schema+json`; `/<name>/<version>.md` →
-  `text/markdown; charset=utf-8`.
+  `text/markdown; charset=utf-8`; `/llms*.txt` → `text/plain; charset=utf-8`; `/index.ndjson` →
+  `application/x-ndjson` (the platform sends no type for that extension otherwise).
 - `_redirects` (org only, same-domain): `/specs/<name>/<version>/` → `/<name>/<version>/` (301) and
   `/<name>/latest` → newest version (302), plus the `/ru/` equivalents.
-- Spec identifiers are URLs: `https://openflange.org/pipe/v0.1` must return the page (Pages adds the trailing
-  slash with a single redirect). Do not add redirect rules that send `/x/` back to `/x`.
-- `404.html` at the root and `/ru/404.html` (Pages serves the nearest one).
-
-## After deploying — checks
-
-```sh
-curl -sI https://openflange.org/registry/v0.1/ | head -1
-curl -sI https://openflange.org/pipe/v0.1.md | grep -i -E 'content-type|access-control'
-curl -sI https://openflange.org/schemas/pipe-v0.1.schema.json | grep -i -E 'content-type|access-control'
-curl -sI https://openflange.com/index.json | grep -i access-control
-curl -s  https://openflange.org/llms.txt | head -5
-curl -sI https://openflange.org/ru/ | head -1
-```
+- Spec identifiers are URLs: `https://openflange.org/pipe/v0.1` reaches the page with a single redirect to the
+  slash form; `https://openflange.org/pipe/v0.1/` is the canonical URL.
+- Unknown URLs return status 404 with the site's 404 page (`/ru/…` gets the Russian one).
+- `https://openflange.com/.well-known/openvaultdb` is 404 until a build is made with `PUBLISH_OVDB_DISCOVERY=1`
+  (then check with `EXPECT_OVDB=1 node scripts/check-live.mjs com`).
 
 ## Rollback
 
-Cloudflare Pages keeps every deployment: Pages → project → Deployments → choose the previous one → "Rollback".
+`npx wrangler@4 rollback` in the site directory returns to the previous deployment (or pick a version in the
+Cloudflare dashboard: Workers & Pages → the Worker → Deployments). Then run `node scripts/check-live.mjs`.

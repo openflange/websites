@@ -1,0 +1,175 @@
+#!/usr/bin/env node
+// Asserts what the hosting must honour, against the PRODUCTION domains (read-only GET/HEAD requests).
+//   node scripts/check-live.mjs            all three sites
+//   node scripts/check-live.mjs org        one site
+//   EXPECT_OVDB=1 node scripts/check-live.mjs com    after the OpenVaultDB discovery document has been published
+// Exits non-zero if any check fails. Hosting: Cloudflare Workers static assets (see DEPLOY.md).
+const only = process.argv[2];
+const results = [];
+const UA = { 'user-agent': 'openflange-check-live/1' };
+
+async function get(url, { redirect = 'manual' } = {}) {
+  const res = await fetch(url, { redirect, headers: UA });
+  return { status: res.status, headers: res.headers, text: await res.text() };
+}
+async function check(site, name, fn) {
+  if (only && only !== site) return;
+  try { const detail = await fn(); results.push({ site, name, ok: true, detail }); }
+  catch (e) { results.push({ site, name, ok: false, detail: e.message }); }
+}
+const expect = (cond, msg) => { if (!cond) throw new Error(msg); };
+const header = (r, h) => r.headers.get(h) ?? '';
+
+const ORG = 'https://openflange.org', DEV = 'https://openflange.dev', COM = 'https://openflange.com';
+const SITES = { org: ORG, dev: DEV, com: COM };
+
+for (const [site, base] of Object.entries(SITES)) {
+  await check(site, 'home page 200, HTML, canonical on its own domain, hreflang', async () => {
+    const r = await get(`${base}/`);
+    expect(r.status === 200, `status ${r.status}`);
+    expect(header(r, 'content-type').includes('text/html'), `content-type ${header(r, 'content-type')}`);
+    expect(r.text.includes(`<link rel="canonical" href="${base}/"`), 'canonical');
+    expect(r.text.includes(`hreflang="ru" href="${base}/ru/"`) && r.text.includes(`hreflang="x-default" href="${base}/"`), 'hreflang alternates');
+  });
+  await check(site, 'Russian home 200 with lang="ru"', async () => {
+    const r = await get(`${base}/ru/`);
+    expect(r.status === 200 && /<html lang="ru"/.test(r.text), `status ${r.status}`);
+  });
+  await check(site, 'hashed assets are immutable for a year', async () => {
+    const home = await get(`${base}/`);
+    const asset = /\/_astro\/[^"]+\.css/.exec(home.text)?.[0];
+    expect(asset, 'no /_astro/ stylesheet found in the home page');
+    const r = await get(base + asset);
+    expect(r.status === 200, `status ${r.status}`);
+    expect(/max-age=31536000/.test(header(r, 'cache-control')) && /immutable/.test(header(r, 'cache-control')), `cache-control: ${header(r, 'cache-control')}`);
+    return asset;
+  });
+  await check(site, 'HTML is revalidated (no long cache)', async () => {
+    const cc = header(await get(`${base}/`), 'cache-control');
+    const age = Number(/max-age=(\d+)/.exec(cc)?.[1] ?? 0);
+    expect(age <= 600, `cache-control: ${cc}`);
+  });
+  await check(site, 'unknown URL is a real 404 with the site 404 page; /ru/ gets the Russian one', async () => {
+    const a = await get(`${base}/no-such-page-check-live/`);
+    expect(a.status === 404, `status ${a.status}`);
+    expect(/<html lang="en"/.test(a.text) && /<h1/.test(a.text), 'English 404 page body');
+    const b = await get(`${base}/ru/no-such-page-check-live/`);
+    expect(b.status === 404 && /<html lang="ru"/.test(b.text), `ru status ${b.status}`);
+  });
+  await check(site, 'llms.txt: text/plain utf-8, CORS, both languages', async () => {
+    for (const p of ['/llms.txt', '/ru/llms.txt']) {
+      const r = await get(base + p);
+      expect(r.status === 200, `${p} status ${r.status}`);
+      expect(/text\/plain/.test(header(r, 'content-type')), `${p} content-type ${header(r, 'content-type')}`);
+      expect(/charset=utf-8/i.test(header(r, 'content-type')), `${p} has no utf-8 charset: ${header(r, 'content-type')}`);
+      expect(header(r, 'access-control-allow-origin') === '*', `${p} CORS`);
+    }
+  });
+  await check(site, 'robots.txt and sitemap', async () => {
+    const r = await get(`${base}/robots.txt`);
+    expect(r.status === 200 && r.text.includes(`Sitemap: ${base}/sitemap-index.xml`), 'robots.txt');
+    const s = await get(`${base}/sitemap-0.xml`);
+    expect(s.status === 200 && s.text.includes(`<loc>${base}/</loc>`) && s.text.includes('hreflang="ru"'), 'sitemap-0.xml');
+  });
+  await check(site, 'www host redirects (301) to the apex, keeping path and query', async () => {
+    const host = new URL(base).host;
+    const r = await fetch(`https://www.${host}/ru/check-live/?q=1`, { redirect: 'manual', headers: UA, signal: AbortSignal.timeout(10000) });
+    expect(r.status === 301, `status ${r.status}`);
+    expect(r.headers.get('location') === `${base}/ru/check-live/?q=1`, `location: ${r.headers.get('location')}`);
+  });
+  await check(site, 'no cross-site redirect', async () => {
+    const r = await get(`${base}/`);
+    expect(!header(r, 'location'), `location: ${header(r, 'location')}`);
+  });
+}
+
+// ---- openflange.org: identifiers, machine files, redirects
+const IDS = ['pipe', 'pipeline', 'cli', 'http', 'registry', 'std', 'test', 'lock', 'package', 'layout'];
+await check('org', 'every spec identifier resolves; no-slash form reaches the page in one redirect; canonical and sitemap use the slash form', async () => {
+  const sitemap = (await get(`${ORG}/sitemap-0.xml`)).text;
+  for (const id of IDS) {
+    const page = await get(`${ORG}/${id}/v0.1/`);
+    expect(page.status === 200, `/${id}/v0.1/ status ${page.status}`);
+    expect(page.text.includes(`<link rel="canonical" href="${ORG}/${id}/v0.1/"`), `/${id}/v0.1/ canonical`);
+    expect(page.text.includes(`"identifier":"openflange.org/${id}/v0.1"`), `/${id}/v0.1/ JSON-LD identifier`);
+    expect(sitemap.includes(`<loc>${ORG}/${id}/v0.1/</loc>`), `sitemap lists /${id}/v0.1/`);
+    const bare = await get(`${ORG}/${id}/v0.1`);
+    if (bare.status !== 200) {
+      expect([301, 302, 307, 308].includes(bare.status) && header(bare, 'location').replace(ORG, '') === `/${id}/v0.1/`, `/${id}/v0.1 -> ${bare.status} ${header(bare, 'location')}`);
+    }
+    const followed = await get(`${ORG}/${id}/v0.1`, { redirect: 'follow' });
+    expect(followed.status === 200, `/${id}/v0.1 followed: ${followed.status}`);
+    const ru = await get(`${ORG}/ru/${id}/v0.1/`);
+    expect(ru.status === 200 && ru.text.includes(`<link rel="canonical" href="${ORG}/ru/${id}/v0.1/"`), `/ru/${id}/v0.1/`);
+  }
+});
+await check('org', 'raw Markdown: text/markdown utf-8 with CORS', async () => {
+  const r = await get(`${ORG}/pipe/v0.1.md`);
+  expect(r.status === 200, `status ${r.status}`);
+  expect(/^text\/markdown;\s*charset=utf-8/i.test(header(r, 'content-type')), `content-type ${header(r, 'content-type')}`);
+  expect(header(r, 'access-control-allow-origin') === '*', 'CORS');
+  expect(r.text.startsWith('---\n'), 'body is the Markdown source');
+});
+await check('org', 'schemas: application/schema+json with CORS; $id resolves to itself', async () => {
+  const r = await get(`${ORG}/schemas/pipe-v0.1.schema.json`);
+  expect(r.status === 200, `status ${r.status}`);
+  expect(/application\/schema\+json/.test(header(r, 'content-type')), `content-type ${header(r, 'content-type')}`);
+  expect(header(r, 'access-control-allow-origin') === '*', 'CORS');
+  expect(JSON.parse(r.text).$id === `${ORG}/schemas/pipe-v0.1.schema.json`, '$id');
+});
+await check('org', 'llms-full.txt served; llms.txt Markdown links resolve', async () => {
+  const full = await get(`${ORG}/llms-full.txt`);
+  expect(full.status === 200 && header(full, 'access-control-allow-origin') === '*', 'llms-full.txt');
+  const links = [...(await get(`${ORG}/llms.txt`)).text.matchAll(/\]\((https:\/\/openflange\.org\/[^)]+\.md)\)/g)].map((m) => m[1]);
+  expect(links.length >= 8, `only ${links.length} Markdown links`);
+  for (const l of links) expect((await get(l)).status === 200, `${l} not 200`);
+  return `${links.length} Markdown links`;
+});
+await check('org', 'old /specs/<name>/v0.1/ paths redirect (301) to the identifier path; /<name>/latest goes to the newest version', async () => {
+  for (const [from, to, codes] of [['/specs/pipe/v0.1/', '/pipe/v0.1/', [301, 308]], ['/specs/registry/v0.1', '/registry/v0.1/', [301, 308]], ['/ru/specs/pipe/v0.1/', '/ru/pipe/v0.1/', [301, 308]], ['/pipe/latest/', '/pipe/v0.1/', [302, 307]], ['/pipe/latest', '/pipe/v0.1/', [302, 307]]]) {
+    const r = await get(ORG + from);
+    expect(codes.includes(r.status) && header(r, 'location').replace(ORG, '') === to, `${from} -> ${r.status} ${header(r, 'location')}`);
+  }
+  const index = await get(`${ORG}/specs/`);
+  expect(index.status === 200, '/specs/ index still served');
+});
+await check('org', 'RFC index lists RFC 0001-0003', async () => {
+  const r = await get(`${ORG}/rfcs/`);
+  for (const n of ['0001', '0002', '0003']) expect(new RegExp(`/rfcs/${n}-`).test(r.text), `RFC ${n} missing`);
+});
+
+// ---- openflange.com: the registry as data
+await check('com', 'index.json and index.ndjson: JSON, CORS, short cache', async () => {
+  const j = await get(`${COM}/index.json`);
+  expect(j.status === 200 && /application\/json/.test(header(j, 'content-type')), `index.json ${j.status} ${header(j, 'content-type')}`);
+  expect(header(j, 'access-control-allow-origin') === '*', 'index.json CORS');
+  const index = JSON.parse(j.text);
+  expect(Array.isArray(index.pipes) && index.pipes.length > 0, 'pipes');
+  const n = await get(`${COM}/index.ndjson`);
+  expect(n.status === 200 && header(n, 'access-control-allow-origin') === '*', 'index.ndjson');
+  expect(/ndjson|json/.test(header(n, 'content-type')), `index.ndjson content-type "${header(n, 'content-type')}"`);
+  expect(n.text.trim().split('\n').length === index.pipes.length, 'ndjson line count equals pipes');
+  for (const r of [j, n]) expect(Number(/max-age=(\d+)/.exec(header(r, 'cache-control'))?.[1] ?? 1e9) <= 600, `cache-control ${header(r, 'cache-control')}`);
+  const p = index.pipes[0];
+  for (const prefix of ['', '/ru']) expect((await get(`${COM}${prefix}/pipes/${p.publisher}/${p.name}/`)).status === 200, `${prefix} pipe page for ${p.id}`);
+  return `${index.pipes.length} pipes`;
+});
+await check('com', 'Pagefind index is static and readable cross-origin', async () => {
+  const r = await get(`${COM}/pagefind/pagefind.js`);
+  expect(r.status === 200 && header(r, 'access-control-allow-origin') === '*', `status ${r.status}`);
+});
+await check('com', process.env.EXPECT_OVDB === '1' ? '/.well-known/openvaultdb is published as JSON with CORS' : '/.well-known/openvaultdb is NOT published (flag off)', async () => {
+  const r = await get(`${COM}/.well-known/openvaultdb`);
+  if (process.env.EXPECT_OVDB === '1') {
+    expect(r.status === 200 && /application\/json/.test(header(r, 'content-type')) && header(r, 'access-control-allow-origin') === '*', `status ${r.status} ${header(r, 'content-type')}`);
+    expect(JSON.parse(r.text).protocol === 'openvaultdb/0.1', 'body');
+  } else expect(r.status === 404, `status ${r.status}`);
+});
+
+let failed = 0;
+for (const r of results) {
+  if (!r.ok) failed++;
+  console.log(`${r.ok ? 'ok  ' : 'FAIL'}  ${r.site}  ${r.name}${r.detail ? `  [${r.detail}]` : ''}`);
+}
+console.log(`\n${results.length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

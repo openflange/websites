@@ -19,7 +19,7 @@ export function createStaticServer(root) {
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     let status = 200;
     if (!fs.existsSync(file)) {
-      // Like Cloudflare Pages: the nearest 404.html up the tree (so /ru/* gets /ru/404.html).
+      // Like Cloudflare static assets (not_found_handling: 404-page): the nearest 404.html up the tree (so /ru/* gets /ru/404.html).
       status = 404;
       let dir = path.dirname(path.join(base, rel));
       while (dir.startsWith(base) && !fs.existsSync(path.join(dir, '404.html')) && dir !== base) dir = path.dirname(dir);

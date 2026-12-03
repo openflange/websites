@@ -35,6 +35,12 @@ jobs:
         with:
           repository: openflange/registry
           path: registry
+      # The Go implementation: example READMEs the .dev tests compare against, and benchmark results if published.
+      - uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          repository: openflange/openflange-go
+          path: openflange-go
       - uses: pnpm/action-setup@v4
         with:
           package_json_file: websites/package.json
@@ -46,7 +52,9 @@ jobs:
       - name: Build the registry index (if the registry repository is present)
         if: hashFiles('registry/tools/build-index.mjs') != ''
         working-directory: registry
-        run: node tools/build-index.mjs
+        run: |
+          (cd tools && pnpm install --frozen-lockfile --ignore-scripts)
+          node tools/build-index.mjs
       - name: Install
         working-directory: websites
         run: pnpm install --frozen-lockfile
