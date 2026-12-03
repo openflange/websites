@@ -26,17 +26,13 @@
     "outputs": "Outputs"
   },
   "home": {
-    "description": "A transformation written for one tool is locked into that tool. Add one small file to your script, query or service and it plugs into any OpenFlange pipeline. Quickstart, CLI, Go SDK and runnable examples.",
+    "description": "A transformation written for one tool is locked into that tool. Add one small file to your script, query or service and it plugs into any OpenFlange pipeline. Install the CLI from source, then follow the quickstart, the CLI reference, the Go SDK and examples with real commands and output.",
     "problem": "A transformation written for one tool is locked into that tool.",
     "h1a": "Build a pipe.",
     "h1b": "Connect to anything.",
     "lead": "Keep your language, your runtime and your infrastructure. Add one small file that says what your step takes and gives, and it plugs into any pipeline.",
     "ctaRun": "Run your first pipe",
     "ctaExamples": "Browse examples",
-    "cliPill": {
-      "available": "CLI available",
-      "other": "CLI and SDK: in development — not yet released"
-    },
     "heroLabel": "The email-masking example",
     "heroRunTab": "run",
     "pains": {
@@ -70,7 +66,7 @@
     "ladder": {
       "eyebrow": "One question at a time",
       "h": "Six small examples.",
-      "p": "Each answers one question and shows the literal input and output.",
+      "p": "Each answers one question and shows the real command and its output, copied from the repository.",
       "all": "All {n} examples"
     },
     "concepts": {
@@ -91,25 +87,24 @@
     "status": {
       "eyebrow": "Honest status",
       "h": "What you can use today.",
-      "p": "Nothing here is labelled “Available” until it has been released and verified."
+      "p": "“Available from source” means it is in the public repository and covered by its tests, and you build it yourself: nothing is a tagged release yet. Anything not runnable today is labelled in development or planned."
     },
     "next": {
-      "quickstart": "Write, validate and run your first pipe.",
-      "examples": "Small, complete, input-to-output.",
+      "quickstart": "Install, then write, validate and run your first pipe.",
+      "examples": "Real commands and output, from the repository.",
       "specsLabel": "Specifications",
       "specs": "The normative text on openflange.org."
-    }
+    },
+    "install": "Install from source (requires Go): <code>{cmd}</code>. There are no tagged releases, binaries or Homebrew formula yet — they are planned.",
+    "sourceLink": "Source on GitHub",
+    "perf": "The runner starts in under 20 ms and streams a million records through a three-step pipeline with bounded memory. These are single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux), not a benchmark claim — <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">see how it was measured</a>."
   },
   "quickstart": {
     "title": "Quickstart",
-    "description": "Write a pipe manifest, validate it and run it with the openflange CLI, then connect two pipes into a pipeline. About five minutes.",
-    "lead": "Turn one line of logic into a reusable step, check it, run it, and connect it to a second step. About five minutes.",
-    "pill": {
-      "available": "CLI available",
-      "other": "openflange CLI: in development — not yet released"
-    },
+    "description": "Install the openflange CLI from source with go install, write a pipe manifest, validate and run it, then connect two pipes into a pipeline, test and lock. Real commands and output.",
+    "lead": "Install the CLI, turn one line of logic into a reusable step, check it, run it, and connect it to a second step. About five minutes once Go is installed.",
     "toc": {
-      "before": "Before you start",
+      "install": "Install the CLI",
       "write": "1. Write a pipe",
       "validate": "2. Validate it",
       "run": "3. Run it",
@@ -118,53 +113,58 @@
       "lock": "6. Lock it",
       "visual": "Prefer a visual designer?"
     },
-    "callout": {
-      "title": "The CLI is not released yet",
-      "body": "{note} There is nothing to download today, so this page shows no install command. The commands below are the v0.1 interface exactly as specified; they will work as written once the <code>openflange</code> binary is published. Until then, read along — every step shows its input and its output."
-    },
-    "before": "You need a terminal and a text editor. The steps in this guide run inside the runner itself, so there is no other language to install.",
     "write": {
       "p1": "A pipe is a directory with one file in it: <code>OPENFLANGE.md</code>. The header is the contract; the rest is your documentation.",
-      "p2": "Read it top to bottom: it takes one input called <code>text</code>, gives one output called <code>text</code>, both strings, and the work is the expression <code>text.lower()</code>. The link to openflange.org is required, and it must be a visible link."
+      "p2": "Read it top to bottom: it takes one input called <code>text</code>, gives one output called <code>text</code>, both strings, and the work is the expression <code>text.lower()</code>. The link to openflange.org is required, and it must be a visible link.",
+      "p3": "Create the directory <code>pipes/lowercase</code> and save the file there. In a hurry? <code>openflange init ./my-pipe</code> scaffolds a working pipe of the same shape, with a test."
     },
     "validate": "Check the contract before running anything. Mistakes are reported with a code and a location.",
     "run": "One input and one output means stdin and stdout. Each line is one JSON value, so a string keeps its quotes.",
     "connect": {
-      "p1": "Add a second pipe, <code>mask-email</code>, that hides the middle of the address. Then write the file that connects them. Each input says which output it reads from.",
+      "p1": "Add a second pipe, <code>mask-email</code>, that hides the middle of the address. It is a short Starlark script with its own manifest, so copy it from your clone of the repository instead of typing it:",
       "p2": "Validate the whole graph and print the plan the runner will execute:",
       "p3": "Then run it:",
-      "p4": "The full <code>mask-email</code> manifest and its rules for short and invalid addresses are in the <a href=\"/examples/email-masking/\">email-masking example</a>."
+      "p4": "The rules of <code>mask-email</code> for short and invalid addresses are in the <a href=\"/examples/email-masking/\">email-masking example</a>.",
+      "p1b": "Then write the file that connects them. Each input says which output it reads from."
     },
     "test": "A test is a small YAML file beside the manifest: inputs in, expected outputs out. It travels with the pipe, so anyone who reuses it can re-run it.",
-    "lock": "Record exactly what each reference resolved to, commit that file, and run against it. A locked run refuses anything that has changed since.",
+    "lock": "Record exactly what each reference resolved to, commit that file, and run against it. A locked run refuses anything that has changed since (<code>E_LOCK</code>, exit status 2).",
     "visual": {
       "p1": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources: design the pipeline on a canvas, feed it from a query against SQL Server, PostgreSQL, SQLite, DuckDB or another database, preview each step’s output, and materialise the result into a DuckDB dataset. It reads and writes the same <code>OPENFLANGE.md</code> and <code>pipeline.yaml</code> files as this guide.",
       "p2": "OpenFlange does not need DataTug. It is the first visual implementation, and any tool can implement the standard."
     },
     "next": {
-      "examples": "R, SQL, HTTP, an LLM — one question each.",
+      "examples": "R, SQL, HTTP, an LLM — real commands, one question each.",
       "concepts": "What ports, streams and permissions fix."
-    }
+    },
+    "install": {
+      "p1": "You need Go 1.27 or newer, a terminal and a text editor. One command builds the <code>openflange</code> binary from the main branch and puts it in your Go bin directory:",
+      "calloutTitle": "From source only, for now",
+      "callout": "There are no tagged releases, prebuilt binaries or Homebrew formula yet; they are planned. <code>@main</code> installs whatever is on the main branch today, so pin a commit if you need a fixed version.",
+      "p2": "Check that it is on your <code>PATH</code>. The second line is what it printed on the Linux machine where this guide was checked; yours shows your own Go version and platform.",
+      "p3": "If <code>go install</code> answers “no matching versions for query \"latest\"”, the Go module proxy has not caught up with the repository: repeat the command with <code>GOPROXY=direct</code> in front. Or clone the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a> and build it there. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it.",
+      "p4": "The steps in this guide run inside the runner itself (Starlark), so there is no other language to install."
+    },
+    "validateOut": "It answers:",
+    "testOut": "The timing differs from run to run:"
   },
   "cli": {
     "title": "CLI reference",
-    "description": "The openflange command-line runner: search, inspect, validate, resolve, update, run, serve, test and version, with exit codes and the protocol a pipe program sees.",
+    "description": "The openflange command-line runner, installed from source: run, validate, inspect, test, init, search, resolve, update, serve, version and completion, with exit codes, the output contract and the protocol a pipe program sees.",
     "lead": "One binary, openflange, that validates, runs, serves and tests pipes and pipelines on your machine. No server, no account.",
-    "pill": {
-      "available": "Available",
-      "other": "In development — not yet released"
-    },
     "callout": {
-      "title": "Not released yet",
-      "body": "This page documents the v0.1 interface as specified. The binary’s own <code>--help</code> output is the final word once it exists."
+      "title": "Installed from source; no tagged release yet",
+      "body": "Install with <code>{cmd}</code> (requires Go); binaries and a Homebrew formula are planned. <code>openflange help &lt;command&gt;</code> is the reference for every flag, and <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/cli.md\" rel=\"noopener\">docs/cli.md</a> in the repository documents what scripts may rely on."
     },
     "toc": {
       "commands": "Commands",
       "example": "A complete run",
+      "output": "Output contract",
       "exit": "Exit codes",
       "registry": "Choosing a registry",
       "grants": "Permissions",
       "protocol": "What your program sees",
+      "perf": "Performance",
       "not": "What the CLI is not"
     },
     "table": {
@@ -178,19 +178,23 @@
       "resolve": "Resolve every reference and create or complete <code>openflange.lock.yaml</code>.",
       "update": "Re-resolve all references, or one, and update the lockfile.",
       "run": "Execute. The sole input is bound to stdin and the sole output to stdout by default.",
-      "serve": "Expose pipes over the HTTP Pipe Protocol.",
+      "serve": "Expose pipes over the HTTP Pipe Protocol. Loopback by default; a non-loopback address needs a token.",
       "test": "Run the portable tests beside a manifest.",
-      "version": "Print the version. <code>--capabilities</code> lists supported standard pipes and features."
+      "version": "Print the version. <code>--capabilities</code> lists the supported specification versions, adapters and languages, standard pipes and features.",
+      "init": "Scaffold a new, working pipe in <code>dir</code> (default: the current directory): a manifest with a Starlark expression and a test file. Existing files are never overwritten.",
+      "completion": "Print a shell completion script.",
+      "help": "Show help for a command: flags and examples."
     },
     "example": {
-      "p1": "With more than one input or output, name them. <code>-</code> means stdin or stdout.",
-      "p2": "Diagnostics go to stderr and never into a data stream. <code>--report</code> writes a JSON run report: state, duration, and record and byte counts per port."
+      "p1": "With more than one input or output, name them. <code>-</code> means stdin or stdout. With <code>in.ndjson</code> holding <code>\"Alice@Example.COM\"</code> and <code>\"BOB@example.org\"</code>:",
+      "p2": "Diagnostics go to stderr and never into a data stream. <code>--report</code> writes a JSON run report: state, duration, and record and byte counts per port. Parameters are set with <code>--param</code>:",
+      "p0": "From a clone of the repository:"
     },
     "exit": {
       "code": "Code",
       "meaning": "Meaning",
       "c0": "Success.",
-      "c1": "The run or a test failed.",
+      "c1": "A run failed or was cancelled, or a test failed.",
       "c2": "Usage or validation error. Nothing was executed."
     },
     "registry": {
@@ -213,19 +217,24 @@
       "quickstart": "Use these commands in order.",
       "specLabel": "CLI protocol specification",
       "spec": "The normative text."
-    }
+    },
+    "commandsNote": "The table gives the syntax of the CLI specification plus the commands the implementation adds. The implementation accepts a little more — for example <code>validate</code> without a target checks the current directory, and <code>run</code> binds the only <em>required</em> port to stdin or stdout. Every reporting command accepts <code>--json</code>.",
+    "output": {
+      "items": [
+        "<strong>stdout carries data only</strong>: the records of a run, or the one JSON document of a reporting command given <code>--json</code>. Diagnostics, progress and summaries go to stderr.",
+        "Colour and the live status line appear only on a terminal. <code>NO_COLOR</code> or <code>--no-color</code> disables them; <code>--quiet</code> prints errors only.",
+        "Piped output is plain, one finding per line, and starts with the error code:"
+      ]
+    },
+    "perf": "The CLI starts in under 20 ms, and a test streams a million records through a three-step pipeline with bounded memory. Measured as single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux 6.12); the method, the variance and the remaining costs are in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>. Batch mode for subprocess and Starlark pipes is proposed in RFC 0003 and in development; it is not available yet."
   },
   "sdk": {
     "title": "Go SDK",
-    "description": "The OpenFlange Go SDK: the reference implementation of the standard as importable packages — manifest validation, pipeline compilation, a bounded streaming runner and adapters.",
+    "description": "The OpenFlange Go SDK: the reference implementation of the standard as importable packages — manifest validation, pipeline compilation, a bounded streaming runner, adapters and an HTTP server. Available from source; no tagged release yet.",
     "lead": "Embed the runner in your own program. The Go SDK is the reference implementation of the standard; the openflange CLI is a thin wrapper around it.",
-    "pill": {
-      "available": "Available",
-      "other": "In development — not yet released"
-    },
     "callout": {
-      "title": "Not released yet",
-      "body": "No version has been tagged or published, and the API can still change. This page describes the shape of the module and deliberately shows no function signatures. Do not depend on it yet."
+      "title": "In the repository; no tagged release yet",
+      "body": "The module <code>github.com/openflange/openflange-go</code> is public, but no version has been tagged, so the API can still change: pin a commit. The packages and extension points are described in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/architecture.md\" rel=\"noopener\">docs/architecture.md</a>; the examples there marked <em>tested</em> are compiled and run with the test suite."
     },
     "toc": {
       "why": "When to use it",
@@ -234,7 +243,7 @@
       "other": "Other languages"
     },
     "why": "Use the CLI when a command is enough. Use the SDK when your Go program needs to validate manifests, show an execution plan, or run pipelines itself — the way <a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> does.",
-    "importTitle": "planned import path",
+    "importTitle": "from the repository README",
     "table": {
       "package": "Package",
       "what": "What it is for"
@@ -243,15 +252,17 @@
       "manifest": "Read and validate <code>OPENFLANGE.md</code>, with safe YAML parsing.",
       "pipeline": "Parse <code>pipeline.yaml</code>, validate the graph and compile it to an execution plan.",
       "runner": "Execute a plan: bounded buffers, backpressure, cancellation, run reports.",
-      "adapter": "The contract an execution adapter implements (in-process, subprocess, remote HTTP).",
-      "stream": "Ordered streams of records, values, text and bytes; NDJSON reading and writing.",
-      "std": "The portable standard library: filter, map, merge, window and friends.",
+      "adapter": "The adapter interface, the registry and builtin pipes. Sub-packages: <code>adapter/starlark</code> (in-process), <code>adapter/exec</code> (subprocesses, multi-port endpoints), <code>adapter/composite</code> (nested pipelines), <code>adapter/httppipe</code> (HTTP Pipe Protocol client).",
+      "stream": "Lossless JSON items, batches and bounded pipes; NDJSON, CSV and text codecs.",
+      "std": "The 28 standard pipes with their embedded manifests: filter, map, merge, window and others.",
       "resolve": "Resolve references and read and write <code>openflange.lock.yaml</code>.",
       "registry": "Read a registry index, local or remote.",
       "pipetest": "Run portable test files against a pipe.",
-      "errs": "Structured errors with stable codes such as <code>E_REF</code> and <code>E_PERMISSION</code>."
+      "errs": "Structured errors with stable codes such as <code>E_REF</code> and <code>E_PERMISSION</code>.",
+      "httpserver": "The HTTP Pipe Protocol server behind <code>openflange serve</code>, as an <code>http.Handler</code>.",
+      "conformance": "A harness for the conformance fixtures of the specification repository."
     },
-    "shape": "One runner orchestrates a run and hands each node to an adapter: in-process for Go and Starlark, a subprocess for R, Node and Python, or a remote HTTP session. The design leaves room for browser and distributed runners later; neither exists today.",
+    "shape": "One runner orchestrates a run and hands each node to an adapter: in-process for builtins and Starlark, a subprocess for R, Node and Python, a nested pipeline, or a remote HTTP session. The design leaves room for browser and distributed runners later; neither exists today.",
     "other": "You do not need an SDK to <em>write</em> a pipe. Any program that reads stdin and writes stdout already follows the CLI protocol, and any web service can implement the HTTP Pipe Protocol. SDKs for other languages are not planned for v0.1.",
     "next": {
       "cli": "The same engine, as a command.",
@@ -276,8 +287,8 @@
       ]
     },
     "until": {
-      "h": "Until then: read it instead",
-      "p": "This is the example the playground will open with. It is static text, not a live editor."
+      "h": "Until then: run it in your terminal",
+      "p": "This is the example the playground will open with. Here it is static text, not a live editor; the <a href=\"/quickstart/\">quickstart</a> runs it with the CLI built from source."
     },
     "nextTitle": "What to use meanwhile",
     "next": {
@@ -359,7 +370,8 @@
         "A waiting producer is **backpressure**. With two consumers of one output (a **broadcast**), the slowest sets the pace.",
         "Order is preserved per stream. Only conversions that lose nothing are inserted automatically, and they are listed in the execution plan.",
         "When a step fails, the run fails fast and says so. Output already written is not rolled back; the final status reports `partialOutput: true`.",
-        "A **window** is a meaningful group of records with a boundary. A **batch** is only a transport unit. They are never confused."
+        "A **window** is a meaningful group of records with a boundary. A **batch** is only a transport unit. They are never confused.",
+        "Batch mode for subprocess and Starlark pipes — a declared `batch: {maxItems, maxWaitMs, delivery: lines|file}` — is proposed in [RFC 0003](https://openflange.org/rfcs/) and in development. It is not usable yet."
       ]
     },
     "pipelines": {
@@ -410,8 +422,8 @@
   },
   "examplesPage": {
     "title": "Examples",
-    "description": "Small, complete OpenFlange examples that each answer one question and show literal input and output: email masking, R via Unix pipes, Starlark, npm, DuckDB SQL, Go multi-port, Python over HTTP and LLM routing with mocks.",
-    "lead": "Each example answers one question, fits on one screen, and shows the literal input and output. The label on each card says whether you can run it today.",
+    "description": "Small, complete OpenFlange examples that each answer one question, with the real command and its real output from the openflange-go repository: email masking, R, Starlark, npm, DuckDB SQL, Go multi-port, Python over HTTP and LLM routing with mock providers.",
+    "lead": "Each example answers one question and shows the real command and its output. The label on each card says whether you can run it today.",
     "callout": {
       "title": "No example is released yet",
       "body": "The examples are being built with the reference runner. Until one is labelled “Available”, treat the snippets as the specified behaviour, not as something you can download."
@@ -422,194 +434,30 @@
     "detail": {
       "plannedTitle": "Planned — not runnable yet",
       "devTitle": "In development — not released yet",
-      "calloutBody": "This page shows the behaviour the v0.1 drafts specify. The example has not been published and verified, so there is nothing to download or run today.",
-      "io3": "Input, the middle, output",
-      "io2": "Input, output",
-      "files": "The files",
+      "calloutBody": "This page shows a proposal, not something you can run. Nothing here has been implemented or verified, so there is nothing to download or run today.",
+      "files": "Files and further commands",
       "notice": "What to notice",
-      "nextTitle": "Next example"
-    }
-  },
-  "examples": {
-    "email-masking": {
-      "question": "How do I connect two steps?",
-      "title": "Mask an email",
-      "summary": "Two small pipes — lowercase, then mask — joined by a 14-line pipeline file.",
-      "notes": [
-        "Each line on a stream is one JSON value, so a string is written with its quotes: `\"Alice@Example.COM\"`.",
-        "`mask-email` keeps the first and last character of the part before the `@` and never touches the domain. If that part is too short to hide anything (`ab@x.io`), every character of it is replaced: `**@x.io`.",
-        "An address without exactly one `@` is not masked. It goes to the optional `rejected` output; if nothing reads `rejected`, the run fails rather than dropping the record.",
-        "Masking is not anonymisation: the domain and the edge characters can still identify a person."
-      ]
+      "nextTitle": "Next example",
+      "io": "What goes in, what comes out",
+      "needs": "Needs:",
+      "source": "Available from source: the files, README and tests are in <a href=\"{url}\" rel=\"noopener\"><code>{path}</code></a> of the openflange-go repository. Commands run from the repository root with a CLI built from the main branch; there is no tagged release yet."
     },
-    "email-branching": {
-      "question": "Can two things read the same output?",
-      "title": "Branch without running twice",
-      "summary": "One lowercase step feeds two consumers. It runs once; both get every record.",
-      "notes": [
-        "There is no `connections` section and nothing to configure on the producer. A consumer names the output it reads; a second consumer naming the same output makes it a broadcast.",
-        "The slowest consumer sets the pace. Buffers are bounded, so a slow branch slows the producer instead of filling memory.",
-        "The opposite case — two producers into one input — is never implicit. Add an explicit `std:merge` node."
-      ]
-    },
-    "r-summary": {
-      "question": "Do I have to rewrite my script?",
-      "title": "Use the tool you already have",
-      "summary": "An R script that reads stdin and writes stdout is already a valid pipe. Values 10, 20, 30 in; count, mean, median and sd out.",
-      "cells": {
-        "command": "Command — an ordinary Unix pipe"
-      },
-      "notes": [
-        "The command above needs only R with the `jsonlite` package. No OpenFlange tool is involved: one input on stdin, one output on stdout, diagnostics on stderr, exit code 0 for success. That is the whole CLI protocol for a simple pipe.",
-        "Adding the manifest is what lets a pipeline reference the script, check its ports and ask for the `subprocess` permission before starting it.",
-        "This script reads the whole input before answering (`scope: dataset`). That is declared, not hidden."
-      ]
-    },
-    "multi-output": {
-      "question": "What about the records that fail?",
-      "title": "More than one output",
-      "summary": "Good records go to one stream, rejected records to another. Errors are data you route, not log lines you grep.",
-      "cells": {
-        "input": "Input — emails.ndjson"
-      },
-      "notes": [
-        "`rejected` is an optional output. Connect it and bad records arrive there as `{\"value\": …, \"reason\": …}`. Leave it unconnected and the first bad record fails the run. Nothing is silently dropped either way.",
-        "Unix pipes stop at one stdin and one stdout. Named ports are what make a second output possible without a framework.",
-        "The exact `reason` text is defined by the pipe and is not shown here."
-      ]
-    },
-    "http-session": {
-      "question": "Can a step run somewhere else?",
-      "title": "Call a remote step",
-      "summary": "A remote pipe is four HTTP requests: open a session, POST the input, GET the output, read the status.",
-      "cells": {
-        "requests": "The four requests",
-        "use": "Use it from a pipeline"
-      },
-      "notes": [
-        "Input and output are separate requests that run at the same time, so output starts arriving before the input ends.",
-        "The response status is sent before the stream finishes, so it cannot tell you how the run ended. `GET /sessions/{id}` is the authoritative outcome.",
-        "Sending records to another machine is a permission (`remoteData`) the caller must grant. `pipes.example.com` is a placeholder host."
-      ]
-    },
-    "tugql-query": {
-      "question": "Does my query language need a function for this?",
-      "title": "Call a pipe from a query",
-      "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query.",
-      "cells": {
-        "input": "Input rows — Customers",
-        "query": "Query (TugQL — proposed syntax)",
-        "output": "Output rows"
-      },
-      "notes": [
-        "Everything inside the parentheses runs in the database. The bar (`|`) hands the resulting rows to the pipe.",
-        "The `pipes (…)` block gives each pipe a short alias and a version range, which a lockfile then pins — the same references a pipeline uses.",
-        "[TugQL](https://tugql.org/) is a portable query language. Using OpenFlange pipes as its extension mechanism is **proposed** in [RFC 0002](https://openflange.org/rfcs/); the query syntax shown is illustrative and may change, including how a row’s columns map to a pipe’s port.",
-        "The rows are illustrative."
-      ]
-    },
-    "llm-routing": {
-      "question": "Can I trust a model inside a pipeline?",
-      "title": "Let an LLM decide, keep it honest",
-      "summary": "Feedback is routed to positive, negative or uncertain. “Uncertain” is an output, not a failure — and a rules-based pipe with the same ports can replace the model.",
-      "cells": {
-        "input": "Input — feedback"
-      },
-      "notes": [
-        "The model and the deterministic rules implement the same contract: one input, three outputs. Swapping one for the other is a one-line change, which is how you test the rest of the pipeline without paying for model calls.",
-        "The example ships with a mock provider so it runs offline and gives the same answer every time. A real provider is opt-in: you supply the secret and grant the network destination and `remoteData`.",
-        "Tests for a model assert on structure (each record lands on exactly one output and matches a schema), not on exact text.",
-        "The record contents shown are illustrative."
-      ]
-    },
-    "lockfile": {
-      "question": "Will it do the same thing tomorrow?",
-      "title": "Lock what you ran",
-      "summary": "A lockfile pins every reference to an exact version and an integrity hash. A locked run refuses anything that changed.",
-      "cells": {
-        "commands": "Commands"
-      },
-      "notes": [
-        "Commit `openflange.lock.yaml`. `openflange update` is the only command that moves a pinned version.",
-        "If a referenced pipe changes on disk or upstream, `run --locked` stops with `E_LOCK` before anything runs.",
-        "A remote HTTP pipe can change behind a stable version number. The lockfile records the revision the server reports, when it reports one."
-      ]
-    },
-    "starlark": {
-      "question": "Do I need a new file for a one-liner?",
-      "title": "Transform records with Starlark",
-      "summary": "A one-line expression in the pipeline, using the standard library’s map pipe. No subprocess, no permissions.",
-      "notes": [
-        "Starlark is a small, deterministic Python dialect that runs inside the runner. It cannot open files or sockets, so it needs no grants.",
-        "`std:map` is part of the portable standard library; `item` is the current record."
-      ]
-    },
-    "npm-wrapper": {
-      "question": "Can I reuse a package that knows nothing about OpenFlange?",
-      "title": "Wrap an npm package",
-      "summary": "Eight lines of Node turn an existing npm package into a pipe. The package itself is not modified.",
-      "notes": [
-        "A package can also ship its own manifest and be referenced directly as `npm:<package>`. A wrapper is for packages you do not control.",
-        "npm packages are installed with lifecycle scripts disabled.",
-        "`slugify` is used as a familiar example of a third-party package; it is not affiliated with OpenFlange."
-      ]
-    },
-    "duckdb-sql": {
-      "question": "Can a SQL query be a step?",
-      "title": "Aggregate with DuckDB SQL",
-      "summary": "A SQL aggregation as a pipe: order records in, one total per country out.",
-      "cells": {
-        "input": "Input — orders",
-        "output": "Output — totals"
-      },
-      "notes": [
-        "An aggregation has to see every record before it can answer, so this pipe declares `scope: dataset`. Materialising data is always explicit.",
-        "SQL window functions (`OVER (…)`) work the same way. They are unrelated to stream windows, which are a separate, explicit pipe (`std:window`).",
-        "The way this example invokes DuckDB is illustrative until the example is published."
-      ]
-    },
-    "go-multiport": {
-      "question": "How does a program get a second input or output?",
-      "title": "Go multi-port validation",
-      "summary": "A compiled program with one extra input and two extra outputs. stdin and stdout carry the main streams; the rest are local HTTP endpoints the runner provides.",
-      "cells": {
-        "input": "Input — records (stdin)",
-        "config": "What the program is told ($OPENFLANGE_CONFIG, abridged)"
-      },
-      "notes": [
-        "The program **GETs** extra inputs and **POSTs** extra outputs, with `Authorization: Bearer <token>`. The runner owns the endpoints: it binds them on `127.0.0.1` before the program starts and closes them when it exits.",
-        "The program is told which ports are enabled before it starts. `stats` is disabled here, so it need not be produced.",
-        "The token is scoped to this one execution and never appears in arguments or logs."
-      ]
-    },
-    "python-http": {
-      "question": "Can my existing web service be a step?",
-      "title": "Python HTTP enrichment",
-      "summary": "A Python service adds a field to each record. The pipeline references it by URL and must grant the network destination.",
-      "cells": {
-        "manifest": "OPENFLANGE.md (frontmatter)"
-      },
-      "notes": [
-        "The service implements the HTTP Pipe Protocol; the language it is written in is invisible to the caller.",
-        "TLS is required when credentials are sent to a non-loopback host, and credentials travel only in the `Authorization` header.",
-        "`enrich.example.com` is a placeholder host."
-      ]
-    }
+    "fromSource": "Examples labelled “Available from source” live in the <a href=\"https://github.com/openflange/openflange-go/tree/main/examples\" rel=\"noopener\"><code>examples/</code></a> directory of the openflange-go repository, each with a README and portable tests. Their commands and output are copied from there. Clone the repository once and run every command from its root:"
   },
   "llms": {
     "h1": "OpenFlange for developers",
-    "intro": "openflange.dev is the developer hub for OpenFlange, an open standard for data-processing steps (pipes) that connect without glue code. It has a quickstart, the reference for the `openflange` command-line runner, an overview of the Go SDK, concept explanations and small examples that show literal input and output. The normative specifications are on https://openflange.org (see https://openflange.org/llms.txt).",
+    "intro": "openflange.dev is the developer hub for OpenFlange, an open standard for data-processing steps (pipes) that connect without glue code. It has a quickstart, the reference for the `openflange` command-line runner, an overview of the Go SDK, concept explanations and small examples with real commands and output. The normative specifications are on https://openflange.org (see https://openflange.org/llms.txt).",
     "status": "Status: the openflange CLI is {cli}; the Go SDK is {sdk}. Each example below states its own status.",
     "word": {
-      "available": "available",
-      "in-development": "in development, not yet released",
-      "planned": "planned, not runnable yet"
+      "available": "available from source, no tagged release yet",
+      "in-development": "in development, not runnable yet",
+      "planned": "planned, not built yet"
     },
     "language": "This index covers the English pages. The Russian pages are indexed at https://openflange.dev/ru/llms.txt.",
     "start": "Start here",
-    "quickstart": "write a pipe manifest, validate it, run it, connect two pipes, test and lock.",
-    "cli": "search, inspect, validate, resolve, update, run, serve, test, version; exit codes; what a pipe program sees.",
-    "sdk": "packages of the reference implementation.",
+    "quickstart": "install from source, write a pipe manifest, validate it, run it, connect two pipes, test and lock.",
+    "cli": "run, validate, inspect, test, init, search, resolve, update, serve, version, completion; exit codes; output contract; what a pipe program sees.",
+    "sdk": "packages of the reference implementation; available from source.",
     "concepts": "Concepts",
     "fixes": "fixes — {fixes}",
     "examples": "Examples",
@@ -627,6 +475,248 @@
     },
     "optional": "Optional",
     "playground": "planned; does not exist yet.",
-    "specsIndex": "Index of the specifications as Markdown"
+    "specsIndex": "Index of the specifications as Markdown",
+    "install": "Install the CLI from source (requires Go): `{cmd}`. There are no tagged releases, binaries or Homebrew formula yet; they are planned. Source, examples and tests: {repo}."
+  },
+  "examples": {
+    "email-masking": {
+      "question": "How do I connect two steps?",
+      "title": "Mask an email",
+      "summary": "Two small pipes — lowercase, then mask — joined by one short pipeline file.",
+      "needs": "only the openflange CLI.",
+      "cells": {
+        "plan": "Look inside without running"
+      },
+      "notes": [
+        "Each line on a stream is one JSON value, so a string is written with its quotes: `\"Alice@Example.COM\"`.",
+        "The pipeline file is the implementation of a composite pipe, `normalize-and-mask-email`: its own parameters (`character`, `preserveFirst`, `preserveLast`) are forwarded to the mask node with `{$param: …}`.",
+        "`mask-email` keeps the first and last character of the part before the `@` and never touches the domain. If that part is too short to hide anything (`ab@x.io`), every character of it is replaced: `**@x.io`.",
+        "An address without exactly one `@` is not masked. It goes to the optional `rejected` output; if nothing reads `rejected`, the run fails rather than dropping the record.",
+        "Masking is not anonymisation: the domain and the edge characters can still identify a person."
+      ]
+    },
+    "email-branching": {
+      "question": "Can two things read the same output?",
+      "title": "Branch without running twice",
+      "summary": "One lowercase step feeds two consumers. It runs once; both get every record.",
+      "needs": "only the openflange CLI.",
+      "notes": [
+        "There is no `connections` section and nothing to configure on the producer. A consumer names the output it reads; a second consumer naming the same output makes it a broadcast.",
+        "The slowest consumer sets the pace. Buffers are bounded, so a slow branch slows the producer instead of filling memory.",
+        "The third output, `rejected`, is optional: the command above leaves it unbound, so an invalid address would fail the run. Bind it with `--output rejected=rejected.ndjson` to keep the run alive.",
+        "The opposite case — two producers into one input — is never implicit. Add an explicit `std:merge` node.",
+        "This directory has no README of its own in the repository: the command is the one shown by `openflange help run`, and the output is from a run of the source build."
+      ]
+    },
+    "r-summary": {
+      "question": "Do I have to rewrite my script?",
+      "title": "Use the tool you already have",
+      "summary": "An R script that reads stdin and writes stdout is already a valid pipe. Values 10, 20, 30 in; count, mean, median and sd out.",
+      "needs": "Rscript with the jsonlite package.",
+      "cells": {
+        "command": "Command — an ordinary Unix pipe",
+        "runner": "The same script through the runner",
+        "skip": "A bad record, skipped on request"
+      },
+      "notes": [
+        "The first command involves no OpenFlange software: one input on stdin, one output on stdout, diagnostics on stderr, exit code 0 for success. That is the whole CLI protocol for a simple pipe.",
+        "Through the runner the output is the same, and the runner also checks the contract, the parameters and the `subprocess` permission. Without `--grant subprocess` it refuses with `E_PERMISSION` (exit status 2).",
+        "A `value` that is missing or not a number fails the run and names the record. `--param onInvalid=skip` leaves such records out and counts them in `skipped`.",
+        "This script reads the whole input before answering (`scope: dataset`), so memory grows with the input. That is declared, not hidden; the bounded variant is the [moving-window example](/examples/r-moving-window/).",
+        "The repository verified it with R 4.5.3 and jsonlite 2.0.0. It was not re-run for this page."
+      ]
+    },
+    "r-moving-window": {
+      "question": "How do I compute window statistics without loading the whole stream?",
+      "title": "A moving average in R",
+      "summary": "std:window cuts the stream into windows of three; an R script answers one window at a time. Memory is bounded by the window size.",
+      "needs": "Rscript with the jsonlite package.",
+      "cells": {
+        "frames": "What the R script receives on stdin: one window frame per line"
+      },
+      "notes": [
+        "The pipeline has two nodes: `std:window` (size 3, step 1) and the R pipe `window-mean`, which reads one line, prints one mean, flushes and forgets the line. Feed it one record per second and one mean per second comes out, starting with the third record.",
+        "`--param size=2 --param step=2` gives tumbling windows instead of sliding ones.",
+        "Only full windows are emitted (`emitPartial: false`): fewer than `size` records give no output.",
+        "These are stream windows: logical groups of records. They are not SQL window functions and not transport batches. Window framing is a **proposed** part of the specification.",
+        "The repository verified it with R; it was not re-run for this page."
+      ]
+    },
+    "multi-output": {
+      "question": "What about the records that fail?",
+      "title": "More than one output",
+      "summary": "Good orders go to one stream, orders that cannot be processed to another. Errors are data you route, not log lines you grep.",
+      "needs": "only the openflange CLI.",
+      "cells": {
+        "unconnected": "If nobody connects `rejected` (exit status 1)"
+      },
+      "notes": [
+        "The pipe is the Starlark script of the [Starlark example](/examples/starlark/). `--output totals=-` sends the main output to stdout and `--output rejected=rejected.ndjson` binds the second one to a file.",
+        "`rejected` is an optional output. Connect it and bad records arrive there with a `reason`. Leave it unconnected and the first bad record fails the run. Nothing is silently dropped either way.",
+        "Unix pipes stop at one stdin and one stdout. Named ports are what make a second output possible without a framework."
+      ]
+    },
+    "http-session": {
+      "question": "Can a step run somewhere else?",
+      "title": "Call a remote step",
+      "summary": "A remote pipe is four HTTP requests: open a session, POST the input, GET the output, read the status. Here openflange serve is the server and curl is the client.",
+      "needs": "the openflange CLI, curl and jq.",
+      "cells": {
+        "serve": "Terminal 1 — serve a pipe",
+        "transcript": "Terminal 2 — a real transcript",
+        "use": "The same pipe as a pipeline node",
+        "oneOff": "Or as a one-off run"
+      },
+      "notes": [
+        "`$SID` and `$TOKEN` come from the session response and are different every time; the `expiresAt` value is from the recorded run.",
+        "The output is read while the input is still being sent (`&`), so output starts arriving before the input ends.",
+        "`-X POST` matters: `-T` alone sends `PUT`, which the server answers with `405` and `Allow: POST`.",
+        "The response status is sent before the stream finishes, so it cannot tell you how the run ended. `GET /sessions/{id}` is the authoritative outcome.",
+        "Sending records to another machine is a permission (`remoteData`) the caller must grant, together with `network`. The server binds loopback and needs no token there; a non-loopback address requires one.",
+        "The diagram shows the same four requests for a `mask-email` pipe; the transcript serves `lowercase`."
+      ]
+    },
+    "tugql-query": {
+      "question": "Does my query language need a function for this?",
+      "title": "Call a pipe from a query",
+      "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query. This is a proposal, not something you can run.",
+      "needs": "DataTug, which is in development. Nothing here is runnable yet.",
+      "cells": {
+        "input": "Input rows — Customers",
+        "query": "Query (TugQL — proposed syntax)",
+        "output": "Output rows"
+      },
+      "notes": [
+        "Everything inside the parentheses runs in the database. The bar (`|`) hands the resulting rows to the pipe.",
+        "The `pipes (…)` block gives each pipe a short alias and a version range, which a lockfile then pins — the same references a pipeline uses.",
+        "[TugQL](https://tugql.org/) is a portable query language. Using OpenFlange pipes as its extension mechanism is **proposed** in [RFC 0002](https://openflange.org/rfcs/); the query syntax shown is illustrative and may change, including how a row’s columns map to a pipe’s port.",
+        "Only function-like pipes qualify: one input, one output, one-to-one and deterministic. `lowercase` is such a pipe.",
+        "The rows are illustrative. The `examples/tugql` directory of the repository is a README only: nothing is implemented or tested."
+      ]
+    },
+    "llm-routing": {
+      "question": "Can I trust a model inside a pipeline?",
+      "title": "Let an LLM decide, keep it honest",
+      "summary": "Feedback is routed to positive, negative or uncertain. “Uncertain” is an output, not a failure — and a rules-based pipe with the same ports can replace the model. The verified run uses a mock provider.",
+      "needs": "python3, and Rscript for the statistics node (the rules variant below needs no R).",
+      "cells": {
+        "input": "Input — examples/llm/feedback.ndjson",
+        "rules": "No R? The same graph with the rules classifier"
+      },
+      "notes": [
+        "**The verified run is the mock-provider run.** The example ships with deterministic mock providers: no network, no API key, no cost. The mocks are not models and say nothing about model quality; the summary line says so itself.",
+        "**Real providers are opt-in and not verified.** The repository has an Anthropic variant (costs money, sends record text to the provider, needs a secret and explicit grants) that was not run, and an Ollama variant that is untested against a real server.",
+        "`uncertain` is a required output of the classifier: leave it unconnected and the pipeline does not validate. Here it is the pipeline output `review`, bound to a file.",
+        "The model and the deterministic rules implement the same contract: one input, three outputs. Swapping one for the other is a one-line change, which is how you test the rest of the pipeline without paying for model calls.",
+        "Tests for a model assert on structure (each record lands on exactly one output and matches a schema), not on exact text."
+      ]
+    },
+    "lockfile": {
+      "question": "Will it do the same thing tomorrow?",
+      "title": "Lock what you ran",
+      "summary": "A lockfile pins every reference to an exact version and an integrity hash. A locked run refuses anything that changed.",
+      "needs": "only the openflange CLI.",
+      "cells": {
+        "commands": "Commands"
+      },
+      "notes": [
+        "The lockfile shown is the one committed in the repository, so `resolve` adds and changes nothing.",
+        "Commit `openflange.lock.yaml`. `openflange update` is the only command that moves a pinned version.",
+        "If a referenced pipe changes on disk or upstream, `run --locked` stops with `E_LOCK` (exit status 2) before anything runs, and names the reference and both hashes.",
+        "A remote HTTP pipe can change behind a stable version number. The lockfile records the revision the server reports, when it reports one.",
+        "This example has no README of its own in the repository: the output is from a run of the source build."
+      ]
+    },
+    "starlark": {
+      "question": "How do I write more than a one-liner without a subprocess?",
+      "title": "Transform records with Starlark",
+      "summary": "A Starlark script — a process(item, params) function — runs inside the runner, sandboxed, with no I/O. No subprocess, no permissions.",
+      "needs": "only the openflange CLI.",
+      "cells": {
+        "script": "examples/starlark-transform/totals.star — the process function"
+      },
+      "notes": [
+        "Starlark is a small, deterministic Python dialect that runs inside the runner. It cannot open files or sockets, so it needs no grants.",
+        "`process(item, params)` is called once per record, in order. `emit(port, value)` writes to a named output; `enabled(port)` tells whether an optional output is connected.",
+        "Integers are exact: totals are computed in cents, and a 30-digit quantity keeps every digit.",
+        "Parameters (`currency`, `largeAbove`) are validated before the run starts.",
+        "For a single expression you need no file at all: the standard library’s `std:map` takes one as a parameter."
+      ]
+    },
+    "npm-package": {
+      "question": "How do I ship a pipe as an npm package?",
+      "title": "An npm package that is a pipe",
+      "summary": "Add a manifest and one line to package.json. The code stays an ordinary Node.js script that reads stdin and writes stdout.",
+      "needs": "Node.js 18 or newer. No dependencies, nothing to install.",
+      "cells": {
+        "node": "Without the runner it is just a Node.js filter"
+      },
+      "notes": [
+        "Three files: `slugify.js` (line in, line out, no dependencies), `OPENFLANGE.md` (the contract: input `text`, output `slug`) and `package.json`, which points at the manifest.",
+        "The package is marked `\"private\": true` and is **not published** to npm; it is a local example.",
+        "A non-string item fails the run (`E_RUNTIME`). Permissions: `subprocess`, because the runner starts `node`."
+      ]
+    },
+    "npm-wrapper": {
+      "question": "Can I reuse a package that knows nothing about OpenFlange?",
+      "title": "Wrap an npm package",
+      "summary": "A short Node wrapper turns a library that is already on npm — here ms, which parses durations — into a pipe. The library itself is not modified.",
+      "needs": "Node.js 18 or newer and npm; network access once, for the install.",
+      "notes": [
+        "Text that is not a duration gets an explicit `\"ms\": null`: it is answered, not dropped.",
+        "The dependency is pinned to an exact version with a committed `package-lock.json`; `npm ci` installs exactly that or fails.",
+        "Always install with `npm ci --ignore-scripts`: no lifecycle script of any package is executed. OpenFlange itself never runs package lifecycle scripts.",
+        "After the install, running and testing need no network; the pipe declares only the `subprocess` permission.",
+        "`ms` is a third-party package (MIT) used as a familiar example; it is not affiliated with OpenFlange."
+      ]
+    },
+    "duckdb-sql": {
+      "question": "Can a SQL query be a step?",
+      "title": "Aggregate with DuckDB SQL",
+      "summary": "A SQL aggregation as a pipe: order records in, one total per customer out. A .sql file plus a manifest is a pipe.",
+      "needs": "the duckdb CLI on PATH (the repository verified it with v2.0.1).",
+      "cells": {
+        "input": "Input — examples/duckdb-sql/orders.ndjson",
+        "window": "Window functions work the same way"
+      },
+      "notes": [
+        "**This materialises the dataset.** The pipe declares `scope: dataset`: DuckDB reads all of stdin before the first row comes out. That is what a `GROUP BY` needs, but it is not streaming.",
+        "SQL window functions (`OVER (…)`) are not stream windows. A `windows` stream (`std:window`, see the [moving-window example](/examples/r-moving-window/)) groups records as they flow, in bounded memory.",
+        "Amounts are `DECIMAL(18,2)`, which is why the totals print as `42.00`.",
+        "Permissions: `subprocess` only — an in-memory database, no files, no network. It was not re-run for this page (no DuckDB on the machine that built it)."
+      ]
+    },
+    "go-multiport": {
+      "question": "How does a program get a second input or output?",
+      "title": "Go multi-port validation",
+      "summary": "One compiled program, three output streams. stdout carries the main one; the others are POSTed to loopback endpoints the runner hands it. No SDK: standard library only.",
+      "needs": "Go, to build the program.",
+      "cells": {
+        "config": "What the program is told — the file named by $OPENFLANGE_CONFIG"
+      },
+      "notes": [
+        "The runner writes the config file (mode 0600) and passes its path in `OPENFLANGE_CONFIG`, never on the command line. The port number and the token differ per run.",
+        "For each other enabled output the program opens one `POST <url>` with `Authorization: Bearer <token>` and streams NDJSON as the request body. The runner owns the endpoints and answers `204`.",
+        "`rejected` is a **required** output here: `openflange run` refuses to start until it is bound. `stats` is optional; leave it unconnected and it is never computed.",
+        "The token is scoped to this one execution and is never logged. A subprocess is not a sandbox."
+      ]
+    },
+    "python-http": {
+      "question": "Can my existing web service be a step?",
+      "title": "Python HTTP enrichment",
+      "summary": "A Python service adds a field to each record over the HTTP Pipe Protocol. Plain curl can drive it; a pipeline references it and must grant the network destination.",
+      "needs": "python3 (standard library only), curl and jq.",
+      "cells": {
+        "script": "curl-demo.sh — the whole protocol in four steps",
+        "node": "The node in examples/python-http-enrich/pipeline.yaml",
+        "pipeline": "Through the runner (the pipeline also filters out unknown domains)"
+      },
+      "notes": [
+        "The first command needs no OpenFlange software: the service implements the HTTP Pipe Protocol, and the language it is written in is invisible to the caller.",
+        "Without the grants the runner refuses before any connection is made (`E_PERMISSION`); without the server the run fails with `E_RUNTIME` instead of hanging.",
+        "`remoteData` is declared even on loopback, so the manifest stays true when the URL is changed to a real host.",
+        "The example server binds `127.0.0.1` and has no authentication. Do not expose it to a network as it is; put TLS and authentication in front."
+      ]
+    }
   }
 }

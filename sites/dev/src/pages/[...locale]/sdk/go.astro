@@ -9,25 +9,35 @@ import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import DiagramArchitecture from '@openflange/ui/components/DiagramArchitecture.astro';
 import { useSite } from '../../../lib/i18n.mjs';
-import { tool } from '../../../lib/status.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { tool, toolLabel } from '../../../lib/status.mjs';
 const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
 const sdk = tool('go-sdk');
+// Verbatim from the README of github.com/openflange/openflange-go.
+const embed = `eng := openflange.New() // standard library + Starlark, exec and composite adapters
+plan, err := eng.Compile(ctx, "./examples/email/normalize-and-mask-email", openflange.CompileOptions{})
+out := &stream.Collector{}
+report, err := eng.Run(ctx, plan, runner.Options{
+    Inputs:  map[string]stream.Reader{"email": stream.FromItems(stream.String("Alice@Example.COM"))},
+    Outputs: map[string]stream.Writer{"email": out},
+})`;
 // Package names are code; the descriptions are sdk.packages.<name>.
-const packages = ['manifest', 'pipeline', 'runner', 'adapter', 'stream', 'std', 'resolve', 'registry', 'pipetest', 'errs'];
+const packages = ['manifest', 'pipeline', 'runner', 'stream', 'adapter', 'httpserver', 'std', 'resolve', 'registry', 'pipetest', 'conformance', 'errs'];
 const h = (id) => t(`sdk.toc.${id}`);
 const toc = ['why', 'packages', 'shape', 'other'].map((id) => ({ depth: 2, id, text: h(id) }));
 ---
 <Page title={t('sdk.title')} description={t('sdk.description')}
   next={[{ href: l('/cli/'), label: t('common.cliReference'), desc: t('sdk.next.cli') }, { href: l('/concepts/'), label: t('common.concepts') }, { href: l('https://openflange.org/conformance/'), label: t('sdk.next.conformanceLabel'), desc: t('sdk.next.conformance') }]}>
   <PageHead title={t('sdk.title')} lead={t('sdk.lead')}>
-    <Fragment slot="pills"><Pill kind="availability" status={sdk} label={t(sdk === 'available' ? 'sdk.pill.available' : 'sdk.pill.other')} /></Fragment>
+    <Fragment slot="pills"><Pill kind="availability" status={sdk} label={toolLabel('go-sdk')} prefix={ui.t('tools.go-sdk.name')} /></Fragment>
   </PageHead>
   <DocLayout toc={toc}>
     <article class="prose">
-      {sdk !== 'available' && <Callout variant="warning" title={t('sdk.callout.title')}><p>{t('sdk.callout.body')}</p></Callout>}
+      <Callout variant="note" title={t('sdk.callout.title')}><p set:html={t('sdk.callout.body')} /></Callout>
       <h2 id="why">{h('why')}</h2>
       <p set:html={t('sdk.why')} />
-      <CodeBlock code="import &quot;github.com/openflange/openflange-go/runner&quot;" lang="go" title={t('sdk.importTitle')} />
+      <CodeBlock code={embed} lang="go" title={t('sdk.importTitle')} />
       <h2 id="packages">{h('packages')}</h2>
       <div class="table-wrap"><table>
         <thead><tr><th scope="col">{t('sdk.table.package')}</th><th scope="col">{t('sdk.table.what')}</th></tr></thead>

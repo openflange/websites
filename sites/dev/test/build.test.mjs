@@ -76,6 +76,30 @@ test('availability labels come from data/availability.json, translated per langu
     const playground = read(b.out, `${prefix}playground/index.html`);
     assert.match(playground, new RegExp(`data-status="${availability.tools.playground.status}"`));
     if (availability.tools.playground.status === 'planned') assert.match(playground, s.playground);
+    if (availability.tools.cli.status === 'available') {
+      // The CLI and SDK exist in source: the pill says so (label from the data file), the install command is shown,
+      // and no page still claims the CLI is unreleased or that there is nothing to download.
+      const pill = `>${a.custom[availability.tools.cli.label]}</span>`;
+      assert.match(a.custom[availability.tools.cli.label], lang === 'ru' ? /из исходного кода/ : /from source/);
+      const stale = lang === 'ru'
+        ? /CLI ещё не выпущен|CLI и SDK: в разработке|CLI openflange: в разработке|Скачать пока нечего|Ни одна версия не отмечена тегом и не опубликована/
+        : /CLI is not released|CLI and SDK: in development|openflange CLI: in development|nothing to download today|Not released yet|No version has been tagged or published/;
+      const noRelease = lang === 'ru' ? /(Версионных|версионных) выпусков[^.]*(пока нет|нет)/ : /no tagged release|no tagged releases/i;
+      for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html', 'sdk/go/index.html']) {
+        const page = read(b.out, `${prefix}${rel}`);
+        const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
+        assert.ok(main.includes(pill), `${lang} ${rel}: "available from source" pill`);
+        assert.doesNotMatch(main, stale, `${lang} ${rel}: still claims the CLI is unreleased`);
+        assert.match(main.replace(/<[^>]+>/g, ''), noRelease, `${lang} ${rel}: must say plainly there is no tagged release`);
+      }
+      for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html'])
+        assert.ok(read(b.out, `${prefix}${rel}`).replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@main'), `${lang} ${rel}: install command`);
+      const meta = /<meta name="description" content="([^"]*)"/.exec(read(b.out, `${prefix}quickstart/index.html`))[1];
+      assert.match(meta, /go install/);
+      const llms = read(b.out, `${prefix}llms.txt`);
+      assert.match(llms, /go install github\.com\/openflange\/openflange-go\/cmd\/openflange@main/);
+      assert.doesNotMatch(llms, /CLI is in development|CLI — в разработке/);
+    }
     if (availability.tools.cli.status !== 'available') {
       assert.match(read(b.out, `${prefix}cli/index.html`), s.cli);
       assert.match(read(b.out, `${prefix}quickstart/index.html`), s.quickstart);
@@ -271,5 +295,81 @@ test('performance budget also holds for Russian pages', () => {
     assert.ok(w.css <= BUDGET.cssGzip, `${rel}: CSS ${w.css} B gzip`);
     assert.ok(w.fontsPreloaded <= BUDGET.fonts);
     assert.deepEqual(w.thirdParty, []);
+  }
+});
+
+/* ------------------------------------------------------------------ real commands and output */
+test('example commands are quoted verbatim from the openflange-go READMEs (when the repository is checked out next to this one)', async () => {
+  const go = path.resolve(site, '../../../openflange-go');
+  const { EXAMPLES } = await import('../src/content/examples.mjs');
+  assert.deepEqual(EXAMPLES.map((e) => e.slug).sort(), Object.keys(availability.examples).sort(), 'examples.mjs and availability.json list the same slugs');
+  for (const e of EXAMPLES) {
+    const entry = availability.examples[e.slug];
+    // Available means: there is a directory in the repository to point at. A proposal has none.
+    assert.equal(Boolean(e.repo), entry.status === 'available', `${e.slug}: repo link and status disagree`);
+    if (entry.status === 'available') assert.equal(entry.label, 'available-from-source', `${e.slug}: nothing is a tagged release yet`);
+  }
+  if (!fs.existsSync(path.join(go, 'examples/README.md'))) return; // CI without the sibling repository: nothing to compare against
+  const norm = (x) => x.replace(/\s+/g, ' ');
+  let compared = 0;
+  for (const e of EXAMPLES.filter((x) => x.repo)) {
+    const readme = path.join(go, e.repo, 'README.md');
+    for (const f of (e.files ?? []).filter((x) => x.label?.startsWith('examples/'))) {
+      assert.equal(f.code, fs.readFileSync(path.join(go, f.label), 'utf8').replace(/\n+$/, ''), `${e.slug}: ${f.label} differs from the repository`);
+      compared++;
+    }
+    if (!fs.existsSync(readme)) continue; // examples/email has no README of its own
+    const text = norm(fs.readFileSync(readme, 'utf8'));
+    const command = e.cells.find((c) => c.labelKey === 'io.command' || c.cell === 'command' || c.cell === 'serve');
+    assert.ok(command, `${e.slug}: no command cell`);
+    assert.ok(text.includes(norm(command.code)), `${e.slug}: command is not in ${e.repo}/README.md`);
+    const output = e.cells.find((c) => c.out);
+    for (const line of output.code.split('\n').filter((l) => !l.startsWith('# ') && !l.startsWith('$ ') && l.trim()))
+      assert.ok(text.includes(norm(line)), `${e.slug}: output line is not in the README: ${line}`);
+    compared++;
+  }
+  assert.ok(compared >= 15, `only ${compared} comparisons`);
+});
+
+test('example pages: available ones link their source directory, LLM page separates mock from real providers', () => {
+  for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
+    for (const [slug, e] of Object.entries(availability.examples)) {
+      const page = read(b.out, `${prefix}examples/${slug}/index.html`);
+      if (e.status === 'available') {
+        assert.match(page, /href="https:\/\/github\.com\/openflange\/openflange-go\/tree\/main\/examples[^"]*"/, `${lang} ${slug}: source link`);
+        assert.doesNotMatch(page, /nothing to download or run today|скачать или запустить сегодня нечего/, `${lang} ${slug}: stale callout`);
+      } else assert.doesNotMatch(page, /github\.com\/openflange\/openflange-go\/tree/, `${lang} ${slug}: not runnable, no source link`);
+    }
+    const llm = read(b.out, `${prefix}examples/llm-routing/index.html`).replace(/<[^>]+>/g, '');
+    assert.match(llm, lang === 'ru' ? /Проверен запуск с провайдером-заглушкой/ : /The verified run is the mock-provider run/);
+    assert.match(llm, lang === 'ru' ? /Настоящие провайдеры включаются явно и не проверены/ : /Real providers are opt-in and not verified/);
+    assert.match(llm, /\[mock summary - no model was called\]/);
+  }
+});
+
+test('performance statements name the machine and link the performance document; batch mode is not presented as usable', () => {
+  const perf = 'https://github.com/openflange/openflange-go/blob/main/docs/performance.md';
+  for (const rel of htmlFiles(b.out)) {
+    const html = read(b.out, rel);
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    if (!/20\s?(ms|мс)/.test(main)) continue;
+    assert.ok(main.includes(`href="${perf}"`), `${rel}: speed statement without a link to the measurements`);
+    assert.match(main, /AMD EPYC 9655P/, `${rel}: speed statement without the machine`);
+    assert.doesNotMatch(main, /records\/s|записей\/с|faster than|быстрее, чем [A-Z]/, `${rel}: benchmark numbers used as marketing`);
+  }
+  assert.ok(read(b.out, 'cli/index.html').includes(perf) && read(b.out, 'ru/cli/index.html').includes(perf));
+  for (const [rel, re] of [['cli/index.html', /RFC 0003 and in development; it is not available yet/], ['ru/cli/index.html', /RFC 0003 и находится в разработке; пока он недоступен/], ['concepts/streams/index.html', /RFC 0003<\/a> and in development\. It is not usable yet/], ['ru/concepts/streams/index.html', /Пользоваться им пока нельзя/]])
+    assert.match(read(b.out, rel), re, rel);
+  // The status strip on the home page lists the new tools in the right groups.
+  for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
+    const home = read(b.out, `${prefix}index.html`);
+    for (const key of ['starlark', 'lockfile', 'portable-tests', 'multi-port', 'batch-mode', 'releases']) assert.ok(home.includes(ui[lang].tools[key].name), `${lang} home strip: ${key}`);
+  }
+});
+
+test('CLI reference documents init, version --capabilities and completion with the syntax of `openflange help`', () => {
+  for (const prefix of ['', 'ru/']) {
+    const text = read(b.out, `${prefix}cli/index.html`).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    for (const c of ['openflange init [dir]', 'openflange version [--capabilities] [--json]', 'openflange completion bash|zsh|fish', 'openflange help <command>']) assert.ok(text.includes(c), `${prefix}cli: ${c}`);
   }
 });

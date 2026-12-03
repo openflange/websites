@@ -10,12 +10,10 @@ import DiagramRegistryFlow from '@openflange/ui/components/DiagramRegistryFlow.a
 import PipeCard from '../../components/PipeCard.astro';
 import { loadRegistry, FACETS } from '../../lib/registry.mjs';
 import { useSite, pluralKey, flat } from '../../lib/i18n.mjs';
-import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { statusOf } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../../dev/src/data/availability.json';
 
 const { locale, t, l } = useSite(Astro);
-const ui = useUi(Astro);
 const registry = loadRegistry();
 const { pipes, facets } = registry;
 const has = pipes.length > 0;
@@ -141,7 +139,7 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
       <div class="grid-3" style="margin-top:2rem">
         <div class="pain"><h3>{t('home.how.c1Title')}</h3><p>{t('home.how.c1Text')}</p></div>
         <div class="pain"><h3>{t('home.how.c2Title')}</h3><p><Fragment set:html={t('home.how.c2Text')} />{has && <> <a href="/index.json">{t('home.how.openIndex')}</a>.</>}</p></div>
-        <div class="pain"><h3>{t('home.how.c3Title')}</h3><p><Pill kind="availability" status={regStatus} /> {ui.t('tools.registry.note')} <Fragment set:html={t('home.how.c3Text')} /></p></div>
+        <div class="pain"><h3>{t('home.how.c3Title')}</h3><p><Pill kind="availability" status={regStatus} /> <Fragment set:html={t('home.how.c3Text')} /></p></div>
       </div>
     </div>
   </section>

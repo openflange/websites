@@ -9,7 +9,7 @@ import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import DiagramRegistryFlow from '@openflange/ui/components/DiagramRegistryFlow.astro';
 import { useSite } from '../../lib/i18n.mjs';
-import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import { statusOf, labelOf } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../../dev/src/data/availability.json';
 const { t, l } = useSite(Astro);
 const st = statusOf(availability, 'tools', 'registry');
@@ -45,7 +45,7 @@ const toc = ['before', 'entry', 'validate', 'pr', 'checks', 'after', 'change', '
 <Page title={t('contribute.title')} description={t('contribute.description')}
   next={[{ href: l('https://openflange.dev/quickstart/'), label: t('contribute.next.write'), desc: t('contribute.next.writeDesc') }, { href: l('https://openflange.org/registry/v0.1/'), label: t('contribute.next.format'), desc: t('contribute.next.formatDesc') }, { href: l('/registry-data/'), label: t('contribute.next.data'), desc: t('contribute.next.dataDesc') }]}>
   <PageHead title={t('contribute.title')} lead={t('contribute.lead')}>
-    <Fragment slot="pills"><Pill kind="availability" status={st} label={st === 'available' ? t('contribute.pillOpen') : t('contribute.pillClosed')} /></Fragment>
+    <Fragment slot="pills"><Pill kind="availability" status={st} label={labelOf(availability, 'tools', 'registry')} /></Fragment>
   </PageHead>
   <DocLayout toc={toc}>
     <article class="prose">

@@ -1,7 +1,7 @@
 // The /llms.txt index for one language: an index of that language's pages plus the English normative specifications.
 import { plain } from '@openflange/ui/lib/i18n.mjs';
 import { siteFor } from './i18n.mjs';
-import { EXAMPLES, localizeExample } from '../content/examples.mjs';
+import { EXAMPLES, REPO, INSTALL, localizeExample } from '../content/examples.mjs';
 import { CONCEPTS, localizeConcept } from '../content/concepts.mjs';
 import { example, tool } from './status.mjs';
 
@@ -16,6 +16,7 @@ export function llmsTxt(locale) {
   const L = [`# ${t('llms.h1')}`, ''];
   L.push(`> ${t('llms.intro')}`, '');
   L.push(t('llms.status', { cli: word(tool('cli')), sdk: word(tool('go-sdk')) }), '');
+  L.push(t('llms.install', { cmd: INSTALL, repo: REPO }), '');
   L.push(t('llms.language'), '');
   L.push(`## ${t('llms.start')}`, '');
   L.push(`- [${t('common.quickstart')}](${BASE}/quickstart/): ${t('llms.quickstart')}`);

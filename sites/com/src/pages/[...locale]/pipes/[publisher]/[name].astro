@@ -10,7 +10,7 @@ import { loadRegistry, references, safeUrl, labelOf } from '../../../../lib/regi
 import { useSite } from '../../../../lib/i18n.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { withLocales } from '@openflange/ui/lib/i18n.mjs';
-import { statusOf } from '@openflange/ui/lib/availability.mjs';
+import { statusOf, labelOf as labelOf2 } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../../../../dev/src/data/availability.json';
 
 export function getStaticPaths() {
@@ -89,7 +89,8 @@ const described = pipe.ports ? [...pipe.ports.inputs, ...pipe.ports.outputs].fil
           <CodeBlock code={snippet} lang="yaml" title="pipeline.yaml" />
           <CodeBlock code={`openflange inspect ${pipe.id}\nopenflange resolve`} lang="bash" title={t('pipePage.terminal')} />
           {ref.direct && (<><p class="muted">{t('pipePage.directText')}</p><CodeBlock code={`pipe: ${ref.direct}`} lang="yaml" title={t('pipePage.directTitle')} /></>)}
-          <p class="cluster" data-pagefind-ignore><Pill kind="availability" status={cli} label={cli === 'available' ? t('pipePage.cliAvailable') : t('pipePage.cliInDev')} /></p>
+          <p class="cluster" data-tool="cli"><Pill kind="availability" status={cli} label={labelOf2(availability, 'tools', 'cli')} /> <span class="muted" style="font-size:var(--fs-sm)" set:html={t('pipePage.cliInstall')} /></p>
+          <CodeBlock code="go install github.com/openflange/openflange-go/cmd/openflange@main" lang="bash" title={t('pipePage.terminal')} />
         </section>
         <aside class="callout" aria-labelledby="dt-h" data-pagefind-ignore style="--tone:var(--border-strong);--tone-soft:var(--surface-2)">
           <h2 id="dt-h" style="font-size:1.05rem;margin-bottom:0.4rem">{t('pipePage.datatugTitle')}</h2>

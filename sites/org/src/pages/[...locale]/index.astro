@@ -27,7 +27,7 @@ const pains = t.get('home.pains.items');
 const notThis = t.get('home.std.not');
 const principleIcons = ['book', 'split', 'layers', 'package'];
 const principles = t.get('home.principles.items').map((x, i) => ({ ...x, icon: principleIcons[i] }));
-const strip = groupTools(availability, ['specs', 'go-sdk', 'cli', 'conformance', 'registry', 'datatug-designer', 'tugql-pipes', 'playground', 'private-registries', 'wasm'], ui.t);
+const strip = groupTools(availability, ['specs', 'cli', 'go-sdk', 'http-serve', 'std', 'starlark', 'multi-port', 'lockfile', 'portable-tests', 'conformance', 'batch-mode', 'registry', 'datatug-designer', 'tugql-pipes', 'releases', 'playground', 'private-registries', 'wasm'], ui.t);
 const datatug = statusOf(availability, 'tools', 'datatug-designer');
 const cli = statusOf(availability, 'tools', 'cli');
 const serve = statusOf(availability, 'tools', 'http-serve');
@@ -164,16 +164,16 @@ const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
         <Card title={t('home.any.cliTitle')} icon="terminal">
           <p>{t('home.any.cliText')}</p>
           <CodeBlock code={ex.RUN_COMMAND} lang="bash" />
-          <Fragment slot="meta"><Pill kind="availability" status={cli} /><a href={l(`${dev}/cli/`)}>{t('home.any.cliLink')}</a></Fragment>
+          <Fragment slot="meta"><Pill kind="availability" status={cli} label={labelOf(availability, 'tools', 'cli')} /><a href={l(`${dev}/cli/`)}>{t('home.any.cliLink')}</a></Fragment>
         </Card>
         <Card title={t('home.any.httpTitle')} icon="globe">
           <p>{t('home.any.httpText')}</p>
           <CodeBlock code={'openflange serve ./pipeline.yaml\n# POST …/sessions, POST input, GET output'} lang="bash" />
-          <Fragment slot="meta"><Pill kind="availability" status={serve} /><a href={http.href}>{http.title}</a></Fragment>
+          <Fragment slot="meta"><Pill kind="availability" status={serve} label={labelOf(availability, 'tools', 'http-serve')} /><a href={http.href}>{http.title}</a></Fragment>
         </Card>
         <Card title={t('home.any.datatugTitle')} icon="canvas">
           <p set:html={t('home.any.datatugText')} />
-          <Fragment slot="meta"><Pill kind="availability" status={datatug} /></Fragment>
+          <Fragment slot="meta"><Pill kind="availability" status={datatug} label={labelOf(availability, 'tools', 'datatug-designer')} /></Fragment>
         </Card>
         <Card title={t('home.any.tugqlTitle')} icon="database">
           <p>{t('home.any.tugqlText')}</p>

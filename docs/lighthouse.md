@@ -6,23 +6,23 @@ Scores are Performance / Accessibility / Best Practices / SEO.
 
 | Page | Mobile | Desktop | Mobile LCP | Mobile CLS | Mobile TBT |
 |---|---|---|---|---|---|
-| `org/` | 98 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 912 ms | 0 | 160 ms |
-| `org/pipe/v0.1/` | 91 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1061 ms | 0 | 367 ms |
-| `org/specs/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 754 ms | 0 | 1 ms |
-| `org/ru/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1060 ms | 0 | 4 ms |
-| `org/ru/pipe/v0.1/` | 96 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1056 ms | 0 | 228 ms |
-| `dev/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 917 ms | 0 | 0 ms |
-| `dev/quickstart/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 755 ms | 0 | 122 ms |
-| `dev/examples/email-masking/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 760 ms | 0 | 0 ms |
-| `dev/ru/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 915 ms | 0 | 0 ms |
-| `com/` | 100 / 100 / 100 / 100 | 94 / 100 / 100 / 100 | 964 ms | 0 | 76 ms |
-| `com/pipes/openflange/classify-feedback-rules/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 914 ms | 0 | 0 ms |
-| `com/registry-data/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 775 ms | 0 | 50 ms |
-| `com/ru/` | 100 / 100 / 100 / 100 | 94 / 100 / 100 / 100 | 910 ms | 0 | 6 ms |
+| `org/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 922 ms | 0 | 127 ms |
+| `org/pipe/v0.1/` | 98 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1454 ms | 0 | 156 ms |
+| `org/specs/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 765 ms | 0 | 131 ms |
+| `org/ru/` | 87 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1076 ms | 0 | 517 ms |
+| `org/ru/pipe/v0.1/` | 93 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1057 ms | 0 | 319 ms |
+| `dev/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 921 ms | 0 | 74 ms |
+| `dev/quickstart/` | 99 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 756 ms | 0 | 124 ms |
+| `dev/examples/email-masking/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 910 ms | 0 | 9 ms |
+| `dev/ru/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 1069 ms | 0 | 45 ms |
+| `com/` | 99 / 100 / 100 / 100 | 94 / 100 / 100 / 100 | 941 ms | 0 | 115 ms |
+| `com/pipes/openflange/classify-feedback-rules/` | 98 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 915 ms | 0 | 171 ms |
+| `com/registry-data/` | 98 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 768 ms | 0 | 176 ms |
+| `com/ru/` | 100 / 100 / 100 / 100 | 100 / 100 / 100 / 100 | 906 ms | 0 | 6 ms |
 
-Lowest category score across all runs: **91**.
+Lowest category score across all runs: **87**.
 
-Single run per page and preset. On the shared build machine the Performance score varies between runs by several points (mobile Total Blocking Time under 4x CPU throttling is the main source); Accessibility, Best Practices and SEO are stable. Across four full runs after the last layout-shift fix, Performance ranged 91-100 on `org/pipe/v0.1/` (mobile), 94-96 on `org/ru/pipe/v0.1/` (mobile) and 94-100 on `com/` and `com/ru/` (desktop); every other page and preset scored 97-100, apart from one run in which the machine stalled (a static pipe page reported a 7.8 s blocking time).
+Single run per page and preset. On the shared build machine the Performance score varies between runs by several points (mobile Total Blocking Time under 4x CPU throttling is the main source); Accessibility, Best Practices and SEO are stable.
 
 ## First-load weight (gzip, measured from the built files)
 
@@ -30,32 +30,32 @@ JS excludes Pagefind, which is loaded only on the first search interaction. Budg
 
 | Page | HTML | CSS | JS | Preloaded fonts | Third-party requests |
 |---|---|---|---|---|---|
-| `org/` | 12.9 KB | 9.1 KB | 2.8 KB | 3 | 0 |
-| `org/pipe/v0.1/` | 33.5 KB | 9.2 KB | 2.8 KB | 3 | 0 |
+| `org/` | 13.2 KB | 9.1 KB | 2.8 KB | 3 | 0 |
+| `org/pipe/v0.1/` | 33.6 KB | 9.2 KB | 2.8 KB | 3 | 0 |
 | `org/specs/` | 6.0 KB | 8.8 KB | 2.8 KB | 3 | 0 |
-| `org/ru/` | 15.8 KB | 9.1 KB | 2.9 KB | 3 | 0 |
-| `org/ru/pipe/v0.1/` | 35.4 KB | 9.2 KB | 2.9 KB | 3 | 0 |
-| `dev/` | 11.1 KB | 9.1 KB | 2.8 KB | 3 | 0 |
-| `dev/quickstart/` | 7.7 KB | 8.8 KB | 2.8 KB | 3 | 0 |
-| `dev/examples/email-masking/` | 6.3 KB | 8.8 KB | 2.8 KB | 3 | 0 |
-| `dev/ru/` | 13.2 KB | 9.1 KB | 2.9 KB | 3 | 0 |
+| `org/ru/` | 16.2 KB | 9.1 KB | 2.9 KB | 3 | 0 |
+| `org/ru/pipe/v0.1/` | 35.5 KB | 9.2 KB | 2.9 KB | 3 | 0 |
+| `dev/` | 13.0 KB | 9.2 KB | 2.8 KB | 3 | 0 |
+| `dev/quickstart/` | 9.1 KB | 8.8 KB | 2.8 KB | 3 | 0 |
+| `dev/examples/email-masking/` | 6.0 KB | 8.9 KB | 2.8 KB | 3 | 0 |
+| `dev/ru/` | 15.6 KB | 9.2 KB | 2.9 KB | 3 | 0 |
 | `com/` | 7.6 KB | 11.0 KB | 6.6 KB | 3 | 0 |
-| `com/pipes/openflange/classify-feedback-rules/` | 5.4 KB | 11.0 KB | 2.8 KB | 3 | 0 |
+| `com/pipes/openflange/classify-feedback-rules/` | 5.5 KB | 11.0 KB | 2.8 KB | 3 | 0 |
 | `com/registry-data/` | 5.1 KB | 8.9 KB | 2.8 KB | 3 | 0 |
 | `com/ru/` | 9.0 KB | 11.0 KB | 7.0 KB | 3 | 0 |
 
 ## Audits below 0.9 (mobile)
 
 - `org/`: max-potential-fid, mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
-- `org/pipe/v0.1/`: total-blocking-time, max-potential-fid, network-dependency-tree-insight, render-blocking-insight
-- `org/specs/`: network-dependency-tree-insight, render-blocking-insight
-- `org/ru/`: mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
+- `org/pipe/v0.1/`: max-potential-fid, network-dependency-tree-insight, render-blocking-insight
+- `org/specs/`: max-potential-fid, network-dependency-tree-insight, render-blocking-insight
+- `org/ru/`: total-blocking-time, max-potential-fid, mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
 - `org/ru/pipe/v0.1/`: total-blocking-time, max-potential-fid, network-dependency-tree-insight, render-blocking-insight
-- `dev/`: network-dependency-tree-insight, render-blocking-insight
+- `dev/`: max-potential-fid, mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
 - `dev/quickstart/`: max-potential-fid, mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
 - `dev/examples/email-masking/`: network-dependency-tree-insight, render-blocking-insight
-- `dev/ru/`: max-potential-fid, mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
+- `dev/ru/`: mainthread-work-breakdown, network-dependency-tree-insight, render-blocking-insight
 - `com/`: max-potential-fid, network-dependency-tree-insight, render-blocking-insight
-- `com/pipes/openflange/classify-feedback-rules/`: network-dependency-tree-insight, render-blocking-insight
+- `com/pipes/openflange/classify-feedback-rules/`: max-potential-fid, network-dependency-tree-insight, render-blocking-insight
 - `com/registry-data/`: max-potential-fid, network-dependency-tree-insight, render-blocking-insight
 - `com/ru/`: network-dependency-tree-insight, render-blocking-insight

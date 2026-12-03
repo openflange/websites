@@ -10,10 +10,14 @@ import IO from '@openflange/ui/components/IO.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import * as ex from '@openflange/ui/lib/examples.mjs';
 import { useSite } from '../../lib/i18n.mjs';
-import { tool } from '../../lib/status.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { tool, toolLabel } from '../../lib/status.mjs';
+import { INSTALL } from '../../content/examples.mjs';
 const { t, l } = useSite(Astro);
+const ui = useUi(Astro);
 const cli = tool('cli');
-// Command syntax is the v0.1 baseline and is never translated; the description is cli.commands.<key>.
+// Command syntax is never translated; the description is cli.commands.<key>. The first rows are the v0.1 baseline of the CLI
+// specification (asserted by the test); init, version flags, completion and help are as printed by `openflange help <command>`.
 const commands = [
   ['search <query>', 'search'],
   ['inspect <pipe>', 'inspect'],
@@ -23,19 +27,22 @@ const commands = [
   ['run <pipe|pipeline> [--locked] [--input name=path|-] [--output name=path|-] [--param k=v] [--grant ...] [--trusted] [--report path|-]', 'run'],
   ['serve <pipe|pipeline|dir> [--addr 127.0.0.1:8080] [--token ...]', 'serve'],
   ['test <pipe|dir>', 'test'],
-  ['version', 'version'],
+  ['init [dir]', 'init'],
+  ['version [--capabilities] [--json]', 'version'],
+  ['completion bash|zsh|fish', 'completion'],
+  ['help <command>', 'help'],
 ];
 const h = (id) => t(`cli.toc.${id}`);
-const toc = ['commands', 'example', 'exit', 'registry', 'grants', 'protocol', 'not'].map((id) => ({ depth: 2, id, text: h(id) }));
+const toc = ['commands', 'example', 'output', 'exit', 'registry', 'grants', 'protocol', 'perf', 'not'].map((id) => ({ depth: 2, id, text: h(id) }));
 ---
 <Page title={t('cli.title')} description={t('cli.description')}
   next={[{ href: l('/quickstart/'), label: t('common.quickstart'), desc: t('cli.next.quickstart') }, { href: l('https://openflange.org/cli/v0.1/'), label: t('cli.next.specLabel'), desc: t('cli.next.spec') }, { href: l('/sdk/go/'), label: t('common.goSdk') }]}>
   <PageHead title={t('cli.title')} lead={t('cli.lead')}>
-    <Fragment slot="pills"><Pill kind="availability" status={cli} label={t(cli === 'available' ? 'cli.pill.available' : 'cli.pill.other')} /></Fragment>
+    <Fragment slot="pills"><Pill kind="availability" status={cli} label={toolLabel('cli')} prefix={ui.t('tools.cli.name')} /></Fragment>
   </PageHead>
   <DocLayout toc={toc}>
     <article class="prose">
-      {cli !== 'available' && <Callout variant="warning" title={t('cli.callout.title')}><p set:html={t('cli.callout.body')} /></Callout>}
+      <Callout variant="note" title={t('cli.callout.title')}><p set:html={t('cli.callout.body', { cmd: INSTALL })} /></Callout>
       <h2 id="commands">{h('commands')}</h2>
       <div class="table-wrap" tabindex="0" role="region" aria-label={h('commands')}>
         <table>
@@ -43,16 +50,25 @@ const toc = ['commands', 'example', 'exit', 'registry', 'grants', 'protocol', 'n
           <tbody>{commands.map(([c, key]) => <tr><th scope="row" style="font-weight:400"><code>openflange {c}</code></th><td set:html={t(`cli.commands.${key}`)} /></tr>)}</tbody>
         </table>
       </div>
+      <p set:html={t('cli.commandsNote')} />
 
       <h2 id="example">{h('example')}</h2>
+      <p>{t('cli.example.p0')}</p>
       <IO cells={[
         { label: t('io.inputStdin'), code: ex.EMAIL_INPUT, lang: 'json' },
-        { label: t('io.command'), code: ex.RUN_COMMAND, lang: 'bash' },
+        { label: t('io.command'), code: `printf '"Alice@Example.COM"\\n' | openflange run ./examples/email/normalize-and-mask-email`, lang: 'bash' },
         { label: t('io.outputStdout'), code: ex.EMAIL_OUTPUT, lang: 'json', out: true },
       ]} />
       <p set:html={t('cli.example.p1')} />
-      <CodeBlock code={`openflange run ./pipeline.yaml \\\n  --input email=emails.ndjson \\\n  --output masked=masked.ndjson \\\n  --output normalized=- \\\n  --param character=# \\\n  --report report.json`} lang="bash" />
+      <CodeBlock code={`openflange run ./examples/email/normalize-and-mask-email-branching \\\n  --input email=in.ndjson \\\n  --output masked=- \\\n  --output normalized=norm.ndjson \\\n  --report report.json\n# stdout (masked):\n# "a***e@example.com"\n# "b*b@example.org"\n# norm.ndjson:\n# "alice@example.com"\n# "bob@example.org"`} lang="bash" />
       <p set:html={t('cli.example.p2')} />
+      <CodeBlock code={`openflange run ./examples/email/normalize-and-mask-email --param character=# < in.ndjson\n# "a###e@example.com"\n# "b#b@example.org"`} lang="bash" />
+
+      <h2 id="output">{h('output')}</h2>
+      <ul>
+        {t.get('cli.output.items').map((x) => <li set:html={x} />)}
+      </ul>
+      <CodeBlock code={`E_PARAM: unknown parameter "charcter" (pipeline.yaml:13:7, at nodes.mask.parameters.charcter)`} lang="text" />
 
       <h2 id="exit">{h('exit')}</h2>
       <div class="table-wrap"><table>
@@ -80,6 +96,9 @@ const toc = ['commands', 'example', 'exit', 'registry', 'grants', 'protocol', 'n
         {t.get('cli.protocol.items').map((x) => <li set:html={x} />)}
       </ul>
       <p set:html={t('cli.protocol.after')} />
+
+      <h2 id="perf">{h('perf')}</h2>
+      <p set:html={t('cli.perf')} />
 
       <h2 id="not">{h('not')}</h2>
       <p>{t('cli.not')}</p>

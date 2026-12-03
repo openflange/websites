@@ -5,16 +5,20 @@
       "status": "in-development"
     },
     "cli": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "go-sdk": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "http-serve": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "std": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "conformance": {
       "status": "in-development"
@@ -47,48 +51,90 @@
     "ovdb-directory": {
       "status": "in-development",
       "label": "prepared-not-yet-live"
+    },
+    "starlark": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "lockfile": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "portable-tests": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "multi-port": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "batch-mode": {
+      "status": "in-development"
+    },
+    "releases": {
+      "status": "planned"
     }
   },
   "examples": {
     "email-masking": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "email-branching": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "r-summary": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "r-moving-window": {
+      "status": "available",
+      "label": "available-from-source"
     },
     "multi-output": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "http-session": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "tugql-query": {
       "status": "in-development",
       "label": "proposed-in-development"
     },
     "llm-routing": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "lockfile": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "starlark": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "npm-package": {
+      "status": "available",
+      "label": "available-from-source"
     },
     "npm-wrapper": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "duckdb-sql": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "go-multiport": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     },
     "python-http": {
-      "status": "planned"
+      "status": "available",
+      "label": "available-from-source"
     }
   }
 }

@@ -35,7 +35,11 @@ for (const [site, pages] of Object.entries(PAGES)) {
         if (filter && !file.includes(filter)) continue;
         await page.goto(server.url + url, { waitUntil: 'networkidle' });
         await page.evaluate(() => document.fonts.ready);
-        await page.screenshot({ path: path.join(out, file), fullPage: true });
+        // Specification pages are tens of thousands of pixels tall: allow time and retry once.
+        for (let attempt = 0; ; attempt++) {
+          try { await page.screenshot({ path: path.join(out, file), fullPage: true, timeout: 150000, animations: 'disabled' }); break; }
+          catch (e) { if (attempt) throw e; }
+        }
         console.log(file);
       }
       await ctx.close();

@@ -11,7 +11,7 @@ import DiagramHttpSession from '@openflange/ui/components/DiagramHttpSession.ast
 import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { useSite } from '../../../lib/i18n.mjs';
-import { EXAMPLES, localizeExample } from '../../../content/examples.mjs';
+import { EXAMPLES, REPO, localizeExample } from '../../../content/examples.mjs';
 import { example, exampleLabel } from '../../../lib/status.mjs';
 export function getStaticPaths() {
   return withLocales(EXAMPLES.map((e, index) => ({ params: { slug: e.slug }, props: { index } })));
@@ -39,14 +39,20 @@ const d = (k) => t(`examplesPage.detail.${k}`);
         <p>{d('calloutBody')}</p>
       </Callout>
     )}
+    {status === 'available' && ex.repo && (
+      <Callout variant="note">
+        <p set:html={t('examplesPage.detail.source', { url: `${REPO}/tree/main/${ex.repo}`, path: ex.repo })} />
+        <p><strong>{d('needs')}</strong> {ex.needs}</p>
+      </Callout>
+    )}
     <p class="muted">{t('common.pipeGloss')}</p>
     {ex.diagram === 'http' ? <DiagramHttpSession /> : ex.diagram ? <DiagramEmail variant={ex.diagram} /> : null}
-    <h2>{ex.cells.length === 3 ? d('io3') : d('io2')}</h2>
+    <h2>{d('io')}</h2>
     <IO cells={ex.cells} />
     {ex.files?.length > 0 && (
       <>
         <h2>{d('files')}</h2>
-        <div class="grid-2" style="align-items:start">
+        <div class="example-files">
           {ex.files.map((f) => <CodeBlock code={f.code} lang={f.lang} title={f.label} />)}
         </div>
       </>
@@ -54,3 +60,8 @@ const d = (k) => t(`examplesPage.detail.${k}`);
     {notes && (<><h2>{d('notice')}</h2><div class="prose" set:html={notes} /></>)}
   </div>
 </Page>
+<style is:global>
+  /* Real commands are long single lines: one column, each block scrolls sideways on its own. */
+  .example-files { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
+  .example-files > * { min-width: 0; }
+</style>

@@ -1,8 +1,7 @@
 // Single source of truth for the three OpenFlange sites and shared brand strings.
 export const TAGLINE = 'Different pipes. One standard.';
 
-// NOTE: no `openflange` GitHub organisation exists yet (v0.1 is local-only).
-// This is the intended home; change it here if the organisation name differs.
+// The project's repositories live under this GitHub organisation.
 export const GITHUB_URL = 'https://github.com/openflange';
 
 export const SITES = {

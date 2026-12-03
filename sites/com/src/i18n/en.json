@@ -77,7 +77,7 @@
       "c2Text": "<code>index.json</code> and <code>index.ndjson</code> are plain static files, served with CORS so the CLI and other tools can read them. The registry itself is a database you can query: <a href=\"/registry-data/\">the registry as data</a>.",
       "openIndex": "Open index.json",
       "c3Title": "Status",
-      "c3Text": "Hosted private registries are <a href=\"/private-registries/\">planned</a>."
+      "c3Text": "The registry repository is public and experimental (v0.1); automatic publishing from it to this site is not configured yet. Hosted private registries are <a href=\"/private-registries/\">planned</a>."
     },
     "next": {
       "contribute": "Add a pipe",
@@ -153,8 +153,6 @@
     "terminal": "terminal",
     "directText": "Or skip the registry and reference the source directly:",
     "directTitle": "direct reference",
-    "cliAvailable": "CLI available",
-    "cliInDev": "openflange CLI: in development — not yet released",
     "datatugTitle": "Use in DataTug",
     "datatugText": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources. In its pipeline designer, registry pipes can be found in the pipe library and dropped on the canvas; it writes the same reference shown here.",
     "datatugOptional": "DataTug is optional. This pipe works with any tool that implements OpenFlange.",
@@ -191,16 +189,15 @@
       "run": "How to run a pipe",
       "runDesc": "Quickstart on openflange.dev.",
       "add": "Add your own pipe"
-    }
+    },
+    "cliInstall": "The <code>openflange</code> CLI is installed from source; there is no tagged release yet:"
   },
   "contribute": {
     "title": "Add a pipe",
     "description": "List your pipe in the OpenFlange registry with one YAML record in a GitHub pull request. No account to create; your GitHub login is your namespace.",
     "lead": "Listing a pipe is one YAML record in a GitHub pull request. There is no account to create here: your GitHub login is your namespace.",
-    "pillOpen": "Open for submissions",
-    "pillClosed": "Registry: in development — not yet open for submissions",
-    "closedTitle": "The public registry is not open for submissions yet",
-    "closedText": "The registry is in development and does not accept pull requests today. Its intended home is <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>; that address may not resolve yet. This page describes the v0.1 process as specified, so you can prepare an entry.",
+    "closedTitle": "The registry is experimental (v0.1)",
+    "closedText": "The registry repository is public at <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>, and entries are added there by pull request as described below. Two things are not live yet: the pull-request validation workflow has not run on GitHub, and the pipeline that publishes merged entries to openflange.com is not configured — so a merged entry does not appear in this directory automatically today.",
     "toc": {
       "before": "Before you start",
       "entry": "1. Write the record",
@@ -252,7 +249,7 @@
       "Generate <code>index.json</code> from it, the same way the public registry does.",
       "Point the CLI at that file or URL."
     ],
-    "cliNote": "The CLI itself is still in development; these are the specified flags. No central registry is ever required: a pipe can always be referenced by path, Git URL, npm package or HTTPS URL.",
+    "cliNote": "The CLI is available from source, with no tagged release yet: <code>go install github.com/openflange/openflange-go/cmd/openflange@main</code>. No central registry is ever required: a pipe can always be referenced by path, Git URL, npm package or HTTPS URL.",
     "consideredTitle": "What is being considered",
     "considered": [
       "A hosted option for teams that do not want to run the build themselves.",
@@ -293,7 +290,7 @@
     "filesP2": "The record id of a pipe is <code>&lt;publisher&gt;/&lt;name&gt;</code>. A file name cannot hold a slash, so <code>~2F</code> encodes the <code>/</code> between publisher and name.",
     "layoutTitle": "repository layout",
     "readP1": "Every record is a file you can read, diff and review, and Git history shows who changed what. Fork the repository and you have the whole registry.",
-    "readP2": "Repository: <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>. The GitHub organisation is the intended home of the project; while the registry is in development, that address may not resolve yet.",
+    "readP2": "Repository: <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>.",
     "indexP1": "Each build of this site publishes the same data as one static file, served with CORS: <a href=\"/index.json\">/index.json</a>, and <a href=\"/index.ndjson\">/index.ndjson</a> with one entry per line. No key, no rate limit, no API.",
     "indexEmpty": "This build contains no registry data, so no index file is published with it.",
     "queryP1": "In a checkout of the repository, the <a href=\"https://github.com/ingitdb/ingitdb-cli\" rel=\"noopener\">inGitDB CLI</a> (v0.71 or newer) runs queries over the records. For example, the id, title and licence of every pipe from one publisher:",

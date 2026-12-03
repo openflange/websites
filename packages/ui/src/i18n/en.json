@@ -116,7 +116,8 @@
     },
     "custom": {
       "proposed-in-development": "Proposed · in development",
-      "prepared-not-yet-live": "Prepared — not yet live"
+      "prepared-not-yet-live": "Prepared — not yet live",
+      "available-from-source": "Available from source"
     }
   },
   "status": {
@@ -208,19 +209,19 @@
     },
     "cli": {
       "name": "openflange CLI",
-      "note": "Not yet released."
+      "note": "Installed from source with go install; no tagged release yet."
     },
     "go-sdk": {
       "name": "Go SDK and reference runner",
-      "note": "Not yet released."
+      "note": "In the openflange-go repository; no tagged release yet."
     },
     "http-serve": {
-      "name": "HTTP Pipe Protocol server (openflange serve)",
-      "note": "Not yet released."
+      "name": "HTTP Pipe Protocol server and client (openflange serve)",
+      "note": "Server and client, in the repository; no tagged release yet."
     },
     "std": {
       "name": "Standard library (std: pipes)",
-      "note": "Not yet released."
+      "note": "28 pipes, in the repository; no tagged release yet."
     },
     "conformance": {
       "name": "Portable conformance suite",
@@ -228,7 +229,7 @@
     },
     "registry": {
       "name": "Public registry (Git repository + this directory)",
-      "note": "Not yet open for submissions."
+      "note": "Experimental; the publish pipeline to openflange.com is not configured yet."
     },
     "datatug-designer": {
       "name": "DataTug visual pipeline designer",
@@ -236,7 +237,7 @@
     },
     "tugql-pipes": {
       "name": "Pipes inside TugQL queries",
-      "note": "Proposed in RFC 0002; the query syntax is illustrative and not final."
+      "note": "Proposed in RFC 0002 (draft pull request); the query syntax is illustrative and not final."
     },
     "playground": {
       "name": "Browser playground",
@@ -261,6 +262,30 @@
     "ovdb-directory": {
       "name": "Listing in the OpenVaultDB Directory",
       "note": "The discovery document is prepared; the deployment it points at does not exist yet."
+    },
+    "starlark": {
+      "name": "Starlark pipes",
+      "note": "In-process expressions and scripts; no toolchain to install."
+    },
+    "lockfile": {
+      "name": "Lockfile (resolve, update, run --locked)",
+      "note": "Pins every reference to an exact revision and integrity hash."
+    },
+    "portable-tests": {
+      "name": "Portable tests (openflange test)",
+      "note": "Test files that travel with a pipe."
+    },
+    "multi-port": {
+      "name": "Multi-port executables",
+      "note": "Pipes with several named inputs and outputs, in any language."
+    },
+    "batch-mode": {
+      "name": "Batch mode for subprocess and Starlark pipes",
+      "note": "Proposed in RFC 0003."
+    },
+    "releases": {
+      "name": "Tagged binary releases and Homebrew",
+      "note": "Today the CLI is installed from source with go install."
     }
   }
 }

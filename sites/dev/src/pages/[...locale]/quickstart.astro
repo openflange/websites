@@ -12,12 +12,37 @@ import DiagramEmail from '@openflange/ui/components/DiagramEmail.astro';
 import * as ex from '@openflange/ui/lib/examples.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { useSite } from '../../lib/i18n.mjs';
-import { tool, toolNote } from '../../lib/status.mjs';
+import { tool, toolLabel } from '../../lib/status.mjs';
+import { INSTALL, CLONE } from '../../content/examples.mjs';
 const { t, l } = useSite(Astro);
 const ui = useUi(Astro);
+// Every command and output on this page was run with a build of the main branch of openflange-go, in a directory laid out exactly as the steps describe.
 const cli = tool('cli');
-const toc = ['before', 'write', 'validate', 'run', 'connect', 'test', 'lock', 'visual'].map((id) => ({ depth: 2, id, text: t(`quickstart.toc.${id}`) }));
+const toc = ['install', 'write', 'validate', 'run', 'connect', 'test', 'lock', 'visual'].map((id) => ({ depth: 2, id, text: t(`quickstart.toc.${id}`) }));
 const h = (id) => t(`quickstart.toc.${id}`);
+const planOutput = `PLAN ./pipeline.yaml
+INPUTS
+  email  records
+NODES (execution order)
+  1. lowercase  ./pipes/lowercase  [starlark, local-go]
+       pipe    lowercase@0.1.0
+       in      text <- inputs.email
+       out     text -> mask.inputs.email
+  2. mask  ./pipes/mask-email  [starlark, local-go]
+       pipe    mask-email@0.1.0
+       params  character="*" preserveFirst=1 preserveLast=1
+       in      email <- lowercase.outputs.text
+       out     email -> outputs.email
+       out     rejected -> (not connected)
+OUTPUTS
+  email  values  <- mask.outputs.email
+EDGES
+  inputs.email -> lowercase.inputs.text  application/x-ndjson
+  lowercase.outputs.text -> mask.inputs.email  application/x-ndjson
+  mask.outputs.email -> outputs.email  application/x-ndjson
+CONVERSIONS
+  (none)
+valid: ./pipeline.yaml (2 nodes, 3 edges)`;
 const testFile = `spec: openflange.org/test/v0.1
 tests:
   - name: lowercases mixed case
@@ -31,26 +56,33 @@ tests:
 <Page title={t('quickstart.title')} description={t('quickstart.description')}
   next={[{ href: l('/examples/'), label: t('common.examples'), desc: t('quickstart.next.examples') }, { href: l('/concepts/'), label: t('common.concepts'), desc: t('quickstart.next.concepts') }, { href: l('/cli/'), label: t('common.cliReference') }]}>
   <PageHead title={t('quickstart.title')} lead={t('quickstart.lead')}>
-    <Fragment slot="pills"><Pill kind="availability" status={cli} label={t(cli === 'available' ? 'quickstart.pill.available' : 'quickstart.pill.other')} /></Fragment>
+    <Fragment slot="pills"><Pill kind="availability" status={cli} label={toolLabel('cli')} prefix={ui.t('tools.cli.name')} /></Fragment>
   </PageHead>
   <DocLayout toc={toc}>
     <article class="prose">
-      <h2 id="before">{h('before')}</h2>
-      {cli !== 'available' && (
-        <Callout variant="warning" title={t('quickstart.callout.title')}>
-          <p set:html={t('quickstart.callout.body', { note: toolNote('cli', ui.t) })} />
-        </Callout>
-      )}
-      <p>{t('quickstart.before')}</p>
+      <h2 id="install">{h('install')}</h2>
+      <p set:html={t('quickstart.install.p1')} />
+      <CodeBlock code={INSTALL} lang="bash" />
+      <Callout variant="warning" title={t('quickstart.install.calloutTitle')}>
+        <p set:html={t('quickstart.install.callout')} />
+      </Callout>
+      <p set:html={t('quickstart.install.p2')} />
+      <CodeBlock code={`openflange version\n# openflange 0.1.0 (go1.27.1 linux/amd64)`} lang="bash" />
+      <p set:html={t('quickstart.install.p3')} />
+      <CodeBlock code={`GOPROXY=direct ${INSTALL}\n\n# or, from a clone:\n${CLONE}\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"`} lang="bash" />
+      <p>{t('quickstart.install.p4')}</p>
 
       <h2 id="write">{h('write')}</h2>
       <p set:html={t('quickstart.write.p1')} />
       <CodeBlock code={ex.LOWERCASE_MANIFEST} lang="markdown" title="pipes/lowercase/OPENFLANGE.md" />
       <p set:html={t('quickstart.write.p2')} />
+      <p set:html={t('quickstart.write.p3')} />
 
       <h2 id="validate">{h('validate')}</h2>
       <p>{t('quickstart.validate')}</p>
       <CodeBlock code="openflange validate ./pipes/lowercase" lang="bash" />
+      <p>{t('quickstart.validateOut')}</p>
+      <CodeBlock code="valid: ./pipes/lowercase (1 node, 2 edges)" lang="text" />
 
       <h2 id="run">{h('run')}</h2>
       <p>{t('quickstart.run')}</p>
@@ -62,10 +94,13 @@ tests:
 
       <h2 id="connect">{h('connect')}</h2>
       <p set:html={t('quickstart.connect.p1')} />
+      <CodeBlock code="cp -r openflange-go/examples/email/pipes/mask-email pipes/" lang="bash" />
+      <p>{t('quickstart.connect.p1b')}</p>
       <DiagramEmail variant="linear" bare />
       <CodeBlock code={ex.PIPELINE_YAML} lang="yaml" title="pipeline.yaml" />
       <p>{t('quickstart.connect.p2')}</p>
       <CodeBlock code="openflange validate ./pipeline.yaml --plan" lang="bash" />
+      <CodeBlock code={planOutput} lang="text" />
       <p>{t('quickstart.connect.p3')}</p>
       <IO cells={[
         { label: t('io.inputStdin'), code: ex.EMAIL_INPUT, lang: 'json' },
@@ -78,10 +113,12 @@ tests:
       <p>{t('quickstart.test')}</p>
       <CodeBlock code={testFile} lang="yaml" title="pipes/lowercase/tests/lowercase.test.yaml" />
       <CodeBlock code="openflange test ./pipes/lowercase" lang="bash" />
+      <p>{t('quickstart.testOut')}</p>
+      <CodeBlock code={`pipes/lowercase/tests/lowercase.test.yaml\n  ok    lowercases mixed case\nok 1 test passed in 1 file (8ms)`} lang="text" />
 
       <h2 id="lock">{h('lock')}</h2>
-      <p>{t('quickstart.lock')}</p>
-      <CodeBlock code={`openflange resolve\nopenflange run ./pipeline.yaml --locked`} lang="bash" />
+      <p set:html={t('quickstart.lock')} />
+      <CodeBlock code={`openflange resolve\n# ok: 2 references locked in openflange.lock.yaml (2 added, 0 changed)\nprintf '%s\\n' '"Alice@Example.COM"' | openflange run ./pipeline.yaml --locked\n# "a***e@example.com"`} lang="bash" />
 
       <h2 id="visual">{h('visual')}</h2>
       <p set:html={t('quickstart.visual.p1')} />

@@ -28,7 +28,7 @@ const st = tool('playground');
       {t.get('playground.meant.items').map((x) => <li>{x}</li>)}
     </ul>
     <h2>{t('playground.until.h')}</h2>
-    <p class="muted" style="max-width:var(--measure)">{t('playground.until.p')}</p>
+    <p class="muted" style="max-width:var(--measure)" set:html={t('playground.until.p')} />
     <IO cells={[
       { label: t('io.input'), code: ex.EMAIL_INPUT, lang: 'json' },
       { label: 'pipeline.yaml', code: ex.PIPELINE_YAML, lang: 'yaml' },

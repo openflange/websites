@@ -184,7 +184,7 @@
     "status": {
       "eyebrow": "Honest status",
       "title": "What exists today.",
-      "lead": "OpenFlange is a v0.1 draft. Nothing is labelled “Available” until it has been released and verified."
+      "lead": "The v0.1 specifications are experimental drafts. The reference implementation is available from source, not yet as a tagged release. “Available” is used only for things that exist and have been verified."
     }
   },
   "specs": {
@@ -320,7 +320,7 @@
     ],
     "listTitle": "Proposals",
     "emptyTitle": "No RFCs yet",
-    "emptyText": "No RFC files were in the spec repository when this site was built. The v0.1 drafts are still being written.",
+    "emptyText": "No RFC files were in the spec repository when this site was built.",
     "all": "All RFCs"
   },
   "doc": {
@@ -360,7 +360,7 @@
           "label": "Specifications"
         }
       },
-      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, once it is released:\n\n```bash\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The suite and the reference runner are in development; this page will list real results when they exist.\n"
+      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, which is available from source (there is no tagged release yet):\n\n```bash\ngo install github.com/openflange/openflange-go/cmd/openflange@main\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The reference runner is available from source, without a tagged release. The conformance suite is still in development; this page will list real results when they exist.\n"
     },
     "changelog": {
       "title": "Changelog",
@@ -374,7 +374,7 @@
           "desc": "Changes under discussion."
         }
       },
-      "fallback": "## v0.1 — draft\n\nThe first drafts of the pipe, pipeline, CLI, HTTP and registry specifications are being written. Nothing has been released, so there are no changes to list yet.\n\nOnce drafts are published, each entry here will say which specification changed, whether the change is breaking, and which RFC introduced it.\n"
+      "fallback": "## v0.1 — draft\n\nThe v0.1 drafts of the specifications are public and experimental. They are still changing as a whole, so individual changes are not listed here yet.\n\nOnce the drafts settle, each entry here will say which specification changed, whether the change is breaking, and which RFC introduced it.\n"
     },
     "brand": {
       "title": "Brand policy",
