@@ -1,0 +1,40 @@
+---
+// "ETL across OpenFlange": the same four cards at the end of each site's /etl/ page.
+// current: 'org' | 'dev' | 'com' — the card for the site being read is marked, not linked.
+// datatugStatus: availability status of pipelines in DataTug (from availability.json), shown as a pill.
+import Card from './Card.astro';
+import Pill from './Pill.astro';
+import { useUi } from '../lib/ui-i18n.mjs';
+import { SITES } from '../lib/sites.mjs';
+const { current, datatugStatus = 'in-development' } = Astro.props;
+const { t, locale } = useUi(Astro);
+const prefix = locale === 'ru' ? '/ru' : '';
+const cards = [
+  { key: 'org', icon: 'book', href: `${SITES.org.url}${prefix}/etl/` },
+  { key: 'com', icon: 'package', href: `${SITES.com.url}${prefix}/etl/` },
+  { key: 'dev', icon: 'terminal', href: `${SITES.dev.url}${prefix}/etl/` },
+  { key: 'datatug', icon: 'canvas', href: 'https://datatug.app/', external: true },
+];
+---
+<section class="section section--soft etl-strip" aria-labelledby="etl-strip-h" data-etl-strip>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{t('etl.eyebrow')}</p>
+      <h2 id="etl-strip-h">{t('etl.title')}</h2>
+    </div>
+    <ul class="cards cards--4">
+      {cards.map((c) => (
+        <Card href={c.key === current ? undefined : c.href} title={t(`etl.${c.key}.title`)} icon={c.icon} kicker={t(`etl.${c.key}.kicker`)}>
+          <p>{t(`etl.${c.key}.text`)}</p>
+          <Fragment slot="meta">
+            {c.key === current && <span class="chip chip--plain" aria-current="page">{t('etl.here')}</span>}
+            {c.key === 'datatug' && <Pill kind="availability" status={datatugStatus} />}
+          </Fragment>
+        </Card>
+      ))}
+    </ul>
+  </div>
+</section>
+<style>
+  .cards--4 { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+</style>

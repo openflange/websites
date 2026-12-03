@@ -5,7 +5,7 @@ import { useSite } from '../lib/i18n.mjs';
 const { t, l } = useSite(Astro);
 const props = Astro.props;
 ---
-<Base site="dev" nav={nav(t, l)} search="dialog" {...props}>
+<Base site="dev" nav={nav(t, l)} footerLinks={[...nav(t, l), { href: l('/recipes/'), label: t('recipes.nav') }, { href: l('/agents/'), label: t('agentsPage.navLabel') }, { href: l('/faq/'), label: t('faq.nav') }]} search="dialog" {...props}>
   <slot name="head" slot="head" />
   <slot />
 </Base>

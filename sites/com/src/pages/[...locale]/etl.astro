@@ -1,0 +1,158 @@
+---
+// "Building blocks for your ETL": the directory sorted into extract / transform / load. Every block on this page
+// comes from the registry index or from the standard library (src/lib/etl.mjs); nothing is listed by hand.
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import '../../styles/directory.css';
+import Page from '../../layouts/Page.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import FlowDiagram from '@openflange/ui/components/FlowDiagram.astro';
+import EtlStrip from '@openflange/ui/components/EtlStrip.astro';
+import EtlBlock from '../../components/EtlBlock.astro';
+import { loadEtl, STAGES } from '../../lib/etl.mjs';
+import { stdUrl } from '../../lib/nav.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { statusOf, labelOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../dev/src/data/availability.json';
+
+const { locale, t, l } = useSite(Astro);
+const etl = loadEtl();
+const { stages, counts, std, registry, decided, missingTargets } = etl;
+const cli = statusOf(availability, 'tools', 'cli');
+const stageTitle = (s) => t(`etl.stages.${s}.title`);
+const nodes = STAGES.map((s, i) => ({
+  id: s, x: 12 + i * 268, y: 14, w: 220, title: stageTitle(s), tone: s === 'transform' ? 'accent' : undefined,
+  sub: t('etl.diagram.sub', { std: stages[s].std.length, registry: stages[s].registry.length }),
+}));
+const edges = [{ from: 'extract', to: 'transform' }, { from: 'transform', to: 'load' }];
+const reg = etl.registrySnippet;
+---
+<Page title={t('etl.title')} description={t('etl.description')}
+  next={[
+    { href: l('/contribute/'), label: t('etl.next.contribute'), desc: t('etl.next.contributeDesc') },
+    { href: l('/'), label: t('etl.next.directory'), desc: t('etl.next.directoryDesc') },
+    { href: stdUrl(locale), label: t('etl.next.std'), desc: t('etl.next.stdDesc') },
+  ]}>
+  <div class="page-head">
+    <div class="container">
+      <p class="eyebrow">{t('etl.problem')}</p>
+      <h1>{t('etl.title')}</h1>
+      <p class="lead">{t('etl.lead')}</p>
+    </div>
+  </div>
+
+  <div class="container section section--tight" data-etl data-etl-total={counts.total} data-etl-std={counts.std} data-etl-registry={counts.registry}>
+    <FlowDiagram id="etl-stages" width={780} height={84} nodes={nodes} edges={edges} minWidth="40rem"
+      title={t('etl.diagram.title')} caption={t('etl.diagram.caption')} />
+    <p class="etl-counts" data-etl-counts set:html={t('etl.counts', counts)} />
+    <p class="muted etl-rule" data-etl-rule>
+      {t('etl.rule')}
+      {decided.keywords + decided.default > 0 && <> {t('etl.ruleNoPorts', { n: decided.keywords + decided.default, m: counts.registry })}</>}
+      {decided.override > 0 && <> {t('etl.ruleOverrides', { n: decided.override })}</>}
+    </p>
+    {!std.available && <Callout variant="warning"><p data-etl-no-std set:html={t('etl.noStd', { href: stdUrl(locale) })} /></Callout>}
+    {registry.state === 'empty' && <Callout variant="warning"><p data-etl-no-registry>{t('etl.noRegistry')}</p></Callout>}
+
+    {STAGES.map((s) => (
+      <section class="etl-stage" aria-labelledby={`etl-${s}-h`} data-etl-stage={s}>
+        <div class="section-head">
+          <p class="eyebrow">{t(`etl.stages.${s}.kicker`)}</p>
+          <h2 id={`etl-${s}-h`}>{stageTitle(s)}</h2>
+          <p>{t(`etl.stages.${s}.text`)}</p>
+        </div>
+        {stages[s].std.length > 0 && (
+          <>
+            <h3 class="etl-group" id={`etl-${s}-std`}>{t('etl.stdGroup')} <span class="etl-group-n">{stages[s].std.length}</span> <small>{t('etl.stdNote')}</small></h3>
+            <ul class="pipe-list etl-list" aria-labelledby={`etl-${s}-std`}>
+              {stages[s].std.map((p) => <EtlBlock source="std" stage={s} pipe={p} />)}
+            </ul>
+          </>
+        )}
+        {registry.state !== 'empty' && (
+          <>
+            <h3 class="etl-group" id={`etl-${s}-reg`}>{t('etl.registryGroup')} <span class="etl-group-n">{stages[s].registry.length}</span> <small>{t('etl.registryNote')}</small></h3>
+            {stages[s].registry.length > 0 ? (
+              <ul class="pipe-list etl-list" aria-labelledby={`etl-${s}-reg`}>
+                {stages[s].registry.map((p) => <EtlBlock source="registry" stage={s} pipe={p} />)}
+              </ul>
+            ) : (
+              <p class="etl-gap" data-etl-gap={s}><Icon name="inbox" /> <span>{t(`etl.stages.${s}.gap`)} <a href={l('/contribute/')}>{t('etl.gapCta')}</a>.</span></p>
+            )}
+          </>
+        )}
+      </section>
+    ))}
+    {locale !== 'en' && counts.total > 0 && <p class="muted" style="font-size:var(--fs-sm)">{t('etl.asPublished')}</p>}
+  </div>
+
+  <section class="section section--soft" aria-labelledby="etl-missing-h" data-etl-missing>
+    <div class="container">
+      <div class="section-head">
+        <h2 id="etl-missing-h">{t('etl.missing.title')}</h2>
+        <p>{missingTargets.length > 0 ? t('etl.missing.lead', counts) : t('etl.missing.none')}</p>
+      </div>
+      {missingTargets.length > 0 && <ul class="etl-missing">{missingTargets.map((k) => <li data-etl-missing-target={k}>{t(`etl.missing.targets.${k}`)}</li>)}</ul>}
+      <p class="etl-missing-text">{t('etl.missing.text')}</p>
+      <p class="cluster"><a class="button" href={l('/contribute/')}>{t('etl.missing.cta')}</a> <a class="button button--ghost" href={stdUrl(locale)}>{t('etl.missing.ctaStd')}</a></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="etl-use-h">
+    <div class="container etl-use">
+      <div class="section-head">
+        <h2 id="etl-use-h">{t('etl.use.title')}</h2>
+        <p set:html={t('etl.use.text')} />
+      </div>
+      {etl.stdSnippet && (
+        <div data-etl-std-snippet>
+          <p>{t('etl.use.stdText')}</p>
+          <CodeBlock code={etl.stdSnippet} lang="yaml" title="pipeline.yaml" />
+          <p>{t('etl.use.runText')}</p>
+          <CodeBlock code="openflange run pipeline.yaml --grant filesystem.read=./data --grant filesystem.write=./out" lang="bash" title={t('etl.use.terminal')} />
+          <p class="cluster" data-tool="cli"><Pill kind="availability" status={cli} label={labelOf(availability, 'tools', 'cli')} /> <span class="muted" style="font-size:var(--fs-sm)" set:html={t('etl.use.cli')} /></p>
+        </div>
+      )}
+      {reg && (
+        <div data-etl-registry-snippet>
+          <p set:html={t('etl.use.registryText', { href: l(reg.pipe.href), id: reg.pipe.id })} />
+          <CodeBlock code={reg.code} lang="yaml" title="pipeline.yaml" />
+          <p class="muted">{t('etl.use.registryNote')}</p>
+        </div>
+      )}
+      <p set:html={t('etl.use.more', { org: l('https://openflange.org/etl/'), dev: l('https://openflange.dev/etl/') })} />
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="etl-not-h" data-etl-not>
+    <div class="container">
+      <div class="section-head"><h2 id="etl-not-h">{t('etl.not.title')}</h2></div>
+      <ul class="etl-not">{t.get('etl.not.items').map((_, i) => <li set:html={t(`etl.not.items.${i}`, counts)} />)}</ul>
+    </div>
+  </section>
+
+  <EtlStrip current="com" datatugStatus={statusOf(availability, 'tools', 'datatug-designer')} />
+</Page>
+<style is:global>
+  .etl-counts { font-size: var(--fs-md); margin: 1.25rem 0 0.5rem; }
+  .etl-rule { font-size: var(--fs-sm); max-width: 60rem; }
+  .etl-stage { margin-top: var(--s-7); }
+  .etl-stage .section-head { margin-bottom: var(--s-4); }
+  .etl-group { font-size: 1rem; margin: var(--s-5) 0 var(--s-3); display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.6rem; }
+  .etl-group small { font-family: var(--font-text); letter-spacing: 0; font-weight: 400; color: var(--muted); font-size: var(--fs-sm); }
+  .etl-group-n { font: 500 var(--fs-xs) / 1 var(--font-mono); color: var(--muted); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 0.2rem 0.5rem; font-variant-numeric: tabular-nums; }
+  .etl-list { grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--s-3); }
+  .etl-block { padding: 0.9rem 1rem; }
+  .etl-block h4 { margin: 0; font-size: 1rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  .etl-block h4 a { color: var(--ink); text-decoration: none; }
+  .etl-block h4 a::after { content: ''; position: absolute; inset: 0; border-radius: var(--r-lg); }
+  .etl-block h4 a:focus-visible { outline: none; }
+  .etl-gap { display: flex; gap: 0.6rem; align-items: flex-start; border: 1px dashed var(--border-strong); border-radius: var(--r-lg); padding: 0.9rem 1.1rem; background: var(--surface); margin: 0; max-width: 46rem; }
+  .etl-gap .icon { flex: none; width: 1.2rem; height: 1.2rem; margin-top: 0.2rem; color: var(--muted); }
+  .etl-missing, .etl-not { max-width: 46rem; padding-left: 1.2rem; }
+  .etl-missing li, .etl-not li { margin-bottom: 0.5rem; }
+  .etl-missing-text { max-width: 46rem; }
+  .etl-use > div, .etl-use > p { max-width: 50rem; }
+</style>

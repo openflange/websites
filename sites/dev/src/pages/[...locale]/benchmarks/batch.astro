@@ -1,0 +1,225 @@
+---
+// /benchmarks/batch/ — generated from the results file named by BENCH_RESULTS (see src/lib/bench.mjs). Every number on this
+// page comes from that file. Without the file the page says that nothing is published yet, is noindex, and nothing links to it.
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import BenchPanel from '../../../components/BenchPanel.astro';
+import { useSite } from '../../../lib/i18n.mjs';
+import { loadBench, chartModel, BENCH_README, GO_REPO } from '../../../lib/bench.mjs';
+const { locale, t, l } = useSite(Astro);
+const bench = loadBench();
+const b = (k, vars) => t(`bench.${k}`, vars);
+const tag = locale === 'ru' ? 'ru-RU' : 'en-US';
+const int = new Intl.NumberFormat(tag, { maximumFractionDigits: 0 });
+const val = (v) => (v === null || v === undefined ? '—' : new Intl.NumberFormat(tag, { maximumFractionDigits: v < 100 ? 1 : 0 }).format(v));
+const list = (items) => new Intl.ListFormat(tag, { style: 'long', type: 'conjunction' }).format(items);
+
+const scenarios = bench.published ? chartModel(bench.cells) : [];
+const main = scenarios.find((s) => s.main);
+const others = scenarios.filter((s) => s !== main);
+const scenarioName = (s) => (main && s === main.scenario ? b('scenario.throughput') : /slow/.test(s) ? b('scenario.slow') : s);
+const modeName = (m) => (['stream', 'lines', 'file', 'list'].includes(m) ? b(`chart.mode.${m}`) : m);
+
+// The headline is computed: the batch sizes at which each runtime first comes within 10 % of its own best median.
+const sizes = main ? main.panels.filter((p) => p.near).map((p) => p.near.maxItems) : [];
+const lo = Math.min(...sizes), hi = Math.max(...sizes);
+const finding = !sizes.length ? b('finding.none')
+  : main.panels.length === 1 ? b('finding.one', { runtime: main.panels[0].runtime, size: int.format(lo) })
+  : lo === hi ? b('finding.same', { size: int.format(lo) })
+  : b('finding.range', { min: int.format(lo), max: int.format(hi) });
+
+const all = scenarios.flatMap((s) => s.panels);
+const key = {
+  modes: [...new Set(all.flatMap((p) => p.series.filter((s) => s.known).map((s) => `${s.slot}:${s.mode}`)))].sort().map((x) => ({ slot: Number(x[0]), mode: x.slice(2) })),
+  baseline: all.some((p) => p.baseline),
+  spread: bench.cells.some((c) => c.min !== null),
+};
+const names = (flag) => (main ? main.panels.filter((p) => p[flag]).map((p) => p.runtime) : []);
+const read = [
+  b('read.vm'),
+  key.spread ? b('read.spread') : b('read.noSpread'),
+  names('helps').length ? b('read.helps', { runtimes: list(names('helps')) }) : null,
+  names('flat').length ? b('read.flat', { runtimes: list(names('flat')) }) : null,
+  names('hurtsAtOne').length ? b('read.hurts', { runtimes: list(names('hurtsAtOne')) }) : null,
+  b('read.scales'),
+].filter(Boolean);
+
+const col = {
+  scenario: scenarios.length > 1,
+  variant: bench.cells.some((c) => c.variant),
+  n: bench.cells.some((c) => c.n !== null),
+  runs: bench.cells.some((c) => c.runs !== null),
+  spread: key.spread,
+  rss: bench.cells.some((c) => c.peakRssMiB !== null),
+};
+const env = bench.environment;
+const envRows = env ? [['cpu', env.cpu], ['cores', env.cores], ['ram', env.ram], ['os', env.os], ['date', env.date]].filter(([, v]) => v) : [];
+const title = bench.published ? b('title') : b('empty.title');
+---
+<Page title={title} description={bench.published ? b('description') : b('empty.description')} noindex={!bench.published} pagefind={bench.published}
+  next={[{ href: l('/concepts/batch/'), label: t('concepts.batch.term'), desc: b('next.concept') }, { href: l('/examples/batch-python/'), label: t('examples.batch-python.title') }, { href: l('/cli/'), label: t('common.cliReference') }]}>
+  <PageHead title={title} lead={bench.published ? b('lead') : b('empty.lead')}
+    crumbs={[{ href: l('/concepts/'), label: t('common.concepts') }, { href: l('/concepts/batch/'), label: t('concepts.batch.term') }, { label: b('crumb') }]} />
+  <div class="container section section--tight bench" data-bench-state={bench.published ? 'published' : 'empty'}>
+    {!bench.published && (
+      <div class="bench-text">
+        <Callout variant="planned" title={b('empty.calloutTitle')}><p set:html={b('empty.calloutBody')} /></Callout>
+        <h2>{b('empty.whatH')}</h2>
+        <ul>{t.get('bench.empty.what').map((x) => <li set:html={x} />)}</ul>
+        <h2>{b('reproduce.h')}</h2>
+        <p set:html={b('empty.reproduce', { readme: BENCH_README })} />
+        <p set:html={b('empty.meanwhile')} />
+      </div>
+    )}
+    {bench.published && (
+      <>
+        {bench.synthetic && <Callout variant="warning" title={b('synthetic.title')}><p>{b('synthetic.body')}</p></Callout>}
+        <div class="bench-text"><p set:html={b('intro')} /></div>
+
+        <section aria-labelledby="chart">
+          <h2 id="chart">{finding}</h2>
+          <p class="bench-text muted">{b('finding.note')}</p>
+          <ul class="bench-key" aria-label={b('key.aria')}>
+            {key.modes.map((m) => (
+              <li>
+                <svg viewBox="0 0 34 12" width="34" height="12" aria-hidden="true" class={`bench-series bench-s${m.slot}`}>
+                  <path class="bench-line" d="M1 6H33" stroke-dasharray={[null, '7 4', '2 4'][m.slot]} />
+                  {m.slot === 0 ? <circle class="bench-mark" cx="17" cy="6" r="4.5" /> : m.slot === 1 ? <rect class="bench-mark" x="13" y="2" width="8" height="8" /> : <path class="bench-mark" d="M17 0.5L22 10H12Z" />}
+                </svg>
+                <span set:html={b(`key.${m.mode}`)} />
+              </li>
+            ))}
+            {key.baseline && <li><svg viewBox="0 0 34 12" width="34" height="12" aria-hidden="true" class="bench-baseline"><line x1="1" x2="33" y1="6" y2="6" /></svg><span>{b('key.stream')}</span></li>}
+            {key.spread && <li><svg viewBox="0 0 34 12" width="34" height="12" aria-hidden="true" class="bench-series bench-key-spread"><path class="bench-whisker" d="M17 1V11M13.5 1h7M13.5 11h7" /></svg><span>{b('key.spread')}</span></li>}
+          </ul>
+          <div class="bench-grid-panels">
+            {main.panels.map((p, i) => <BenchPanel panel={p} decades={main.decades} id={`bench-m${i}`} />)}
+          </div>
+        </section>
+
+        {others.map((s, si) => (
+          <section aria-labelledby={`scenario-${si}`}>
+            <h2 id={`scenario-${si}`}>{scenarioName(s.scenario)}</h2>
+            {s.slow && <p class="bench-text" set:html={b('slow.intro')} />}
+            <div class="bench-grid-panels">
+              {s.panels.map((p, i) => <BenchPanel panel={p} decades={s.decades} id={`bench-s${si}-${i}`} />)}
+            </div>
+          </section>
+        ))}
+
+        <h2 id="table">{b('table.h')}</h2>
+        <div class="table-wrap" tabindex="0" role="region" aria-label={b('table.h')}>
+          <table class="bench-table" data-cells={bench.cells.length}>
+            <caption>{b('table.caption')}</caption>
+            <thead>
+              <tr>
+                {col.scenario && <th scope="col">{b('table.scenario')}</th>}
+                <th scope="col">{b('table.runtime')}</th>
+                <th scope="col">{b('table.mode')}</th>
+                {col.variant && <th scope="col">{b('table.variant')}</th>}
+                <th scope="col" class="num"><code>maxItems</code></th>
+                {col.n && <th scope="col" class="num">{b('table.n')}</th>}
+                {col.runs && <th scope="col" class="num">{b('table.runs')}</th>}
+                <th scope="col" class="num">{b('table.median')}</th>
+                {col.spread && <th scope="col" class="num">{b('table.min')}</th>}
+                {col.spread && <th scope="col" class="num">{b('table.max')}</th>}
+                {col.rss && <th scope="col" class="num">{b('table.rss')}</th>}
+              </tr>
+            </thead>
+            <tbody>
+              {bench.cells.map((c) => (
+                <tr>
+                  {col.scenario && <td>{scenarioName(c.scenario)}</td>}
+                  <th scope="row">{c.runtime}</th>
+                  <td>{modeName(c.mode)}</td>
+                  {col.variant && <td>{c.variant ?? '—'}</td>}
+                  <td class="num">{c.maxItems === null ? '—' : int.format(c.maxItems)}</td>
+                  {col.n && <td class="num">{c.n === null ? '—' : int.format(c.n)}</td>}
+                  {col.runs && <td class="num">{c.runs === null ? '—' : int.format(c.runs)}</td>}
+                  <td class="num">{val(c.median)}</td>
+                  {col.spread && <td class="num">{val(c.min)}</td>}
+                  {col.spread && <td class="num">{val(c.max)}</td>}
+                  {col.rss && <td class="num">{val(c.peakRssMiB)}</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {bench.skipped > 0 && <p class="bench-text muted">{b('table.skipped', { n: int.format(bench.skipped) })}</p>}
+
+        <div class="bench-text">
+          <h2 id="read">{b('read.h')}</h2>
+          <ul>{read.map((x) => <li set:html={x} />)}</ul>
+
+          <h2 id="machine">{b('machine.h')}</h2>
+          {!env && <p>{b('machine.none')}</p>}
+          {env && (
+            <dl class="bench-env">
+              {envRows.map(([k, v]) => <><dt>{b(`machine.${k}`)}</dt><dd>{v}</dd></>)}
+              {env.commit && <><dt>{b('machine.commit')}</dt><dd>{env.commitUrl ? <a href={env.commitUrl} rel="noopener"><code>{env.commit}</code></a> : <code>{env.commit}</code>}</dd></>}
+              {env.versions.map(([k, v]) => <><dt><code>{k}</code></dt><dd>{v}</dd></>)}
+            </dl>
+          )}
+          {[['dataset', bench.dataset], ['method', bench.method]].filter(([, rows]) => rows.length > 0).map(([name, rows]) => (
+            <>
+              <h3>{b(`machine.${name}`)}</h3>
+              <dl class="bench-env">{rows.map(([k, v]) => <>{k && <dt><code>{k}</code></dt>}<dd>{v}</dd></>)}</dl>
+            </>
+          ))}
+
+          <h2 id="reproduce">{b('reproduce.h')}</h2>
+          <p set:html={b('reproduce.p', { readme: BENCH_README, repo: GO_REPO })} />
+
+          <h2 id="choose">{b('choose.h')}</h2>
+          <ul>{t.get('bench.choose.items').map((x) => <li set:html={x} />)}</ul>
+        </div>
+      </>
+    )}
+  </div>
+</Page>
+<style is:global>
+  /* Chart palette: two validated categorical hues plus one spare, stepped separately for the light and the dark surface
+     (>= 3:1 against --surface in both). Text never wears these colours; it uses the site's text tokens. */
+  .bench {
+    --chart-1: light-dark(#1b64be, #338ced);
+    --chart-2: light-dark(#c8530f, #e76624);
+    --chart-3: light-dark(#00856b, #00a888);
+  }
+  .bench h2 { margin-top: 2.4em; font-size: clamp(1.35rem, 1.15rem + 0.8vw, 1.7rem); max-width: 46ch; text-wrap: balance; }
+  .bench > :first-child, .bench-text > :first-child { margin-top: 0; }
+  .bench-text { max-width: var(--measure); }
+  .bench-text li + li { margin-top: 0.35rem; }
+  .bench-key { list-style: none; padding: 0; margin: 1rem 0 1.25rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; font-size: var(--fs-sm); color: var(--muted); }
+  .bench-key li { display: flex; align-items: center; gap: 0.5rem; }
+  .bench-key svg { flex: none; overflow: visible; }
+  .bench-grid-panels { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); align-items: start; }
+  .bench-panel { margin: 0; min-width: 0; padding: clamp(0.75rem, 3vw, 1rem); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface); }
+  .bench-panel h3 { margin: 0 0 0.3rem; font-size: 1.1rem; }
+  .bench-note { margin: 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.45; }
+  .bench-note strong { color: var(--text); font-weight: 600; }
+  .bench-scroll { overflow-x: auto; margin-top: 0.75rem; }
+  .bench-svg { display: block; width: 100%; min-width: 20.5rem; max-width: 30rem; height: auto; font: 11px/1 var(--font-text); font-variant-numeric: tabular-nums; }
+  .bench-grid line { stroke: var(--border); stroke-width: 1; }
+  .bench-grid .bench-axis { stroke: var(--border-strong); }
+  .bench-ticks text { fill: var(--muted); }
+  .bench-labels text { fill: var(--text); font-weight: 500; }
+  .bench-leader { stroke: var(--border-strong); stroke-width: 1; fill: none; }
+  .bench-baseline line { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 1.5 4; stroke-linecap: round; }
+  .bench-baseline rect { fill: var(--muted); opacity: 0.12; }
+  .bench-s0 { --c: var(--chart-1); } .bench-s1 { --c: var(--chart-2); } .bench-s2 { --c: var(--chart-3); }
+  .bench-line { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .bench-whisker { fill: none; stroke: var(--c); stroke-width: 1.25; opacity: 0.75; }
+  .bench-key-spread { --c: var(--muted); }
+  .bench-mark { fill: var(--c); stroke: var(--surface); stroke-width: 2; }
+  .bench-table caption { caption-side: top; text-align: left; padding: 0.75rem 1rem; color: var(--muted); font-size: var(--fs-sm); }
+  .bench-table :is(th, td).num { text-align: right; white-space: nowrap; }
+  .bench-table tbody th { font-weight: 600; white-space: nowrap; }
+  .bench-env { display: grid; grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr); gap: 0.35rem 1.25rem; margin: 0 0 1.25rem; }
+  .bench-env dt { color: var(--muted); }
+  .bench-env dd { margin: 0; overflow-wrap: anywhere; }
+  @media (max-width: 30rem) { .bench-env { grid-template-columns: minmax(0, 1fr); gap: 0; } .bench-env dd { margin-bottom: 0.5rem; } }
+  @media (forced-colors: active) { .bench-line, .bench-whisker { stroke: CanvasText; } .bench-mark { fill: CanvasText; } }
+</style>

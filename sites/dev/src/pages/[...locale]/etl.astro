@@ -1,0 +1,212 @@
+---
+// /etl/ — "A platform for your ETL": one real pipeline built end to end (CSV in, clean, validate, aggregate, CSV out).
+// Files and command output come from src/data/etl.json, recorded by scripts/etl-run.mjs from the example directory and a
+// real openflange binary (see src/content/etl.mjs). Prose is in the dictionaries under `etl`. Nothing here needs Go at build time.
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import FlowDiagram from '@openflange/ui/components/FlowDiagram.astro';
+import EtlStrip from '@openflange/ui/components/EtlStrip.astro';
+import { useSite } from '../../lib/i18n.mjs';
+import { tool, toolLabel } from '../../lib/status.mjs';
+import { benchPublished } from '../../lib/bench.mjs';
+import { stdAvailable } from '../../lib/std-dir.mjs';
+import { BATCH } from '../../content/concepts.mjs';
+import { RECORD, FILES, STD_NODES, INSTALL, CRON, ACTIONS, RFC_BATCH, file, step } from '../../content/etl.mjs';
+
+const { t, l } = useSite(Astro);
+const e = (k, vars) => t(`etl.${k}`, vars);
+const toc = ['problem', 'files', 'run', 'lock', 'test', 'swap', 'batch', 'schedule', 'not'].map((id) => ({ depth: 2, id, text: e(`toc.${id}`) }));
+// The catalogue of standard pipes exists only when the build could read the specification; otherwise link the specification itself.
+const hasStd = stdAvailable();
+const std = hasStd ? '/std/' : 'https://openflange.org/std/v0.1/';
+const stdPipe = (name) => l(hasStd ? `/std/${name}/` : std);
+const h = (id) => e(`toc.${id}`);
+const lang = (p) => FILES.find((f) => f.path === p).lang;
+const cmd = (id) => step(id).command;
+// What a terminal shows: stdout, then the summary or the error from stderr.
+const out = (id) => `${step(id).stdout}${step(id).stderr}`.trimEnd();
+const produced = (id, name) => step(id).files[name].trimEnd();
+const tree = `orders-etl/
+├── orders.csv
+├── OPENFLANGE.md
+├── pipeline.yaml
+├── openflange.yaml
+├── pipes/
+│   └── total-per-group/
+│       ├── OPENFLANGE.md
+│       ├── total.star
+│       └── tests/
+│           └── total-per-group.test.yaml
+└── tests/
+    └── orders-etl.test.yaml`;
+const rows = [...STD_NODES.slice(0, 6).map(([node, pipe]) => ({ node, pipe })), { node: 'total' }, ...STD_NODES.slice(6).map(([node, pipe]) => ({ node, pipe }))];
+const batchDecl = BATCH.file.code.split('\n').slice(0, 4).join('\n');
+
+// One description, two layouts: the component draws the top-to-bottom variant for narrow screens itself.
+const box = { h: 60, tone: 'accent' };
+const nodes = [
+  { id: 'in', x: 10, y: 92, w: 104, h: 44, title: e('files.diagramIn'), shape: 'pill', tone: 'ghost' },
+  { id: 'decode', x: 150, y: 84, w: 150, ...box, title: 'std:csv-decode', sub: 'decode' },
+  { id: 'clean', x: 336, y: 84, w: 110, ...box, title: 'std:map', sub: 'clean' },
+  { id: 'check', x: 482, y: 84, w: 190, ...box, title: 'std:validate-schema', sub: 'check' },
+  { id: 'rejected', x: 492, y: 8, w: 170, h: 40, title: e('files.diagramRejected'), shape: 'pill', tone: 'ghost' },
+  { id: 'typed', x: 708, y: 84, w: 140, ...box, title: 'std:cast', sub: 'typed' },
+  { id: 'paid', x: 708, y: 200, w: 140, ...box, title: 'std:filter', sub: 'paid' },
+  { id: 'group', x: 532, y: 200, w: 140, ...box, title: 'std:window', sub: 'group' },
+  { id: 'total', x: 326, y: 200, w: 170, h: 60, title: 'total-per-group', sub: 'total' },
+  { id: 'encode', x: 150, y: 200, w: 150, ...box, title: 'std:csv-encode', sub: 'encode' },
+  { id: 'out', x: 10, y: 208, w: 114, h: 44, title: e('files.diagramOut'), shape: 'pill', tone: 'ghost' },
+];
+const edges = [
+  { from: 'in', to: 'decode', anim: true },
+  { from: 'decode', to: 'clean', anim: true },
+  { from: 'clean', to: 'check', anim: true },
+  { from: 'check', to: 'rejected', dashed: true, fromSide: 't', toSide: 'b' },
+  { from: 'check', to: 'typed', anim: true },
+  { from: 'typed', to: 'paid', anim: true, fromSide: 'b', toSide: 't' },
+  { from: 'paid', to: 'group', anim: true },
+  { from: 'group', to: 'total', anim: true },
+  { from: 'total', to: 'encode', anim: true },
+  { from: 'encode', to: 'out', anim: true },
+];
+const vertical = [['in'], ['decode'], ['clean'], ['check'], ['typed', 'rejected'], ['paid'], ['group'], ['total'], ['encode'], ['out']];
+---
+<Page title={e('title')} description={e('description')}
+  next={[{ href: l(std), label: t('nav.pipes'), desc: e('nextStd') }, { href: l('/quickstart/'), label: t('common.quickstart') }, { href: l('/concepts/'), label: t('common.concepts') }]}>
+  <PageHead title={e('title')} lead={e('lead')} eyebrow={e('eyebrow')}>
+    <Fragment slot="pills"><Pill kind="availability" status={tool('cli')} label={toolLabel('cli')} prefix={e('pill')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose etl" data-etl-page>
+      <h2 id="problem">{h('problem')}</h2>
+      <p>{e('problem.p1')}</p>
+      <p set:html={e('problem.p2', { gloss: t('common.pipeGloss') })} />
+      <p set:html={e('problem.p3', { std })} />
+      <Callout title={e('problem.calloutTitle')}>
+        <p set:html={e('problem.callout', { version: RECORD.version })} />
+      </Callout>
+
+      <h2 id="files">{h('files')}</h2>
+      <p set:html={e('files.install')} />
+      <CodeBlock code={INSTALL} lang="bash" />
+      <p>{e('files.p1')}</p>
+      <CodeBlock code={tree} lang="text" />
+      <p>{e('files.input')}</p>
+      <CodeBlock code={file('orders.csv')} lang={lang('orders.csv')} title="orders.csv" />
+      <p>{e('files.pipeline')}</p>
+      <FlowDiagram id="etl-flow" width={860} height={270} nodes={nodes} edges={edges} vertical={vertical} title={e('files.diagramTitle')} caption={e('files.diagramCaption')} />
+      <CodeBlock code={file('pipeline.yaml')} lang="yaml" title="pipeline.yaml" />
+      <div class="table-wrap" tabindex="0" role="group" aria-label={e('files.tableCaption')}>
+        <table>
+          <caption class="visually-hidden">{e('files.tableCaption')}</caption>
+          <thead><tr><th scope="col">{e('files.th.node')}</th><th scope="col">{e('files.th.pipe')}</th><th scope="col">{e('files.th.does')}</th></tr></thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr>
+                <th scope="row"><code>{r.node}</code></th>
+                <td>{r.pipe ? <a href={stdPipe(r.pipe)}><code>std:{r.pipe}</code></a> : <><code>./pipes/total-per-group</code> <span class="chip chip--plain">{e('files.yours')}</span></>}</td>
+                <td set:html={e(`files.nodes.${r.node}`)} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p set:html={e('files.manifest')} />
+      <CodeBlock code={file('OPENFLANGE.md')} lang="markdown" title="OPENFLANGE.md" />
+      <p set:html={e('files.own')} />
+      <CodeBlock code={file('pipes/total-per-group/total.star')} lang="python" title="pipes/total-per-group/total.star" />
+      <CodeBlock code={file('pipes/total-per-group/OPENFLANGE.md')} lang="markdown" title="pipes/total-per-group/OPENFLANGE.md" />
+      <p>{e('files.root')}</p>
+      <CodeBlock code={file('openflange.yaml')} lang="yaml" title="openflange.yaml" />
+
+      <h2 id="run">{h('run')}</h2>
+      <p>{e('run.p1')}</p>
+      <CodeBlock code={cmd('validate')} lang="bash" />
+      <CodeBlock code={out('validate')} lang="text" />
+      <p>{e('run.p2')}</p>
+      <CodeBlock code={cmd('run')} lang="bash" />
+      <CodeBlock code={out('run')} lang="text" />
+      <p set:html={e('run.p3')} />
+      <CodeBlock code={produced('run', 'totals.csv')} lang="csv" title="totals.csv" />
+      <p set:html={e('run.p4')} />
+      <CodeBlock code={produced('run', 'rejected.ndjson')} lang="json" title="rejected.ndjson" />
+      <p set:html={e('run.p5')} />
+      <CodeBlock code={cmd('strict')} lang="bash" />
+      <CodeBlock code={out('strict')} lang="text" />
+
+      <h2 id="lock">{h('lock')}</h2>
+      <p>{e('lock.p1')}</p>
+      <CodeBlock code={cmd('resolve')} lang="bash" />
+      <CodeBlock code={out('resolve')} lang="text" />
+      <details class="etl-file">
+        <summary>{e('files.summaryFile', { file: 'openflange.lock.yaml' })}</summary>
+        <CodeBlock code={file('openflange.lock.yaml')} lang="yaml" title="openflange.lock.yaml" />
+      </details>
+      <p set:html={e('lock.p2')} />
+      <CodeBlock code={cmd('locked')} lang="bash" />
+      <CodeBlock code={out('locked')} lang="text" />
+      <p>{e('lock.p3')}</p>
+      <CodeBlock code={`${cmd('edit')}\n${cmd('drift')}`} lang="bash" />
+      <CodeBlock code={out('drift')} lang="text" />
+      <p set:html={e('lock.p4')} />
+
+      <h2 id="test">{h('test')}</h2>
+      <p>{e('test.p1')}</p>
+      <CodeBlock code={file('tests/orders-etl.test.yaml')} lang="yaml" title="tests/orders-etl.test.yaml" />
+      <p>{e('test.p2')}</p>
+      <CodeBlock code={file('pipes/total-per-group/tests/total-per-group.test.yaml')} lang="yaml" title="pipes/total-per-group/tests/total-per-group.test.yaml" />
+      <p>{e('test.p3')}</p>
+      <CodeBlock code={cmd('test')} lang="bash" />
+      <CodeBlock code={out('test')} lang="text" />
+
+      <h2 id="swap">{h('swap')}</h2>
+      <p set:html={e('swap.p1')} />
+      <p set:html={e('swap.p2')} />
+      <Callout variant="warning" title={e('swap.calloutTitle')}>
+        <p set:html={e('swap.callout')} />
+      </Callout>
+
+      <h2 id="batch">{h('batch')}</h2>
+      <p>{e('batch.p1')}</p>
+      <p set:html={e('batch.p2')} />
+      <CodeBlock code={batchDecl} lang="yaml" />
+      <p class="muted" set:html={e('batch.from', { path: BATCH.file.from })} />
+      <p set:html={e('batch.p3', { rfc: RFC_BATCH })} />
+      {benchPublished() && <p set:html={e('batch.bench')} />}
+
+      <h2 id="schedule">{h('schedule')}</h2>
+      <p set:html={e('schedule.p1')} />
+      <p>{e('schedule.p2')}</p>
+      <CodeBlock code={CRON} lang="bash" title={e('schedule.cron')} />
+      <p set:html={e('schedule.p3')} />
+      <CodeBlock code={ACTIONS} lang="yaml" title={e('schedule.actions')} />
+
+      <h2 id="not">{h('not')}</h2>
+      <ul>
+        {t.get('etl.not.items', { std }).map((x) => <li><strong>{x.h}</strong> <span set:html={x.p} /></li>)}
+      </ul>
+      <p set:html={e('not.p', { org: 'https://openflange.org/etl/', com: 'https://openflange.com/etl/' })} />
+      <p class="muted etl-verified" data-etl-verified set:html={e('verified', { version: RECORD.version, commit: RECORD.commit })} />
+    </article>
+  </DocLayout>
+  <EtlStrip current="dev" datatugStatus={tool('datatug-designer')} />
+</Page>
+<style is:global>
+  .etl-file { margin: 0 0 1.25rem; }
+  .etl-file > summary { cursor: pointer; font-weight: 500; color: var(--accent); padding-block: 0.25rem; }
+  .etl-file[open] > summary { margin-bottom: 0.5rem; }
+  .etl th[scope='row'] { white-space: nowrap; font-weight: 500; }
+  /* Pipe names break at their hyphens, never inside a word. */
+  .etl td code { overflow-wrap: normal; word-break: normal; }
+  .etl td .chip { white-space: nowrap; }
+  /* File names are case-sensitive: the shared code header lowercases its label. */
+  .etl .codeblock-head .lang { text-transform: none; }
+  .etl-verified { font-size: var(--fs-sm); margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  .etl + * { margin-top: 0; }
+</style>

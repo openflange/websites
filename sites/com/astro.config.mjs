@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { i18nConfig, sitemapI18n, i18nBuildFixes } from '@openflange/ui/lib/integration.mjs';
 import { publishIndex, publishOvdbDiscovery } from './src/lib/integrations.mjs';
 
-// https://openflange.com — the public directory. Static output for Cloudflare Pages.
+// https://openflange.com — the public directory. Static output, served as Cloudflare Workers static assets.
 export default defineConfig({
   site: 'https://openflange.com',
   trailingSlash: 'always',

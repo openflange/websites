@@ -1,0 +1,52 @@
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: trims, lower-cases and types every valid row
+    inputs:
+      csv:
+        text: |
+          id,name,email,age,newsletter
+          1,  Ada Lovelace ,ADA@Example.com,36,true
+          2,Grace Hopper,grace@example.org,,false
+    expect:
+      outputs:
+        records:
+          values:
+            - {id: 1, name: Ada Lovelace, email: ada@example.com, age: 36, newsletter: true}
+            - {id: 2, name: Grace Hopper, email: grace@example.org, age: null, newsletter: false}
+        rejected: {count: 0}
+
+  - name: a row with a bad e-mail or a bad age is routed to rejected with the reasons
+    inputs:
+      csv:
+        text: |
+          id,name,email,age,newsletter
+          4,Linus,linus-at-example.net,55,true
+          5,Margaret Hamilton,margaret@example.com,thirty,false
+    expect:
+      outputs:
+        records: {count: 0}
+        rejected:
+          count: 2
+          schema:
+            type: object
+            required: [item, errors]
+            properties:
+              errors: {type: array, minItems: 1, items: {type: object, required: [path, message]}}
+
+  - name: a header row alone gives no records
+    inputs:
+      csv: {text: "id,name,email,age,newsletter\n"}
+    expect:
+      outputs:
+        records: {count: 0}
+        rejected: {count: 0}
+
+  - name: without a rejected consumer a bad row fails the run
+    inputs:
+      csv: {text: "id,name,email,age,newsletter\n4,Linus,linus-at-example.net,55,true\n"}
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        rejected: {disabled: true}

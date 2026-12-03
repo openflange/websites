@@ -1,0 +1,144 @@
+---
+// /compare/ — how OpenFlange differs from six other data tools. Text: src/i18n/*.json under `compare`;
+// tools, source links and the command transcripts: src/content/facts.mjs. Every statement about another tool
+// comes from the pages listed as its sources; REVIEWED is the date they were last read.
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { TOOLS, TRANSCRIPTS, REVIEWED } from '../../content/facts.mjs';
+
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const definition = ui.t('brand.definition');
+const tk = (key, part) => t(`compare.tools.${key}.${part}`);
+// Product names are not translated; a descriptive name ("Unix pipes") is.
+const nameOf = (tool) => (t.has(`compare.names.${tool.key}`) ? t(`compare.names.${tool.key}`) : tool.name);
+const pageUrl = `https://openflange.org${l('/compare/')}`;
+const reviewedText = new Intl.DateTimeFormat(locale === 'ru' ? 'ru-RU' : 'en-GB', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${REVIEWED}T00:00:00Z`));
+const reviewed = t('facts.reviewed', { date: `<time datetime="${REVIEWED}">${reviewedText}</time>` });
+// Titles of the cited documents are English: mark them so on translated pages.
+const foreign = locale === 'en' ? undefined : 'en';
+const toc = [
+  { depth: 2, id: 'limits', text: t('compare.limits.title') },
+  { depth: 2, id: 'summary', text: t('compare.table.title') },
+  ...TOOLS.map((tool) => ({ depth: 2, id: tool.key, text: nameOf(tool) })),
+];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: t('compare.title'),
+  description: t('compare.description'),
+  url: pageUrl,
+  mainEntityOfPage: pageUrl,
+  inLanguage: locale,
+  dateModified: REVIEWED,
+  abstract: definition,
+  about: TOOLS.map((tool) => ({ '@type': 'SoftwareApplication', name: tool.name, url: tool.sources[0].href })),
+  citation: TOOLS.flatMap((tool) => tool.sources.map((s) => s.href)),
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  isPartOf: { '@type': 'WebSite', name: 'OpenFlange', url: 'https://openflange.org/' },
+  publisher: { '@type': 'Organization', name: 'OpenFlange', url: 'https://openflange.org/' },
+};
+---
+<Page title={t('compare.title')} description={t('compare.description')} ogType="article"
+  next={[
+    { href: '/faq/', label: t('compare.next.faq.label'), desc: t('compare.next.faq.desc') },
+    { href: '/glossary/', label: t('compare.next.glossary.label'), desc: t('compare.next.glossary.desc') },
+    { href: '/pipe/v0.1/', label: t('compare.next.pipe.label'), desc: t('compare.next.pipe.desc') },
+  ]}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={t('compare.title')} lead={t('compare.lead')}>
+    <Fragment slot="pills"><Pill kind="maturity" status="experimental" label={t('common.draftExperimental')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose cmp" data-compare>
+      <p class="cmp-definition" data-definition><strong>{t('compare.definitionLabel')}.</strong> {definition}</p>
+      <p class="cmp-meta" data-reviewed><span set:html={reviewed} /> <span set:html={t('facts.correct')} /></p>
+
+      <h2 id="limits">{t('compare.limits.title')}</h2>
+      <p>{t('compare.limits.lead')}</p>
+      <ul data-limits>
+        {t.get('compare.limits.items').map((x) => <li set:html={x} />)}
+      </ul>
+
+      <h2 id="summary">{t('compare.table.title')}</h2>
+      <div class="table-wrap" tabindex="0" role="region" aria-label={t('compare.table.caption')}>
+        <table data-compare-table>
+          <caption><span>{t('compare.table.caption')}</span></caption>
+          <thead>
+            <tr>
+              <th scope="col">{t('compare.table.tool')}</th>
+              <th scope="col">{t('compare.table.what')}</th>
+              <th scope="col">{t('compare.table.choose')}</th>
+              <th scope="col">{t('compare.table.with')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {TOOLS.map((tool) => (
+              <tr>
+                <th scope="row"><a href={`#${tool.key}`}>{nameOf(tool)}</a></th>
+                <td>{tk(tool.key, 'row.what')}</td>
+                <td>{tk(tool.key, 'row.choose')}</td>
+                <td set:html={tk(tool.key, 'row.with')} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {TOOLS.map((tool) => (
+        <section class="cmp-tool" data-tool={tool.key} aria-labelledby={tool.key}>
+          <h2 id={tool.key}>{nameOf(tool)}</h2>
+          <dl>
+            <dt>{t('compare.labels.what')}</dt>
+            <dd data-what><span set:html={tk(tool.key, 'what')} /> <span class="cmp-src">({t('compare.labels.source')}: <a href={tool.sources[0].href} rel="noopener" lang={foreign} data-source>{tool.sources[0].title}</a>)</span></dd>
+            <dt>{t('compare.labels.overlap')}</dt>
+            <dd data-overlap set:html={tk(tool.key, 'overlap')} />
+            <dt>{t('compare.labels.better')}</dt>
+            <dd data-better set:html={tk(tool.key, 'better')} />
+            <dt>{t('compare.labels.adds')}</dt>
+            <dd data-adds set:html={tk(tool.key, 'adds')} />
+            <dt>{t('compare.labels.combine')}</dt>
+            <dd data-combine>
+              <span set:html={tk(tool.key, 'combine')} />
+              {TRANSCRIPTS[tool.key] && (
+                <div data-transcript={tool.key}>
+                  <CodeBlock code={TRANSCRIPTS[tool.key]} lang="bash" />
+                  <p class="cmp-ran">{t('compare.labels.ran')}</p>
+                </div>
+              )}
+            </dd>
+          </dl>
+          <p class="cmp-sources" data-sources>
+            {t('compare.labels.sources')}:{' '}
+            {tool.sources.map((s, i) => <>{i > 0 && ' · '}<a href={s.href} rel="noopener" lang={foreign} data-source>{s.title}</a></>)}
+          </p>
+        </section>
+      ))}
+    </article>
+  </DocLayout>
+</Page>
+<style is:global>
+  .cmp-definition { border-left: 3px solid var(--accent); padding: 0.1rem 0 0.1rem 1rem; }
+  .cmp-meta, .cmp-sources, .cmp-ran { color: var(--muted); font-size: var(--fs-sm); }
+  .cmp caption { caption-side: top; text-align: left; padding: 0.7rem 0.9rem; font-size: var(--fs-sm); color: var(--muted); }
+  /* The table scrolls sideways on narrow screens; its caption stays in view. */
+  .cmp caption span { display: inline-block; position: sticky; left: 0.9rem; max-width: min(100%, calc(100vw - 4.5rem)); }
+  .cmp table { min-width: 40rem; }
+  .cmp th[scope='row'] { white-space: nowrap; }
+  .cmp-tool dl { margin: 0 0 1rem; }
+  .cmp-tool dt { font-weight: 600; margin-top: 1rem; }
+  .cmp-tool dd { margin: 0.25rem 0 0; }
+  .cmp-tool dd > div { margin-top: 0.75rem; }
+  .cmp-src { color: var(--muted); font-size: var(--fs-sm); }
+  .cmp-sources { overflow-wrap: anywhere; }
+  .cmp h2, .page-head h1 { overflow-wrap: break-word; }
+</style>

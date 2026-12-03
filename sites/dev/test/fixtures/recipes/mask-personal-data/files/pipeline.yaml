@@ -1,0 +1,29 @@
+# csv ─▶ decode ─▶ pick ─▶ lowercase ─▶ mask ─┬─▶ masked
+#                                             └─▶ rejected
+spec: openflange.org/pipeline/v0.1
+nodes:
+  decode:
+    pipe: std:csv-decode
+    inputs:
+      in: {from: inputs.csv}
+  pick:
+    pipe: std:map                 # only the address leaves the file: one JSON string per row
+    inputs:
+      in: {from: decode.outputs.out}
+    parameters:
+      expr: 'item["email"]'
+  lowercase:
+    pipe: ./pipes/lowercase
+    inputs:
+      text: {from: pick.outputs.out}
+  mask:
+    pipe: ./pipes/mask-email
+    inputs:
+      email: {from: lowercase.outputs.text}
+    parameters:
+      character: {$param: character}
+      preserveFirst: {$param: preserveFirst}
+      preserveLast: {$param: preserveLast}
+outputs:
+  masked: {from: mask.outputs.email}
+  rejected: {from: mask.outputs.rejected}

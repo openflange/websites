@@ -1,0 +1,80 @@
+---
+// /glossary/ — the terms the specifications define. Text: src/i18n/*.json under `glossary`; anchors and the
+// defining sections: src/content/facts.mjs. Anchor ids are the English terms in every language, so a link to
+// /glossary/#batch-mode and /ru/glossary/#batch-mode names the same term.
+import { localePaths, plain } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useSite } from '../../lib/i18n.mjs';
+import { specByName } from '../../lib/spec.mjs';
+import { TERMS } from '../../content/facts.mjs';
+
+const { locale, t, l } = useSite(Astro);
+const pageUrl = `https://openflange.org${l('/glossary/')}`;
+const docLabel = (x) => {
+  const spec = specByName(x.doc, locale);
+  const title = spec ? `${spec.title} ${spec.latest.version}` : t(`docs.${x.doc}.title`);
+  return x.sec ? `${title}, §${x.sec}` : title;
+};
+const terms = TERMS.map((x) => ({ ...x, term: t(`glossary.terms.${x.key}.term`), def: t(`glossary.terms.${x.key}.def`), label: docLabel(x) }));
+const one = (s) => plain(s).replace(/\s+/g, ' ').trim();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'DefinedTermSet',
+  '@id': pageUrl,
+  name: `OpenFlange — ${t('glossary.title')}`,
+  description: t('glossary.description'),
+  url: pageUrl,
+  inLanguage: locale,
+  license: 'https://creativecommons.org/licenses/by/4.0/',
+  hasDefinedTerm: terms.map((x) => ({
+    '@type': 'DefinedTerm',
+    '@id': `${pageUrl}#${x.id}`,
+    name: one(x.term),
+    termCode: x.id,
+    description: one(x.def),
+    url: `${pageUrl}#${x.id}`,
+    inDefinedTermSet: pageUrl,
+  })),
+};
+---
+<Page title={t('glossary.title')} description={t('glossary.description')}
+  next={[
+    { href: '/specs/', label: t('glossary.next.specs.label'), desc: t('glossary.next.specs.desc') },
+    { href: '/faq/', label: t('glossary.next.faq.label'), desc: t('glossary.next.faq.desc') },
+    { href: '/compare/', label: t('glossary.next.compare.label'), desc: t('glossary.next.compare.desc') },
+  ]}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={t('glossary.title')} lead={t('glossary.lead')} />
+  <DocLayout toc={terms.map((x) => ({ depth: 2, id: x.id, text: x.term }))}>
+    <article class="prose">
+      <dl class="glossary" data-glossary>
+        {terms.map((x) => (
+          <div class="glossary-term" data-term={x.id}>
+            <dt id={x.id}><dfn>{x.term}</dfn> <a class="anchor" href={`#${x.id}`} data-copy-link aria-label={t('glossary.linkTo', { term: x.term })}>#</a></dt>
+            <dd>
+              <span data-term-def set:html={x.def} />
+              <span class="glossary-ref">{t('glossary.defined')} <a href={l(x.href)} data-term-ref>{x.label}</a></span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p class="glossary-meta" set:html={t('facts.correct')} />
+    </article>
+  </DocLayout>
+</Page>
+<style is:global>
+  .glossary { margin: 0; }
+  .glossary-term { padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+  .glossary dt { font-weight: 600; font-size: 1.08rem; scroll-margin-top: calc(var(--header-h) + 1.25rem); overflow-wrap: break-word; }
+  .glossary dfn { font-style: normal; }
+  .glossary dt .anchor { opacity: 0.55; margin-left: 0.25rem; font-weight: 400; text-decoration: none; }
+  .glossary dt:hover .anchor, .glossary dt .anchor:focus-visible { opacity: 1; }
+  .glossary dd { margin: 0.3rem 0 0; }
+  .glossary-ref { display: block; margin-top: 0.3rem; color: var(--muted); font-size: var(--fs-sm); }
+  .glossary-meta { color: var(--muted); font-size: var(--fs-sm); margin-top: 2rem; }
+</style>

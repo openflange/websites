@@ -1,0 +1,632 @@
+{
+  "map": {
+    "en": {
+      "card": "Compute a new value from every record",
+      "when": [
+        "Add a derived member — <code>dict(item, total = item['price'] * item['qty'])</code> turns <code>{\"price\":2,\"qty\":3}</code> into <code>{\"price\":2,\"qty\":3,\"total\":6}</code>.",
+        "Pull one value out of each record — <code>item['email']</code> gives a stream of addresses for a pipe that expects plain strings.",
+        "Reshape records into the form the next pipe expects: exactly one item comes out for every item that goes in."
+      ],
+      "instead": [
+        "To keep or drop whole records, use <a href=\"/std/filter/\"><code>std:filter</code></a>. To only pick or rename members, <a href=\"/std/select/\"><code>std:select</code></a> and <a href=\"/std/rename/\"><code>std:rename</code></a> need no expression."
+      ]
+    },
+    "ru": {
+      "card": "Вычислить новое значение из каждой записи",
+      "when": [
+        "Добавить вычисляемое поле: <code>dict(item, total = item['price'] * item['qty'])</code> превращает <code>{\"price\":2,\"qty\":3}</code> в <code>{\"price\":2,\"qty\":3,\"total\":6}</code>.",
+        "Достать из каждой записи одно значение: <code>item['email']</code> даёт поток адресов для пайпа, который ждёт простые строки.",
+        "Привести записи к виду, которого ждёт следующий пайп: на каждый входной элемент выходит ровно один."
+      ],
+      "instead": [
+        "Чтобы оставить или отбросить записи целиком, возьмите <a href=\"/std/filter/\"><code>std:filter</code></a>. Чтобы только выбрать или переименовать поля, выражение не нужно: есть <a href=\"/std/select/\"><code>std:select</code></a> и <a href=\"/std/rename/\"><code>std:rename</code></a>."
+      ]
+    }
+  },
+  "select": {
+    "en": {
+      "card": "Keep only the columns a report needs",
+      "when": [
+        "Drop internal members (notes, cost price) before records leave your system.",
+        "Fix the order of members before <a href=\"/std/csv-encode/\"><code>std:csv-encode</code></a>, which takes its columns from the first record."
+      ],
+      "instead": [
+        "A listed member that a record does not have is left out, not written as <code>null</code>. For computed members use <a href=\"/std/map/\"><code>std:map</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Оставить только те колонки, что нужны отчёту",
+      "when": [
+        "Убрать внутренние поля (заметки, себестоимость), прежде чем записи покинут вашу систему.",
+        "Задать порядок полей перед <a href=\"/std/csv-encode/\"><code>std:csv-encode</code></a>: он берёт колонки из первой записи."
+      ],
+      "instead": [
+        "Если указанного поля в записи нет, оно пропускается, а не записывается как <code>null</code>. Для вычисляемых полей есть <a href=\"/std/map/\"><code>std:map</code></a>."
+      ]
+    }
+  },
+  "rename": {
+    "en": {
+      "card": "Rename the columns of an export to the names your pipes expect",
+      "when": [
+        "A CSV export says <code>cust_id</code>, your pipes say <code>customerId</code>: rename once, right after decoding.",
+        "Give two sources the same member names before you combine them with <a href=\"/std/merge/\"><code>std:merge</code></a>."
+      ],
+      "instead": [
+        "It never overwrites data: a rename onto a member that already exists fails the item. To build a member from other members, use <a href=\"/std/map/\"><code>std:map</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Переименовать колонки выгрузки так, как их ждут ваши пайпы",
+      "when": [
+        "В CSV-выгрузке колонка называется <code>cust_id</code>, а ваши пайпы ждут <code>customerId</code>: переименуйте один раз, сразу после разбора.",
+        "Привести имена полей двух источников к общим, прежде чем объединять их через <a href=\"/std/merge/\"><code>std:merge</code></a>."
+      ],
+      "instead": [
+        "Пайп никогда не затирает данные: переименование в уже существующее поле завершает обработку ошибкой. Чтобы собрать поле из других полей, возьмите <a href=\"/std/map/\"><code>std:map</code></a>."
+      ]
+    }
+  },
+  "cast": {
+    "en": {
+      "card": "Turn the strings of a CSV file into numbers and booleans",
+      "when": [
+        "After <a href=\"/std/csv-decode/\"><code>std:csv-decode</code></a>, where every value is a string: declare which members are <code>integer</code>, <code>number</code> or <code>boolean</code>.",
+        "Keep large identifiers and amounts exact: <code>\"12345678901234567890\"</code> becomes that integer, not a rounded one.",
+        "Collect rows with a value that cannot be converted on <code>rejected</code> (<code>onError: reject</code>) instead of stopping the run."
+      ],
+      "instead": [
+        "To check the structure of records without converting anything, use <a href=\"/std/validate-schema/\"><code>std:validate-schema</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Превратить строки из CSV-файла в числа и булевы значения",
+      "when": [
+        "После <a href=\"/std/csv-decode/\"><code>std:csv-decode</code></a>, где каждое значение — строка: укажите, какие поля должны стать <code>integer</code>, <code>number</code> или <code>boolean</code>.",
+        "Сохранить длинные идентификаторы и суммы без потерь: <code>\"12345678901234567890\"</code> становится именно этим целым числом, без округления.",
+        "Собрать строки с неприводимым значением на выходе <code>rejected</code> (<code>onError: reject</code>), а не останавливать запуск."
+      ],
+      "instead": [
+        "Чтобы проверить структуру записей, ничего не преобразуя, возьмите <a href=\"/std/validate-schema/\"><code>std:validate-schema</code></a>."
+      ]
+    }
+  },
+  "filter": {
+    "en": {
+      "card": "Drop test accounts before a report",
+      "when": [
+        "Keep only the records a later step should see: <code>item['status'] == 'paid'</code>.",
+        "Remove test or internal accounts before counting customers.",
+        "Look at what was removed: connect the optional <code>rejected</code> output and the non-matching records arrive there instead of disappearing."
+      ],
+      "instead": [
+        "When both halves are processed further, <a href=\"/std/split/\"><code>std:split</code></a> has two required outputs. For “the first N records” use <a href=\"/std/limit/\"><code>std:limit</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Убрать тестовые аккаунты перед отчётом",
+      "when": [
+        "Оставить только те записи, которые должен видеть следующий шаг: <code>item['status'] == 'paid'</code>.",
+        "Убрать тестовые и служебные аккаунты перед подсчётом клиентов.",
+        "Посмотреть, что было отсеяно: подключите необязательный выход <code>rejected</code>, и не прошедшие условие записи придут туда, а не исчезнут."
+      ],
+      "instead": [
+        "Если дальше обрабатываются обе половины, у <a href=\"/std/split/\"><code>std:split</code></a> два обязательных выхода. Для «первых N записей» есть <a href=\"/std/limit/\"><code>std:limit</code></a>."
+      ]
+    }
+  },
+  "limit": {
+    "en": {
+      "card": "Try a pipeline on the first 100 records",
+      "when": [
+        "Run a new pipeline on a small sample of a large input before running it on everything.",
+        "Together with <a href=\"/std/skip/\"><code>std:skip</code></a>, take one page of a stream: skip 200, then limit 100."
+      ],
+      "instead": [
+        "It counts records and does not look at them: to choose records by a condition use <a href=\"/std/filter/\"><code>std:filter</code></a>. The rest of the input is consumed and discarded, and the run completes normally."
+      ]
+    },
+    "ru": {
+      "card": "Опробовать пайплайн на первых 100 записях",
+      "when": [
+        "Запустить новый пайплайн на небольшой выборке из большого входа, прежде чем обрабатывать всё.",
+        "Вместе с <a href=\"/std/skip/\"><code>std:skip</code></a> взять одну страницу потока: пропустить 200, затем ограничить 100."
+      ],
+      "instead": [
+        "Пайп считает записи и не заглядывает в них: для отбора по условию возьмите <a href=\"/std/filter/\"><code>std:filter</code></a>. Остаток входа читается и отбрасывается, а запуск завершается штатно."
+      ]
+    }
+  },
+  "skip": {
+    "en": {
+      "card": "Skip the first records — a preamble, or a page already read",
+      "when": [
+        "Ignore a known number of leading records, for example a summary record that precedes the data.",
+        "Together with <a href=\"/std/limit/\"><code>std:limit</code></a>, take a later page of a stream."
+      ],
+      "instead": [
+        "It counts records and does not look at them: to drop records by what they contain use <a href=\"/std/filter/\"><code>std:filter</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Пропустить первые записи — преамбулу или уже прочитанную страницу",
+      "when": [
+        "Отбросить известное число записей в начале, например сводную запись перед данными.",
+        "Вместе с <a href=\"/std/limit/\"><code>std:limit</code></a> взять следующую страницу потока."
+      ],
+      "instead": [
+        "Пайп считает записи и не заглядывает в них: чтобы отбрасывать записи по содержимому, возьмите <a href=\"/std/filter/\"><code>std:filter</code></a>."
+      ]
+    }
+  },
+  "distinct": {
+    "en": {
+      "card": "Remove duplicate webhook deliveries",
+      "when": [
+        "The same event was delivered twice: keep the first record for every <code>id</code> (<code>fields: [id]</code>).",
+        "Two exports overlap: merge them and keep each record once.",
+        "Without <code>fields</code> the whole record is the key; keys are compared as JSON values, so <code>1</code> and <code>1.0</code> are the same key and member order does not matter."
+      ],
+      "instead": [
+        "It remembers one key per distinct value and never forgets keys silently: with more distinct keys than <code>maxKeys</code> (default 1,000,000) the run fails with <code>E_RESOURCE</code>."
+      ]
+    },
+    "ru": {
+      "card": "Убрать повторные доставки вебхуков",
+      "when": [
+        "Одно и то же событие пришло дважды: оставьте первую запись для каждого <code>id</code> (<code>fields: [id]</code>).",
+        "Две выгрузки пересекаются: объедините их и оставьте каждую запись один раз.",
+        "Без <code>fields</code> ключом служит вся запись; ключи сравниваются как значения JSON, поэтому <code>1</code> и <code>1.0</code> — один ключ, а порядок полей не важен."
+      ],
+      "instead": [
+        "Пайп хранит по одному ключу на каждое различное значение и никогда не забывает ключи молча: если различных ключей больше <code>maxKeys</code> (по умолчанию 1 000 000), запуск завершается ошибкой <code>E_RESOURCE</code>."
+      ]
+    }
+  },
+  "split": {
+    "en": {
+      "card": "Send paid orders one way and unpaid ones another",
+      "when": [
+        "Two branches that are both processed: paid orders go to invoicing, the rest to a reminder step.",
+        "Separate records that have a value from those that do not: truthiness decides, so an empty list or a missing member counts as “no”."
+      ],
+      "instead": [
+        "When only one side matters, <a href=\"/std/filter/\"><code>std:filter</code></a> is simpler: its second output is optional. For more than two branches use <a href=\"/std/partition/\"><code>std:partition</code></a> or chain splits."
+      ]
+    },
+    "ru": {
+      "card": "Отправить оплаченные заказы в одну сторону, неоплаченные — в другую",
+      "when": [
+        "Две ветки, и обе обрабатываются дальше: оплаченные заказы идут в выставление счетов, остальные — на шаг напоминания.",
+        "Отделить записи, у которых значение есть, от тех, у которых его нет: решает истинность значения, поэтому пустой список или отсутствующее поле считаются «нет»."
+      ],
+      "instead": [
+        "Если важна только одна сторона, проще <a href=\"/std/filter/\"><code>std:filter</code></a>: его второй выход необязателен. Для более чем двух веток возьмите <a href=\"/std/partition/\"><code>std:partition</code></a> или цепочку из нескольких split."
+      ]
+    }
+  },
+  "partition": {
+    "en": {
+      "card": "Spread records over up to eight branches by key",
+      "when": [
+        "Keep everything that belongs together on one branch: all records with the same key go to the same output within a run.",
+        "A fixed layout: with an integer key <code>k</code> the record goes to output <code>p{k mod n}</code>, so region 0, 1 and 2 always land on <code>p0</code>, <code>p1</code> and <code>p2</code>."
+      ],
+      "instead": [
+        "For a yes/no decision use <a href=\"/std/split/\"><code>std:split</code></a>. For keys that are not non-negative integers the assignment is implementation-defined in v0.1: compute an integer key when the layout matters."
+      ]
+    },
+    "ru": {
+      "card": "Разложить записи по ключу на несколько веток — до восьми",
+      "when": [
+        "Держать связанные записи в одной ветке: все записи с одинаковым ключом в пределах запуска попадают на один и тот же выход.",
+        "Фиксированная раскладка: при целочисленном ключе <code>k</code> запись идёт на выход <code>p{k mod n}</code>, так что регионы 0, 1 и 2 всегда попадают на <code>p0</code>, <code>p1</code> и <code>p2</code>."
+      ],
+      "instead": [
+        "Для решения «да или нет» возьмите <a href=\"/std/split/\"><code>std:split</code></a>. Для ключей, не являющихся неотрицательными целыми, распределение в v0.1 зависит от реализации: если раскладка важна, вычисляйте целочисленный ключ."
+      ]
+    }
+  },
+  "merge": {
+    "en": {
+      "card": "Combine orders from two shops into one stream",
+      "when": [
+        "Two sources produce records of the same shape and the next step should see them all: <code>std:merge</code> is the only way to feed one input from several producers.",
+        "A fixed order — last month's file, then this month's: <code>mode: concat</code> forwards the producers one after another, in the order they are listed.",
+        "Bring the branches of a split or partition back together after each was processed its own way."
+      ],
+      "instead": [
+        "With the default <code>mode: interleave</code> the order between producers is unspecified and may differ between runs. If the order matters, use <code>concat</code>."
+      ]
+    },
+    "ru": {
+      "card": "Объединить заказы двух магазинов в один поток",
+      "when": [
+        "Два источника выдают записи одного вида, и следующий шаг должен увидеть их все: <code>std:merge</code> — единственный способ подать на один вход данные от нескольких источников.",
+        "Фиксированный порядок — сначала файл за прошлый месяц, затем за этот: <code>mode: concat</code> пропускает источники один за другим в том порядке, в каком они перечислены.",
+        "Свести обратно ветки после split или partition, когда каждая обработана по-своему."
+      ],
+      "instead": [
+        "В режиме по умолчанию <code>mode: interleave</code> порядок между источниками не определён и может отличаться от запуска к запуску. Если порядок важен, используйте <code>concat</code>."
+      ]
+    }
+  },
+  "batch": {
+    "en": {
+      "card": "Group 500 records into one array for a bulk API call",
+      "when": [
+        "The next pipe takes an array per call — a bulk insert, a bulk API request: <code>size: 500</code> emits arrays of exactly 500 records and a shorter last one.",
+        "Process records in fixed groups and flatten the results again with <a href=\"/std/unbatch/\"><code>std:unbatch</code></a>."
+      ],
+      "instead": [
+        "The arrays are data that every later pipe sees, and there is no time limit: a group is emitted when it is full or the input ends. If a pipe only wants to receive its input in slices, that is <a href=\"/concepts/batch/\">batch mode</a>, declared in that pipe's manifest. For groups with a meaning (“the last 5 readings”) use <a href=\"/std/window/\"><code>std:window</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Собрать 500 записей в один массив для пакетного вызова API",
+      "when": [
+        "Следующий пайп принимает массив за один вызов — пакетная вставка, пакетный запрос к API: <code>size: 500</code> выдаёт массивы ровно по 500 записей и последний, более короткий.",
+        "Обрабатывать записи фиксированными группами и снова разворачивать результат через <a href=\"/std/unbatch/\"><code>std:unbatch</code></a>."
+      ],
+      "instead": [
+        "Массивы — это данные, которые видит каждый следующий пайп, и ограничения по времени нет: группа выдаётся, когда она заполнена или вход закончился. Если пайпу нужно лишь получать вход порциями, это <a href=\"/concepts/batch/\">пакетный режим</a>, который объявляется в манифесте самого пайпа. Для групп со смыслом («последние 5 показаний») есть <a href=\"/std/window/\"><code>std:window</code></a>."
+      ]
+    }
+  },
+  "unbatch": {
+    "en": {
+      "card": "Turn arrays back into single records",
+      "when": [
+        "A pipe answers with one array per call: flatten it so that later pipes see one record per line again.",
+        "Undo <a href=\"/std/batch/\"><code>std:batch</code></a> after the step that needed arrays."
+      ],
+      "instead": [
+        "It flattens one level only, and an item that is not an array fails the run. An empty array simply emits nothing."
+      ]
+    },
+    "ru": {
+      "card": "Развернуть массивы обратно в отдельные записи",
+      "when": [
+        "Пайп отвечает одним массивом на вызов: разверните его, чтобы дальше снова шла одна запись на строку.",
+        "Отменить <a href=\"/std/batch/\"><code>std:batch</code></a> после шага, которому были нужны массивы."
+      ],
+      "instead": [
+        "Разворачивается только один уровень, а элемент, не являющийся массивом, завершает запуск ошибкой. Пустой массив просто ничего не выдаёт."
+      ]
+    }
+  },
+  "window": {
+    "en": {
+      "card": "Average the last 5 readings, or total per customer",
+      "when": [
+        "A moving statistic: the mean of the last 5 sensor readings, recomputed for every new reading (<code>size: 5, step: 1</code>).",
+        "Fixed groups by count: a summary for every 100 orders (<code>size: 100</code>).",
+        "The same, separately for every customer or device: <code>partitionBy: \"item['customer']\"</code>."
+      ],
+      "instead": [
+        "Windows are counted in records, not in time. Groups without a meaning for the next pipe are <a href=\"/std/batch/\"><code>std:batch</code></a>. SQL window functions (<code>OVER (…)</code>) are a feature of SQL engines, not this pipe."
+      ]
+    },
+    "ru": {
+      "card": "Среднее по последним 5 показаниям или итоги по каждому клиенту",
+      "when": [
+        "Скользящая статистика: среднее по последним 5 показаниям датчика, пересчитанное на каждое новое показание (<code>size: 5, step: 1</code>).",
+        "Фиксированные группы по количеству: сводка на каждые 100 заказов (<code>size: 100</code>).",
+        "То же самое, но отдельно для каждого клиента или устройства: <code>partitionBy: \"item['customer']\"</code>."
+      ],
+      "instead": [
+        "Окна считаются в записях, а не во времени. Группы, не несущие смысла для следующего пайпа, — это <a href=\"/std/batch/\"><code>std:batch</code></a>. Оконные функции SQL (<code>OVER (…)</code>) — возможность SQL-движков, а не этого пайпа."
+      ]
+    }
+  },
+  "window-processing-time": {
+    "en": {
+      "card": "Draft: group whatever arrives within a time span",
+      "when": [
+        "Try out time-driven window boundaries: a window closes <code>durationMs</code> milliseconds after its first item arrived, or at the end of the stream.",
+        "In an experiment with a live stream: pass on what has arrived one second after the first item of each window (<code>durationMs: 1000</code>)."
+      ],
+      "instead": [
+        "Do not build on it: results depend on arrival times and cannot be reproduced, and the contract may change or be removed without a deprecation period. For anything you need to repeat, use the record-count windows of <a href=\"/std/window/\"><code>std:window</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Черновик: группировать всё, что пришло за отрезок времени",
+      "when": [
+        "Опробовать границы окон, заданные временем: окно закрывается через <code>durationMs</code> миллисекунд после прихода первого элемента или в конце потока.",
+        "В эксперименте с живым потоком: передавать дальше то, что пришло за секунду после первого элемента каждого окна (<code>durationMs: 1000</code>)."
+      ],
+      "instead": [
+        "Не стройте на нём систему: результат зависит от времени прихода и невоспроизводим, а контракт может измениться или исчезнуть без периода устаревания. Для всего, что нужно повторять, используйте окна по числу записей — <a href=\"/std/window/\"><code>std:window</code></a>."
+      ]
+    }
+  },
+  "json-parse": {
+    "en": {
+      "card": "Read NDJSON text as records",
+      "when": [
+        "A pipe or an input gives you text that contains one JSON value per line: turn it into records for the pipes that follow.",
+        "Fail early on a broken file: a blank line or a line that is not JSON stops the run with <code>E_FORMAT</code>."
+      ],
+      "instead": [
+        "For CSV text use <a href=\"/std/csv-decode/\"><code>std:csv-decode</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Прочитать текст в формате NDJSON как записи",
+      "when": [
+        "Пайп или вход отдаёт текст, в котором на каждой строке одно значение JSON: превратите его в записи для следующих пайпов.",
+        "Рано остановиться на испорченном файле: пустая строка или строка, не являющаяся JSON, завершает запуск ошибкой <code>E_FORMAT</code>."
+      ],
+      "instead": [
+        "Для текста в формате CSV возьмите <a href=\"/std/csv-decode/\"><code>std:csv-decode</code></a>."
+      ]
+    }
+  },
+  "json-format": {
+    "en": {
+      "card": "Hand records to a tool that reads text",
+      "when": [
+        "The next pipe has a <code>text</code> input and expects NDJSON: one compact JSON line per record, each ending with a newline.",
+        "The inverse of <a href=\"/std/json-parse/\"><code>std:json-parse</code></a> at the end of a text-to-text pipeline."
+      ],
+      "instead": [
+        "For a spreadsheet user, <a href=\"/std/csv-encode/\"><code>std:csv-encode</code></a> writes CSV."
+      ]
+    },
+    "ru": {
+      "card": "Передать записи инструменту, который читает текст",
+      "when": [
+        "У следующего пайпа вход вида <code>text</code>, и он ждёт NDJSON: по одной компактной строке JSON на запись, каждая с переводом строки в конце.",
+        "Обратная операция к <a href=\"/std/json-parse/\"><code>std:json-parse</code></a> в конце пайплайна «из текста в текст»."
+      ],
+      "instead": [
+        "Для пользователя электронных таблиц <a href=\"/std/csv-encode/\"><code>std:csv-encode</code></a> запишет CSV."
+      ]
+    }
+  },
+  "csv-decode": {
+    "en": {
+      "card": "Read a spreadsheet export as records",
+      "when": [
+        "A CSV file with a header row: every further row becomes a record with the header's names.",
+        "A file without a header, or with <code>;</code> between fields: name the members with <code>fields</code> and set <code>delimiter</code>."
+      ],
+      "instead": [
+        "Every value arrives as a string, exactly as written — <code>007</code> stays <code>\"007\"</code>. There is no type inference: follow with <a href=\"/std/cast/\"><code>std:cast</code></a> where you need numbers."
+      ]
+    },
+    "ru": {
+      "card": "Прочитать выгрузку из электронной таблицы как записи",
+      "when": [
+        "CSV-файл со строкой заголовков: каждая следующая строка становится записью с именами из заголовка.",
+        "Файл без заголовка или с <code>;</code> между полями: задайте имена через <code>fields</code> и укажите <code>delimiter</code>."
+      ],
+      "instead": [
+        "Каждое значение приходит строкой, в точности как записано: <code>007</code> остаётся <code>\"007\"</code>. Типы не угадываются: там, где нужны числа, добавьте следом <a href=\"/std/cast/\"><code>std:cast</code></a>."
+      ]
+    }
+  },
+  "csv-encode": {
+    "en": {
+      "card": "Give a result to someone who wants a CSV file",
+      "when": [
+        "The last step of a report: records in, CSV text with a header row out.",
+        "Choose and order the columns explicitly with <code>fields</code>; members that are not listed are left out."
+      ],
+      "instead": [
+        "CSV loses types — everything becomes text, and <code>null</code> and an empty string look the same. A member that holds an array or an object fails the run: flatten it first with <a href=\"/std/map/\"><code>std:map</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Отдать результат тому, кому нужен CSV-файл",
+      "when": [
+        "Последний шаг отчёта: на входе записи, на выходе текст CSV со строкой заголовков.",
+        "Явно выбрать и упорядочить колонки через <code>fields</code>; не перечисленные поля не попадают в файл."
+      ],
+      "instead": [
+        "CSV теряет типы: всё становится текстом, а <code>null</code> и пустая строка выглядят одинаково. Поле с массивом или объектом завершает запуск ошибкой: сначала разверните его через <a href=\"/std/map/\"><code>std:map</code></a>."
+      ]
+    }
+  },
+  "ndjson-to-arrow": {
+    "en": {
+      "card": "Hand records to an Arrow-based tool without losing precision",
+      "when": [
+        "The next pipe consumes an Arrow IPC stream (a <code>batches</code> input): convert explicitly, with the schema you state.",
+        "Catch a value that would not survive the conversion — an integer out of range, a <code>null</code> in a non-nullable column: the run fails with <code>E_FORMAT</code> instead of storing something else."
+      ],
+      "instead": [
+        "It is available only on runners that advertise the <code>arrow</code> capability, and it never infers a schema. Between pipes that both speak NDJSON no conversion is needed."
+      ]
+    },
+    "ru": {
+      "card": "Передать записи инструменту на Arrow без потери точности",
+      "when": [
+        "Следующий пайп потребляет поток Arrow IPC (вход вида <code>batches</code>): преобразуйте явно, по схеме, которую вы указали.",
+        "Поймать значение, которое не пережило бы преобразование, — целое вне диапазона, <code>null</code> в колонке без nullable: запуск завершается ошибкой <code>E_FORMAT</code>, а не сохраняет что-то другое."
+      ],
+      "instead": [
+        "Пайп доступен только в раннерах, заявляющих возможность <code>arrow</code>, и никогда не выводит схему сам. Между пайпами, которые оба работают с NDJSON, преобразование не нужно."
+      ]
+    }
+  },
+  "arrow-to-ndjson": {
+    "en": {
+      "card": "Read an Arrow stream as plain records",
+      "when": [
+        "A pipe produces an Arrow IPC stream and the next one wants one JSON record per line.",
+        "Keep exact values on the way out: <code>decimal128</code> and 64-bit integers are written as number literals with full precision, timestamps as RFC 3339 strings."
+      ],
+      "instead": [
+        "It is available only on runners that advertise the <code>arrow</code> capability. Input that is not an Arrow IPC stream is refused with <code>E_FORMAT</code>."
+      ]
+    },
+    "ru": {
+      "card": "Прочитать поток Arrow как обычные записи",
+      "when": [
+        "Один пайп выдаёт поток Arrow IPC, а следующему нужна одна запись JSON на строку.",
+        "Сохранить точные значения на выходе: <code>decimal128</code> и 64-битные целые записываются числовыми литералами с полной точностью, метки времени — строками RFC 3339."
+      ],
+      "instead": [
+        "Пайп доступен только в раннерах, заявляющих возможность <code>arrow</code>. Вход, не являющийся потоком Arrow IPC, отклоняется с ошибкой <code>E_FORMAT</code>."
+      ]
+    }
+  },
+  "validate-schema": {
+    "en": {
+      "card": "Stop malformed records before they reach a database",
+      "when": [
+        "Check every record against a JSON Schema before loading: valid records continue on <code>valid</code>.",
+        "Keep the bad ones for review: connect <code>rejected</code> and each invalid record arrives there with the list of errors.",
+        "Fail fast instead: leave <code>rejected</code> unconnected and the first invalid record stops the run."
+      ],
+      "instead": [
+        "It checks, it does not repair or convert: to turn strings into numbers use <a href=\"/std/cast/\"><code>std:cast</code></a>. <code>format</code> keywords are annotations in v0.1 and never cause a rejection."
+      ]
+    },
+    "ru": {
+      "card": "Остановить некорректные записи до того, как они попадут в базу",
+      "when": [
+        "Проверить каждую запись по JSON Schema перед загрузкой: корректные записи идут дальше по выходу <code>valid</code>.",
+        "Сохранить некорректные для разбора: подключите <code>rejected</code>, и каждая такая запись придёт туда вместе со списком ошибок.",
+        "Или остановиться сразу: оставьте <code>rejected</code> неподключённым, и первая некорректная запись прервёт запуск."
+      ],
+      "instead": [
+        "Пайп проверяет, но не исправляет и не преобразует: чтобы превратить строки в числа, возьмите <a href=\"/std/cast/\"><code>std:cast</code></a>. Ключевые слова <code>format</code> в v0.1 — аннотации и никогда не приводят к отклонению записи."
+      ]
+    }
+  },
+  "stdin": {
+    "en": {
+      "card": "Read records piped into the runner",
+      "when": [
+        "A pipeline that should always read the runner's standard input, whatever it is started from.",
+        "A shell pipeline in which the runner is one step between other commands."
+      ],
+      "instead": [
+        "A pipeline can contain only one <code>std:stdin</code> node, and a runner refuses it where standard input is already bound — for example when <code>openflange run</code> binds a pipeline input to stdin. A pipeline input is usually the simpler choice."
+      ]
+    },
+    "ru": {
+      "card": "Читать записи, переданные раннеру через стандартный ввод",
+      "when": [
+        "Пайплайн, который всегда должен читать стандартный ввод раннера, откуда бы его ни запускали.",
+        "Конвейер в командной оболочке, где раннер — один из шагов между другими командами."
+      ],
+      "instead": [
+        "В пайплайне может быть только один узел <code>std:stdin</code>, и раннер отказывается его запускать там, где стандартный ввод уже занят, — например, когда <code>openflange run</code> связывает со стандартным вводом вход пайплайна. Обычно проще объявить вход пайплайна."
+      ]
+    }
+  },
+  "stdout": {
+    "en": {
+      "card": "Print results for the next shell command",
+      "when": [
+        "A pipeline whose result should always go to the runner's standard output as NDJSON.",
+        "Feed <code>jq</code>, <code>grep</code> or another command line tool from a pipeline."
+      ],
+      "instead": [
+        "A pipeline can contain only one <code>std:stdout</code> node, and a runner refuses it where standard output is already bound. A pipeline output is usually the simpler choice; to keep the result, use <a href=\"/std/file-sink/\"><code>std:file-sink</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Вывести результат для следующей команды оболочки",
+      "when": [
+        "Пайплайн, результат которого всегда должен уходить в стандартный вывод раннера в формате NDJSON.",
+        "Передать данные из пайплайна в <code>jq</code>, <code>grep</code> или другую консольную утилиту."
+      ],
+      "instead": [
+        "В пайплайне может быть только один узел <code>std:stdout</code>, и раннер отказывается его запускать там, где стандартный вывод уже занят. Обычно проще объявить выход пайплайна; чтобы сохранить результат, возьмите <a href=\"/std/file-sink/\"><code>std:file-sink</code></a>."
+      ]
+    }
+  },
+  "file-source": {
+    "en": {
+      "card": "Start a pipeline from an NDJSON file",
+      "when": [
+        "A pipeline that always reads the same file, for example a nightly export at a fixed path.",
+        "Read a second, fixed data set next to the pipeline's main input."
+      ],
+      "instead": [
+        "The node needs a <code>filesystem.read</code> grant that covers <code>path</code>; without it the run is refused with <code>E_PERMISSION</code>. It reads NDJSON only: for CSV, read the file as a <code>text</code> input of the pipeline and convert with <a href=\"/std/csv-decode/\"><code>std:csv-decode</code></a>."
+      ]
+    },
+    "ru": {
+      "card": "Начать пайплайн с файла NDJSON",
+      "when": [
+        "Пайплайн, который всегда читает один и тот же файл, например ночную выгрузку по фиксированному пути.",
+        "Прочитать второй, постоянный набор данных рядом с основным входом пайплайна."
+      ],
+      "instead": [
+        "Узлу нужно разрешение <code>filesystem.read</code>, покрывающее <code>path</code>; без него запуск отклоняется с ошибкой <code>E_PERMISSION</code>. Читается только NDJSON: для CSV прочитайте файл как вход пайплайна вида <code>text</code> и преобразуйте через <a href=\"/std/csv-decode/\"><code>std:csv-decode</code></a>."
+      ]
+    }
+  },
+  "file-sink": {
+    "en": {
+      "card": "Write results to an NDJSON file",
+      "when": [
+        "Keep the result of a pipeline at a fixed path; the file is created, or its previous content replaced.",
+        "Add to a log of results on every run with <code>append: true</code>."
+      ],
+      "instead": [
+        "The node needs a <code>filesystem.write</code> grant that covers <code>path</code>, and it does not create parent directories. Output is not transactional: a failed run can leave a partly written file, and the run report says so."
+      ]
+    },
+    "ru": {
+      "card": "Записать результат в файл NDJSON",
+      "when": [
+        "Сохранить результат пайплайна по фиксированному пути; файл создаётся, а прежнее содержимое заменяется.",
+        "Дописывать результаты в журнал при каждом запуске: <code>append: true</code>."
+      ],
+      "instead": [
+        "Узлу нужно разрешение <code>filesystem.write</code>, покрывающее <code>path</code>, и родительские каталоги он не создаёт. Запись не транзакционна: после неудачного запуска может остаться частично записанный файл, и отчёт о запуске об этом сообщает."
+      ]
+    }
+  },
+  "http-source": {
+    "en": {
+      "card": "Fetch an NDJSON export over HTTPS",
+      "when": [
+        "A public data set or an internal export published as NDJSON at a URL: one <code>GET</code>, the response body becomes the stream.",
+        "Give up on a slow server after a set time with <code>timeoutMs</code>."
+      ],
+      "instead": [
+        "The node needs a <code>network</code> grant for the URL's host and port. No credentials are sent — authenticated sources are outside the standard library in v0.1 — and any status other than 200 fails the run."
+      ]
+    },
+    "ru": {
+      "card": "Получить выгрузку NDJSON по HTTPS",
+      "when": [
+        "Открытый набор данных или внутренняя выгрузка, опубликованная как NDJSON по URL: один запрос <code>GET</code>, тело ответа становится потоком.",
+        "Перестать ждать медленный сервер по истечении заданного времени: <code>timeoutMs</code>."
+      ],
+      "instead": [
+        "Узлу нужно разрешение <code>network</code> для хоста и порта из URL. Учётные данные не отправляются — источники с аутентификацией в v0.1 в стандартную библиотеку не входят, — а любой статус, кроме 200, завершает запуск ошибкой."
+      ]
+    }
+  },
+  "discard": {
+    "en": {
+      "card": "End a branch whose output you do not need",
+      "when": [
+        "A pipe has a required output that this pipeline has no use for: consume it explicitly so that nothing is lost by accident.",
+        "Make the dead end visible as a node of its own in a pipeline diagram."
+      ],
+      "instead": [
+        "It is equivalent to marking that output with <code>discard: true</code>; use whichever reads more clearly."
+      ]
+    },
+    "ru": {
+      "card": "Завершить ветку, выход которой вам не нужен",
+      "when": [
+        "У пайпа есть обязательный выход, который в этом пайплайне не используется: потребите его явно, чтобы ничего не терялось случайно.",
+        "Показать тупиковую ветку отдельным узлом на схеме пайплайна."
+      ],
+      "instead": [
+        "Это равносильно пометке <code>discard: true</code> у самого выхода; выбирайте то, что читается понятнее."
+      ]
+    }
+  }
+}

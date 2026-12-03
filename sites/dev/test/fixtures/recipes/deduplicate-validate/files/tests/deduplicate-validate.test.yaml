@@ -1,0 +1,65 @@
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: the first record for an e-mail wins, whatever its letter case
+    inputs:
+      records:
+        values:
+          - {email: "Ada@Example.com", plan: pro, seats: 5}
+          - {email: "ada@example.com", plan: free, seats: 1}
+          - {email: "bob@example.org", plan: free, seats: 1}
+    expect:
+      outputs:
+        valid:
+          values:
+            - {email: "ada@example.com", plan: pro, seats: 5}
+            - {email: "bob@example.org", plan: free, seats: 1}
+        rejected: {count: 0}
+
+  - name: invalid records are routed to rejected with the reasons
+    inputs:
+      records:
+        values:
+          - {email: "carol@example.net", plan: enterprise, seats: 0}
+          - {email: "dave@example.com", plan: team}
+    expect:
+      outputs:
+        valid: {count: 0}
+        rejected:
+          count: 2
+          schema:
+            type: object
+            required: [item, errors]
+            properties:
+              errors: {type: array, minItems: 1, items: {type: object, required: [path, message]}}
+
+  - name: more distinct keys than maxKeys fails the run instead of forgetting keys
+    parameters: {maxKeys: 2}
+    inputs:
+      records:
+        values:
+          - {email: "a@example.com", plan: free, seats: 1}
+          - {email: "b@example.com", plan: free, seats: 1}
+          - {email: "c@example.com", plan: free, seats: 1}
+    expect:
+      status: failed
+      error: {code: E_RESOURCE}
+
+  - name: without a rejected consumer an invalid record fails the run
+    inputs:
+      records:
+        values:
+          - {email: "dave@example.com", plan: team}
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        rejected: {disabled: true}
+
+  - name: empty input
+    inputs:
+      records: {values: []}
+    expect:
+      outputs:
+        valid: {count: 0}
+        rejected: {count: 0}

@@ -1,0 +1,54 @@
+{
+ "synthetic": true,
+ "$comment": "SYNTHETIC TEST FIXTURE (minimal shape, optional fields missing). Not measurements.",
+ "environment": {
+  "cpu": "<script>alert(1)</script> CPU",
+  "commit": "not-a-sha"
+ },
+ "futureField": {
+  "x": 1
+ },
+ "cells": [
+  {
+   "runtime": "Python",
+   "mode": "stream",
+   "medianRecordsPerSec": 80000
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "maxItems": 10,
+   "medianRecordsPerSec": 50000,
+   "unknown": true
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "maxItems": 1000,
+   "medianRecordsPerSec": 140000
+  },
+  {
+   "runtime": "<b>Node</b>",
+   "mode": "lines",
+   "maxItems": 100,
+   "medianRecordsPerSec": "120000"
+  },
+  {
+   "runtime": "Broken",
+   "mode": "lines",
+   "maxItems": 100,
+   "medianRecordsPerSec": null
+  },
+  {
+   "runtime": "Broken",
+   "mode": "lines",
+   "maxItems": 100
+  },
+  {
+   "mode": "lines",
+   "maxItems": 100,
+   "medianRecordsPerSec": 5
+  },
+  "not a cell"
+ ]
+}

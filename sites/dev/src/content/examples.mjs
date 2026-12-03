@@ -8,6 +8,7 @@
 // Two pages have no README of their own in the repository (email-branching, lockfile): their commands come from
 // `openflange help run` / `openflange help resolve` and their output from a run of the source build against examples/email.
 // tugql-query is a proposal (RFC 0002): its query is illustrative and nothing there is runnable.
+// A file entry with `from` is an excerpt: one contiguous run of lines of that repository file, byte for byte (the test checks it).
 import * as ex from '@openflange/ui/lib/examples.mjs';
 
 export const REPO = 'https://github.com/openflange/openflange-go';
@@ -167,6 +168,59 @@ export const EXAMPLES = [
     files: [
       { cell: 'node', code: "enrich:\n  pipe: ./enrich-email\n  inputs:\n    records: {from: inputs.records}\n  grants:\n    network: [\"127.0.0.1:8765\"]\n    remoteData: [\"127.0.0.1\"]", lang: 'yaml' },
       { cell: 'pipeline', code: "python3 examples/python-http-enrich/server.py & sleep 1; printf '%s\\n' '{\"id\":1,\"email\":\"Alice@Example.COM\"}' '{\"id\":2,\"email\":\"not-an-address\"}' '{\"id\":3,\"email\":\"bob@example.org\"}' | openflange run ./examples/python-http-enrich/pipeline.yaml; kill %1\n# {\"id\":1,\"email\":\"Alice@Example.COM\",\"domain\":\"example.com\"}\n# {\"id\":3,\"email\":\"bob@example.org\",\"domain\":\"example.org\"}", lang: 'bash' },
+    ],
+  },
+  {
+    slug: 'batch-python', repo: 'examples/batch-python', tags: ['python', 'batch'],
+    cells: [
+      { labelKey: 'io.inputStdin', code: "{\"id\":1,\"email\":\"Alice@Example.COM\"}\n{\"id\":2,\"email\":\"x\"}", lang: 'json' },
+      { labelKey: 'io.command', code: "printf '%s\\n' '{\"id\":1,\"email\":\"Alice@Example.COM\"}' '{\"id\":2,\"email\":\"x\"}' \\\n  | openflange run ./examples/batch-python --grant subprocess", lang: 'bash' },
+      { labelKey: 'io.outputStdout', code: "{\"id\":1,\"email\":\"Alice@Example.COM\",\"domain\":\"example.com\"}\n{\"id\":2,\"email\":\"x\",\"domain\":null}", lang: 'json', out: true },
+    ],
+    files: [
+      { cell: "manifest", from: "examples/batch-python/OPENFLANGE.md", code: "scope: record\ncardinality: one-to-one\ndeterministic: true\nbatch:\n  maxItems: 500\n  maxWaitMs: 100", lang: "yaml" },
+      { label: "examples/batch-python/domain.py", code: "#!/usr/bin/env python3\n# SPDX-License-Identifier: Apache-2.0\n\"\"\"email-domain-batch: adds `domain` to every record.\n\nBatch mode, delivery `lines`: every line on stdin is a JSON array of records\n(a batch); every line on stdout is the JSON array of the results, same length,\nsame order. Works without OpenFlange too:\n\n    printf '%s\\n' '[{\"email\":\"Alice@Example.COM\"},{\"email\":\"nope\"}]' | python3 domain.py\n    [{\"email\": \"Alice@Example.COM\", \"domain\": \"example.com\"}, {\"email\": \"nope\", \"domain\": null}]\n\"\"\"\nimport json\nimport sys\n\n\ndef domain(record):\n    email = record.get(\"email\") if isinstance(record, dict) else None\n    if isinstance(email, str) and email.count(\"@\") == 1 and not email.endswith(\"@\"):\n        return email.rsplit(\"@\", 1)[1].lower()\n    return None\n\n\nfor line in sys.stdin:\n    batch = json.loads(line)\n    out = [{**r, \"domain\": domain(r)} if isinstance(r, dict) else {\"value\": r, \"domain\": None} for r in batch]\n    sys.stdout.write(json.dumps(out, ensure_ascii=False, separators=(\",\", \":\")))\n    sys.stdout.write(\"\\n\")\n    sys.stdout.flush()  # one answer per batch: the runner waits for it", lang: "python" },
+      { cell: "test", from: "examples/batch-python/README.md", code: "openflange test ./examples/batch-python", lang: "bash" },
+    ],
+  },
+  {
+    slug: 'batch-r', repo: 'examples/batch-r', tags: ['r', 'batch'],
+    cells: [
+      { labelKey: 'io.inputStdin', code: "{\"name\":\" ada \",\"score\":95}\n{\"name\":\"bob\",\"score\":70}", lang: 'json' },
+      { labelKey: 'io.command', code: "printf '%s\\n' '{\"name\":\" ada \",\"score\":95}' '{\"name\":\"bob\",\"score\":70}' \\\n  | openflange run ./examples/batch-r/lines --grant subprocess", lang: 'bash' },
+      { labelKey: 'io.outputStdout', code: "{\"name\":\"ADA\",\"score\":95,\"nameLength\":3,\"grade\":\"A\"}\n{\"name\":\"BOB\",\"score\":70,\"nameLength\":3,\"grade\":\"C\"}", lang: 'json', out: true },
+    ],
+    files: [
+      { cell: "manifest", from: "examples/batch-r/lines/OPENFLANGE.md", code: "cardinality: one-to-one\ndeterministic: true\nbatch:\n  maxItems: 1000\n  maxWaitMs: 200", lang: "yaml" },
+      { label: "examples/batch-r/lines/tidy.R", code: "# SPDX-License-Identifier: Apache-2.0\n# tidy.R — batch mode, delivery `lines`: one JSON array of records per line in,\n# one JSON array per line out. Each batch becomes a data frame; trimws, toupper,\n# nchar and cut run once per batch (vectorised), not once per record.\n#\n#   printf '%s\\n' '[{\"name\":\" ada \",\"score\":95},{\"name\":\"bob\",\"score\":70}]' | Rscript --vanilla tidy.R\n#   [{\"name\":\"ADA\",\"score\":95,\"nameLength\":3,\"grade\":\"A\"},{\"name\":\"BOB\",\"score\":70,\"nameLength\":3,\"grade\":\"C\"}]\nlibrary(jsonlite)\n\ntidy <- function(df) {\n  df$name <- toupper(trimws(df$name))\n  df$nameLength <- nchar(df$name)\n  df$grade <- as.character(cut(df$score, c(-Inf, 75, 90, Inf), labels = c(\"C\", \"B\", \"A\"), right = FALSE))\n  df\n}\n\ncon <- file(\"stdin\", open = \"r\")\nwhile (length(line <- readLines(con, n = 1, warn = FALSE)) > 0) {\n  df <- fromJSON(line)                       # a batch: array of records -> data frame\n  cat(toJSON(tidy(df), digits = NA), \"\\n\", sep = \"\")   # one answer line per batch\n  flush(stdout())\n}", lang: "r" },
+      { cell: "fileManifest", from: "examples/batch-r/file/OPENFLANGE.md", code: "batch:\n  maxItems: 50000\n  maxWaitMs: 1000\n  delivery: file", lang: "yaml" },
+      { cell: "fileLoop", from: "examples/batch-r/file/tidy-file.R", code: "con <- file(\"stdin\", open = \"r\")\nwhile (length(line <- readLines(con, n = 1, warn = FALSE)) > 0) {\n  req <- fromJSON(line)\n  df <- stream_in(file(req$input), verbose = FALSE)            # NDJSON file -> data frame\n  stream_out(tidy(df), file(req$output), verbose = FALSE, digits = NA)\n  cat('{\"ok\":true}\\n')                                          # the batch is done\n  flush(stdout())\n}", lang: "r" },
+      { cell: "test", from: "examples/batch-r/README.md", code: "openflange test ./examples/batch-r/lines\nopenflange test ./examples/batch-r/file", lang: "bash" },
+    ],
+  },
+  {
+    slug: 'batch-starlark', repo: 'examples/batch-starlark', tags: ['starlark', 'batch'],
+    cells: [
+      { labelKey: 'io.inputStdin', code: "\"alice@example.com\"\n\"bob@example.org\"", lang: 'json' },
+      { labelKey: 'io.command', code: "printf '\"alice@example.com\"\\n\"bob@example.org\"\\n' | openflange run ./examples/batch-starlark", lang: 'bash' },
+      { labelKey: 'io.outputStdout', code: "\"a***e@example.com\"\n\"b*b@example.org\"", lang: 'json', out: true },
+    ],
+    files: [
+      { cell: "manifest", from: "examples/batch-starlark/OPENFLANGE.md", code: "batch:\n  maxItems: 256", lang: "yaml" },
+      { cell: "script", from: "examples/batch-starlark/mask.star", code: "def process_batch(items, params):\n    \"\"\"Called once per batch with a list of 1..maxItems addresses.\"\"\"\n    character = params[\"character\"]\n    if len(list(character.codepoints())) != 1:\n        fail(\"parameter character must be exactly one Unicode code point\")\n    first = params[\"preserveFirst\"]\n    last = params[\"preserveLast\"]\n\n    out = []\n    for item in items:\n        reason = _invalid(item)\n        if reason != None:\n            # Record-level errors are data. If `rejected` is not connected\n            # this emit fails the run (E_RUNTIME).\n            emit(\"rejected\", {\"value\": item, \"reason\": reason})\n        else:\n            out.append(_mask(item, character, first, last))\n    return out  # goes to the required output `email`, in order", lang: "python" },
+      { cell: "inspect", from: "examples/batch-starlark/README.md", code: "openflange inspect ./examples/batch-starlark     # shows the batch settings\nopenflange test ./examples/batch-starlark", lang: "bash" },
+    ],
+  },
+  {
+    slug: 'batch-file-duckdb', repo: 'examples/batch-file-duckdb', tags: ['sql', 'duckdb', 'batch'],
+    cells: [
+      { labelKey: 'io.inputStdin', code: "{\"id\":1,\"qty\":2,\"unitCents\":1250,\"taxRate\":0.2}", lang: 'json' },
+      { labelKey: 'io.command', code: "printf '%s\\n' '{\"id\":1,\"qty\":2,\"unitCents\":1250,\"taxRate\":0.2}' \\\n  | openflange run ./examples/batch-file-duckdb --grant subprocess", lang: 'bash' },
+      { labelKey: 'io.outputStdout', code: "{\"id\":1,\"qty\":2,\"unitCents\":1250,\"taxRate\":0.2,\"netCents\":2500,\"taxCents\":500,\"grossCents\":3000}", lang: 'json', out: true },
+    ],
+    files: [
+      { label: "examples/batch-file-duckdb/OPENFLANGE.md", code: "---\nspec: openflange.org/pipe/v0.1\nid: order-lines-duckdb\nversion: 0.1.0\ntitle: Order line amounts (DuckDB, one process per batch)\ndescription: Computes net, tax and gross amount of every order line with a row-wise DuckDB SQL query; DuckDB is started once per batch file.\nlicense: Apache-2.0\nkeywords: [duckdb, sql, batch, file, example]\nmaturity: experimental\nscope: record\ncardinality: one-to-one\ndeterministic: true\nbatch:\n  maxItems: 50000\n  maxWaitMs: 1000\n  delivery: file\ninputs:\n  lines:\n    description: 'Order lines: {\"id\": integer, \"qty\": integer, \"unitCents\": integer, \"taxRate\": number}.'\n    schema:\n      format: json-schema\n      definition:\n        type: object\n        required: [id, qty, unitCents, taxRate]\noutputs:\n  lines:\n    description: The same lines, in order, with `netCents`, `taxCents` and `grossCents` added.\n    schema:\n      format: json-schema\n      definition:\n        type: object\n        required: [id, netCents, taxCents, grossCents]\nimplementation:\n  type: executable\n  command:\n    - duckdb\n    - -no-init\n    - -bail\n    - -c\n    - >-\n      copy (\n        select id, qty, unitCents, taxRate,\n               qty * unitCents as netCents,\n               cast(round(qty * unitCents * taxRate) as bigint) as taxCents,\n               qty * unitCents + cast(round(qty * unitCents * taxRate) as bigint) as grossCents\n        from read_json('{batch.input}', format = 'newline_delimited',\n                       columns = {{id: 'BIGINT', qty: 'BIGINT', unitCents: 'BIGINT', taxRate: 'DOUBLE'})\n      ) to '{batch.output}' (format json)\npermissions:\n  subprocess: true\n---\n# Order line amounts (DuckDB, one process per batch)\n\nImplements the [OpenFlange](https://openflange.org/) specification.\n\nA file-in/file-out tool wrapped with **no protocol code at all**. The command\ncontains `{batch.input}` and `{batch.output}`, so the runner starts it once per\nbatch with the two paths filled in: DuckDB reads an NDJSON file of up to 50,000\norder lines and writes an NDJSON file. See the [README](README.md).", lang: "markdown" },
+      { cell: "test", from: "examples/batch-file-duckdb/README.md", code: "openflange test ./examples/batch-file-duckdb", lang: "bash" },
     ],
   },
 ];

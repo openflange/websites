@@ -1,0 +1,140 @@
+---
+// /recipes/<slug>/ (+ /ru/…): one task, solved end to end. Files and command output are read at build time from the
+// checked-in fixture of the recipe (see src/content/recipes/index.mjs), so the page cannot drift from what was run.
+// The visible steps and the steps of the HowTo JSON-LD are the same list. Prose: dictionary key recipes.items.<slug>.
+import { withLocales, plain } from '@openflange/ui/lib/i18n.mjs';
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useSite } from '../../../lib/i18n.mjs';
+import { tool, toolLabel } from '../../../lib/status.mjs';
+import { stdAvailable } from '../../../lib/std-dir.mjs';
+import { CONCEPTS, localizeConcept } from '../../../content/concepts.mjs';
+import { EXAMPLES, localizeExample } from '../../../content/examples.mjs';
+import { RECIPES, GO_REPO, INSTALL, FIXTURES_REL, localizeRecipe } from '../../../content/recipes/index.mjs';
+export function getStaticPaths() {
+  return withLocales(RECIPES.map((r, index) => ({ params: { slug: r.slug }, props: { index } })));
+}
+const { index } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+const r = localizeRecipe(RECIPES[index], t);
+const nextR = localizeRecipe(RECIPES[(index + 1) % RECIPES.length], t);
+const k = `recipes.items.${r.slug}`;
+const d = (key, vars) => t(`recipes.detail.${key}`, vars);
+// The catalogue of standard pipes exists only when the build could read the specification; otherwise link the specification itself.
+const stdHref = (name) => l(stdAvailable() ? `/std/${name}/` : 'https://openflange.org/std/v0.1/');
+const concepts = r.concepts.map((slug) => localizeConcept(CONCEPTS.find((c) => c.slug === slug), t));
+const examples = r.examples.map((slug) => localizeExample(EXAMPLES.find((e) => e.slug === slug), t));
+const toc = [
+  { depth: 2, id: 'problem', text: r.question },
+  { depth: 2, id: 'need', text: d('needH') },
+  { depth: 2, id: 'steps', text: d('stepsH') },
+  ...r.steps.map((s) => ({ depth: 3, id: `step-${s.id}`, text: `${s.n}. ${s.name}` })),
+  ...(r.notRun ? [{ depth: 2, id: 'not-run', text: t(`${k}.notRun.title`) }] : []),
+  { depth: 2, id: 'limits', text: d('limitsH') },
+  { depth: 2, id: 'related', text: d('linksH') },
+];
+const url = `https://openflange.dev${l(`/recipes/${r.slug}/`)}`;
+// HowTo: exactly the visible steps, in order; `text` is the visible paragraph of the step without markup.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'HowTo',
+  name: r.question,
+  description: r.summary,
+  inLanguage: locale,
+  url,
+  tool: [{ '@type': 'HowToTool', name: 'openflange CLI' }, ...r.needs.map((n) => ({ '@type': 'HowToTool', name: { python: 'python3' }[n] }))],
+  step: r.steps.map((s) => ({ '@type': 'HowToStep', position: s.n, name: s.name, text: plain(s.text), url: `${url}#step-${s.id}` })),
+};
+const fromUrl = (p) => `${GO_REPO}/blob/main/${p}`;
+---
+<Page title={r.title} description={`${r.question} ${r.summary}`} ogType="article"
+  next={[{ href: l(`/recipes/${nextR.slug}/`), label: nextR.title, desc: nextR.question }, { href: l('/recipes/'), label: d('linkAll') }, { href: l('/agents/'), label: t('agentsPage.navLabel') }]} nextTitle={d('nextTitle')}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={r.title} lead={r.summary} eyebrow={t('recipes.eyebrow')} crumbs={[{ href: l('/recipes/'), label: t('recipes.title') }, { label: r.title }]}>
+    <Fragment slot="pills">
+      <Pill kind="availability" status={tool('cli')} label={toolLabel('cli')} prefix={t('etl.pill')} />
+      {r.needs.length === 0 ? <span class="chip chip--plain">{t('recipes.chipNone')}</span> : r.needs.map((n) => <span class={`chip chip--${n}`}>{{ python: 'python3' }[n]}</span>)}
+    </Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose recipe" data-recipe={r.slug}>
+      <h2 id="problem">{r.question}</h2>
+      {t.get(`${k}.problem`).map((p) => <p set:html={p} />)}
+      <p class="muted">{d('problemGloss')}</p>
+
+      <h2 id="need">{d('needH')}</h2>
+      <ul>
+        <li><span set:html={d('needCli')} /><CodeBlock code={INSTALL} lang="bash" /></li>
+        {r.needs.map((n) => <li set:html={t(`recipes.needs.${n}`)} />)}
+        <li>{d('needDir')}</li>
+        <li>{r.needs.length === 0 ? d('needNothing') : d('needOffline')}</li>
+      </ul>
+
+      <h2 id="steps">{d('stepsH')}</h2>
+      {r.steps.map((s) => (
+        <section class="recipe-step" data-recipe-step={s.id}>
+          <h3 id={`step-${s.id}`}><span class="recipe-n">{s.n}.</span> <span data-recipe-step-name>{s.name}</span></h3>
+          <p data-recipe-step-text set:html={s.text} />
+          {s.files.map((f) => (
+            <>
+              <CodeBlock code={f.code} lang={f.lang} title={f.path} />
+              {f.from && <p class="muted recipe-note" set:html={d('copied', { url: fromUrl(f.from), path: f.from })} />}
+            </>
+          ))}
+          {s.commands.map((c) => (
+            <>
+              <CodeBlock code={c.command} lang="bash" />
+              {c.output
+                ? <CodeBlock code={c.output} lang="text" title={c.exit === 0 ? d('output') : d('outputExit', { n: c.exit })} />
+                : c.produced.length === 0 && <p class="muted recipe-note">{d('noOutput')}</p>}
+              {c.produced.map((f) => <CodeBlock code={f.code} lang={f.lang} title={d('produced', { file: f.name })} />)}
+            </>
+          ))}
+          {s.after && <p set:html={s.after} />}
+        </section>
+      ))}
+
+      {r.notRun && (
+        <>
+          <h2 id="not-run">{t(`${k}.notRun.title`)}</h2>
+          <Callout variant="warning" title={t(`${k}.notRun.title`)}>
+            <p set:html={t(`${k}.notRun.p1`)} />
+          </Callout>
+          <p set:html={t(`${k}.notRun.p2`)} />
+          <CodeBlock code={r.notRun.code} lang={r.notRun.lang} />
+          <p class="muted recipe-note" set:html={d('copied', { url: fromUrl(r.notRun.from), path: r.notRun.from })} />
+          <p set:html={t(`${k}.notRun.p3`)} />
+        </>
+      )}
+
+      <h2 id="limits">{d('limitsH')}</h2>
+      <ul data-recipe-limits>
+        {t.get(`${k}.limits`).map((x) => <li set:html={x} />)}
+      </ul>
+
+      <h2 id="related">{d('linksH')}</h2>
+      <ul data-recipe-links>
+        {r.std.length > 0
+          ? <li>{d('linkStd')} {r.std.map((name, i) => <>{i > 0 && ', '}<a href={stdHref(name)}><code>std:{name}</code></a></>)}</li>
+          : <li>{d('linkStdNone')}</li>}
+        <li>{d('linkConcepts')} {concepts.map((c, i) => <>{i > 0 && ', '}<a href={l(`/concepts/${c.slug}/`)}>{c.term}</a></>)}</li>
+        {examples.length > 0 && <li>{d('linkExamples')} {examples.map((e, i) => <>{i > 0 && ', '}<a href={l(`/examples/${e.slug}/`)}>{e.title}</a></>)}</li>}
+        <li set:html={d('linkAgents')} />
+      </ul>
+      <p class="muted recipe-verified" data-recipe-verified set:html={d('verified', { version: r.version, commit: r.commit, dir: `sites/dev/${FIXTURES_REL}/${r.slug}/` })} />
+    </article>
+  </DocLayout>
+</Page>
+<style is:global>
+  .recipe-step { min-width: 0; }
+  .recipe-n { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .recipe-note { font-size: var(--fs-sm); margin-top: -0.5rem; }
+  .recipe li > figure, .recipe li > .code { margin-top: 0.5rem; }
+  .recipe-verified { font-size: var(--fs-sm); margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+</style>

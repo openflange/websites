@@ -9,6 +9,7 @@ import { loadRootDoc, renderDoc, renderSiteMarkdown, loadSpecs } from '../../lib
 import { DOCS, docNext } from '../../content/fallbacks.mjs';
 import { useSite } from '../../lib/i18n.mjs';
 import SpecVersions from '../../components/SpecVersions.astro';
+import MarkdownActions from '../../components/MarkdownActions.astro';
 
 export function getStaticPaths() {
   // Root documents (/governance/ …) and one version list per spec identifier (/pipe/ …) share this route, in every
@@ -31,9 +32,12 @@ const foreign = Boolean(source) && locale !== 'en';
 // English pages take the document's own title; translated pages keep the translated title as the heading.
 const title = !def ? null : source?.data?.title && !foreign ? String(source.data.title) : t(`docs.${slug}.title`);
 const lead = def ? t(`docs.${slug}.lead`) : null;
+// The source file is also served as it is, at /<slug>.md (src/pages/[doc].md.js).
+const mdUrl = source ? `/${slug}.md` : null;
 ---
 {specName ? <SpecVersions name={specName} /> : (
 <Page title={def.draft ? t('doc.draftTitle', { title }) : title} description={lead} next={docNext(slug, t)}>
+  <Fragment slot="head">{mdUrl && <link rel="alternate" type="text/markdown" href={mdUrl} title={t('facts.md.docTitle')} />}</Fragment>
   <PageHead title={title} lead={lead}>
     <Fragment slot="pills">
       {def.draft && <Pill variant="draft" label={t('doc.draftPill')} />}
@@ -41,6 +45,7 @@ const lead = def ? t(`docs.${slug}.lead`) : null;
     </Fragment>
   </PageHead>
   <DocLayout toc={rendered.toc}>
+    {mdUrl && <p class="doc-md" data-pagefind-ignore><MarkdownActions href={mdUrl} /></p>}
     {foreign && (
       <Callout variant="note" title={t('doc.englishTitle')}>
         <p data-english-source-note>{t('doc.englishText')}</p>

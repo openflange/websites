@@ -1,0 +1,27 @@
+# csv ─▶ decode ─▶ typed ─▶ join (SQL query on crm.db) ─▶ matched ─┬─▶ joined
+#                                                                  └─▶ unmatched
+spec: openflange.org/pipeline/v0.1
+nodes:
+  decode:
+    pipe: std:csv-decode
+    inputs:
+      in: {from: inputs.csv}
+  typed:
+    pipe: std:cast                # the join key must have the type the database returns
+    inputs:
+      in: {from: decode.outputs.out}
+    parameters:
+      fields: {order_id: integer, customer_id: integer, amount_cents: integer}
+  join:
+    pipe: ./pipes/join-customers  # needs subprocess and filesystem.read: granted on the command line
+    inputs:
+      records: {from: typed.outputs.out}
+  matched:
+    pipe: std:filter              # rows without a customer go to `unmatched`
+    inputs:
+      in: {from: join.outputs.records}
+    parameters:
+      expr: 'item["customer"] != None'
+outputs:
+  joined: {from: matched.outputs.out}
+  unmatched: {from: matched.outputs.rejected}

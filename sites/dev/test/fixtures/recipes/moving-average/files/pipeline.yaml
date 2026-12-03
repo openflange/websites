@@ -1,0 +1,18 @@
+# records ─▶ window (std:window, sliding, per sensor) ─▶ mean (Starlark, one frame at a time) ─▶ means
+spec: openflange.org/pipeline/v0.1
+nodes:
+  window:
+    pipe: std:window
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      size: {$param: size}
+      step: 1                     # slide by one record
+      partitionBy: 'item["sensor"]'
+      emitPartial: false          # only full windows: a true moving average
+  mean:
+    pipe: ./pipes/window-mean
+    inputs:
+      windows: {from: window.outputs.out}
+outputs:
+  means: {from: mean.outputs.means}

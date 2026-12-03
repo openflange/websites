@@ -20,6 +20,7 @@ import { loadSpecs, listRfcs } from '../../lib/spec.mjs';
 import { useSite } from '../../lib/i18n.mjs';
 
 const { locale, t, l } = useSite(Astro);
+import { stdUrl } from '../../lib/nav.mjs';
 const ui = useUi(Astro);
 const specs = loadSpecs(locale);
 const dev = SITES.dev.url;
@@ -36,6 +37,32 @@ const hasRfc2 = listRfcs().some((r) => r.slug === '0002-pipes-as-query-functions
 const http = specs.find((s) => s.name === 'http');
 // The brand line stays English in every language; other languages add their own subtitle under it.
 const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
+// The one-sentence definition, verbatim from the shared dictionary, and who publishes this site (JSON-LD).
+const definition = ui.t('brand.definition');
+const ORG_ID = 'https://openflange.org/#organization';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': ORG_ID,
+      name: 'OpenFlange',
+      url: 'https://openflange.org/',
+      logo: 'https://openflange.org/apple-touch-icon.png',
+      sameAs: ['https://github.com/openflange'],
+    },
+    {
+      '@type': 'WebSite',
+      '@id': 'https://openflange.org/#website',
+      name: 'OpenFlange',
+      url: 'https://openflange.org/',
+      description: definition,
+      inLanguage: ['en', 'ru'],
+      license: 'https://creativecommons.org/licenses/by/4.0/',
+      publisher: { '@id': ORG_ID },
+    },
+  ],
+};
 ---
 <Page
   description={t('home.description')}
@@ -45,6 +72,9 @@ const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
     { href: '/governance/', label: t('home.next.governance.label'), desc: t('home.next.governance.desc') },
   ]}
 >
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
   <section class="hero">
     <div class="container hero-grid">
       <div>
@@ -59,6 +89,17 @@ const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
         <p class="cluster"><Pill kind="maturity" status="experimental" label={t('common.draftExperimental')} /> <span class="muted" style="font-size:var(--fs-sm)">{t('home.breaking')}</span></p>
       </div>
       <FlangeHero />
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="def-h" data-home-definition>
+    <div class="container">
+      <div class="section-head" style="margin-bottom:0">
+        <p class="eyebrow">{t('facts.home.eyebrow')}</p>
+        <h2 id="def-h">{t('facts.home.title')}</h2>
+        <p data-definition>{definition}</p>
+        <p style="font-size:var(--fs-sm)" set:html={t('facts.home.links')} />
+      </div>
     </div>
   </section>
 
@@ -105,6 +146,20 @@ const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
     </div>
   </section>
 
+  <section class="section" aria-labelledby="etl-h" data-home-etl>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.etl.eyebrow')}</p>
+        <h2 id="etl-h">{t('home.etl.title')}</h2>
+        <p>{t('home.etl.lead')}</p>
+      </div>
+      <ol class="steps" style="margin-bottom:2rem">
+        {t.get('home.etl.items').map((x) => <li class="step"><h3>{x.h}</h3><p>{x.p}</p></li>)}
+      </ol>
+      <a class="button" href={l('/etl/')}>{t('home.etl.cta')} <Icon name="arrow-right" /></a>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="ex-h">
     <div class="container">
       <div class="section-head">
@@ -146,6 +201,7 @@ const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
           </Card>
         ))}
       </ul>
+      <p style="margin-top:1.25rem" data-std-catalogue set:html={t('home.std.catalogue', { href: stdUrl(locale) })} />
       <h3 style="margin-top:3rem">{t('home.std.notTitle')}</h3>
       <ul class="pains pains--2">
         {notThis.map((x) => <li class="pain"><h3>{x.h}</h3><p>{x.p}</p></li>)}
@@ -180,7 +236,7 @@ const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
           <CodeBlock code={ex.TUGQL_QUERY} lang="text" title={t('home.any.tugqlCode')} />
           <Fragment slot="meta">
             <Pill kind="availability" status={tugql} label={labelOf(availability, 'tools', 'tugql-pipes')} />
-            <a href="https://tugql.org/" rel="noopener">tugql.org</a>
+            <a href="https://tugql.org/docs/pipes/" rel="noopener">{t('home.any.tugqlLink')}</a>
             {hasRfc2 ? <a href={l('/rfcs/0002-pipes-as-query-functions/')}>RFC 0002</a> : <a href={l('/rfcs/')}>{t('home.any.rfcMissing')}</a>}
           </Fragment>
         </Card>

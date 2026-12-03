@@ -1,0 +1,58 @@
+---
+// /faq/ — short answers to direct questions. Text: src/i18n/*.json under `faq`; order: src/content/facts.mjs.
+// The FAQPage JSON-LD carries exactly the visible answers as plain text (test/facts.test.mjs compares them).
+import { localePaths, plain } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { FAQ } from '../../content/facts.mjs';
+
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+// "What is OpenFlange?" is answered with the one-sentence definition, verbatim.
+const items = FAQ.map((key) => ({ key, q: t(`faq.items.${key}.q`), a: key === 'what' ? ui.t('brand.definition') : t(`faq.items.${key}.a`) }));
+const pageUrl = `https://openflange.org${l('/faq/')}`;
+const one = (s) => plain(s).replace(/\s+/g, ' ').trim();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  name: t('faq.title'),
+  url: pageUrl,
+  inLanguage: locale,
+  mainEntity: items.map((x) => ({ '@type': 'Question', name: one(x.q), acceptedAnswer: { '@type': 'Answer', text: one(x.a) } })),
+};
+---
+<Page title={t('faq.title')} description={t('faq.description')}
+  next={[
+    { href: '/compare/', label: t('faq.next.compare.label'), desc: t('faq.next.compare.desc') },
+    { href: '/glossary/', label: t('faq.next.glossary.label'), desc: t('faq.next.glossary.desc') },
+    { href: 'https://openflange.dev/quickstart/', label: t('faq.next.quickstart.label'), desc: t('faq.next.quickstart.desc') },
+  ]}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={t('faq.title')} lead={t('faq.lead')}>
+    <Fragment slot="pills"><Pill kind="maturity" status="experimental" label={t('common.draftExperimental')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={items.map((x) => ({ depth: 2, id: x.key, text: x.q }))}>
+    <article class="prose faq" data-faq>
+      {items.map((x) => (
+        <section data-faq-item={x.key} aria-labelledby={x.key}>
+          <h2 id={x.key} data-faq-question>{x.q}</h2>
+          <p data-faq-answer set:html={x.a} />
+        </section>
+      ))}
+      <p class="faq-meta" set:html={t('facts.correct')} />
+    </article>
+  </DocLayout>
+</Page>
+<style is:global>
+  .faq h2 { font-size: 1.25rem; overflow-wrap: break-word; }
+  .faq [data-faq-answer] { overflow-wrap: break-word; }
+  .faq [data-faq-answer] code { overflow-wrap: anywhere; }
+  .faq-meta { color: var(--muted); font-size: var(--fs-sm); margin-top: 2rem; }
+</style>

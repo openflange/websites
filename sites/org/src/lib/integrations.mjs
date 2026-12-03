@@ -11,7 +11,7 @@ const PREFIXED_LOCALES = LOCALES.filter((l) => l !== DEFAULT_LOCALE);
  * After the build:
  *  - copy SPEC_DIR/schemas/**.json to /schemas/ so `$id` URLs resolve;
  *  - write _redirects (old /specs/<name>/<version>/ paths, /<name>/latest), with the same rules under /ru/;
- *  - extend _headers with a text/markdown + CORS entry for every /<name>/<version>.md.
+ *  - extend _headers with a text/markdown + CORS entry for every /<name>/<version>.md, /<doc>.md and /rfcs/<slug>.md.
  */
 export function specSiteFiles() {
   return {
@@ -59,9 +59,14 @@ export function specSiteFiles() {
             if (latest) redirects.push(`${prefix}/${name}/latest ${prefix}/${name}/${latest}/ 302`, `${prefix}/${name}/latest/ ${prefix}/${name}/${latest}/ 302`);
           }
         }
+        // Raw Markdown of the other documents rendered from the specification repository: root documents
+        // (/governance.md, /changelog.md …) and RFCs (/rfcs/<slug>.md). Same headers as the specifications.
+        const mdHeader = (url) => `${url}\n  Content-Type: text/markdown; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n`;
+        const mdIn = (dir) => (fs.existsSync(path.join(out, dir)) ? fs.readdirSync(path.join(out, dir)).filter((f) => f.endsWith('.md')).sort().map((f) => `${dir ? `/${dir}` : ''}/${f}`) : []);
+        for (const url of [...mdIn(''), ...mdIn('rfcs')]) headers.push(mdHeader(url));
         fs.writeFileSync(path.join(out, '_redirects'), redirects.join('\n') + '\n');
         const hp = path.join(out, '_headers');
-        fs.writeFileSync(hp, fs.readFileSync(hp, 'utf8').trimEnd() + '\n\n# Generated: raw Markdown of each specification\n' + headers.join('\n'));
+        fs.writeFileSync(hp, fs.readFileSync(hp, 'utf8').trimEnd() + '\n\n# Generated: raw Markdown of each specification, root document and RFC\n' + headers.join('\n'));
         logger.info(`wrote _redirects (${redirects.length - 1} rules) and ${headers.length} Markdown header entries`);
       },
     },

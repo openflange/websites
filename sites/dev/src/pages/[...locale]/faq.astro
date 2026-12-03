@@ -1,0 +1,44 @@
+---
+// Direct developer questions. The visible answers and the FAQPage JSON-LD are the same strings:
+// the structured data is the plain text of what is shown.
+import { localePaths, plain } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { INSTALL } from '../../content/examples.mjs';
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const vars = {
+  go: '1.27', install: esc(INSTALL), quickstart: l('/quickstart/'), manifest: l('/concepts/manifest/'),
+  etl: l('/etl/'), batch: l('/concepts/batch/'), agents: l('/agents/'),
+};
+const items = Object.keys(t.get('faq.q')).map((id) => ({ id, q: t(`faq.q.${id}`), a: id === 'what' ? ui.t('brand.definition') : t(`faq.a.${id}`, vars) }));
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: locale,
+  mainEntity: items.map((x) => ({ '@type': 'Question', name: plain(x.q), acceptedAnswer: { '@type': 'Answer', text: plain(x.a) } })),
+};
+---
+<Page title={t('faq.title')} description={t('faq.description')}
+  next={[{ href: l('/quickstart/'), label: t('faq.next.quickstart') }, { href: l('/recipes/'), label: t('faq.next.recipes') }, { href: l('/agents/'), label: t('faq.next.agents') }]}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={t('faq.title')} lead={t('faq.lead')} />
+  <div class="container section section--tight">
+    <article class="prose faq">
+      {items.map((x) => (
+        <section data-faq={x.id}>
+          <h2 id={x.id}>{x.q}</h2>
+          <p data-faq-a set:html={x.a} />
+        </section>
+      ))}
+    </article>
+  </div>
+</Page>
+<style is:global>
+  .faq { max-width: 46rem; }
+  .faq section:first-child h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+</style>

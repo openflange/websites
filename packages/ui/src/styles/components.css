@@ -339,3 +339,8 @@ div.dg-switch { --dg-bg: var(--bg); }
 @media (min-width: 1241px) { .header-row { flex-wrap: nowrap; } .site-nav ul { flex-wrap: nowrap; } .site-nav a { white-space: nowrap; padding-inline: 0.55rem; } .brand { flex: none; } }
 @media (min-width: 1241px) and (max-width: 1500px) { html[lang='ru'] .site-nav a { font-size: 0.82rem; padding-inline: 0.42rem; } html[lang='ru'] .brand-site { display: none; } .site-nav { gap: 0.5rem; } .header-row { gap: 0.5rem 0.75rem; } }
 html[lang='ru'] .hero h1 { font-size: clamp(2.1rem, 4.4vw, 3.75rem); }
+
+
+/* Long documents (specifications): code blocks and tables below the fold are laid out and painted when they
+   approach the viewport. The remembered size (auto) keeps the scroll height stable once seen. */
+@media screen { .doc-main .codeblock, .doc-main .table-wrap { content-visibility: auto; contain-intrinsic-size: auto 11rem; } }

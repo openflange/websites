@@ -1,0 +1,219 @@
+---
+// /std/<name>/ — one page per standard pipe. Everything factual on it is read from the pipe's manifest and tests
+// (src/lib/std.mjs); the use cases and guides are editorial (src/lib/std-content.mjs).
+import { withLocales, plain } from '@openflange/ui/lib/i18n.mjs';
+import Page from '../../../layouts/Page.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import PortsDiagram from '@openflange/ui/components/PortsDiagram.astro';
+import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+import { loadStd, verifiedRun, recordedScenes, descriptionHtml, GO_REPO } from '../../../lib/std.mjs';
+import { describe, useCases, explainerSource, explainerLink, roleOf } from '../../../lib/std-content.mjs';
+import { ILLUSTRATIONS } from '../../../data/std-illustrations.mjs';
+import runData from '../../../data/std-run.json';
+import StdExample from '../../../components/StdExample.astro';
+import StdIllustration from '../../../components/StdIllustration.astro';
+import '../../../styles/std.css';
+
+export function getStaticPaths() {
+  return withLocales(loadStd().pipes.map((p) => ({ params: { name: p.name }, props: { name: p.name } })));
+}
+const { name } = Astro.props;
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const std = loadStd();
+const pipe = std.byName.get(name);
+const index = std.pipes.indexOf(pipe);
+const prev = std.pipes[index - 1];
+const nextP = std.pipes[index + 1];
+const desc = describe(pipe, t, locale);
+const use = useCases(name, locale);
+const run = verifiedRun(pipe, runData);
+const illustration = ILLUSTRATIONS[name];
+const scenes = recordedScenes(name, illustration, runData);
+const labels = { linkTo: ui.t('docs.linkTo'), table: ui.t('docs.table') };
+const md = (src, opts = {}) => renderMarkdown(src, { resolveLink: explainerLink(locale), labels, ...opts });
+// Ids inside rendered Markdown get a prefix, so they never collide with the section ids of this page.
+const prefixIds = (html, prefix) => html.replace(/\bid="([^"]+)"/g, `id="${prefix}$1"`).replace(/href="#([^"]+)"/g, `href="#${prefix}$1"`);
+const explainerSrc = explainerSource(name, locale);
+const explainer = explainerSrc ? await md(explainerSrc, { keywords: false }) : null;
+// Heading ids of a guide are the English ones in every language, so a link to a section works on both pages.
+if (explainer && locale !== 'en') {
+  const en = explainerSource(name, 'en');
+  const enToc = en ? (await md(en, { keywords: false, tocDepth: 6 })).toc : [];
+  const own = (await md(explainerSrc, { keywords: false, tocDepth: 6 })).toc;
+  if (enToc.length === own.length) own.forEach((h, i) => {
+    explainer.html = explainer.html.replaceAll(`id="${h.id}"`, `id="${enToc[i].id}"`).replaceAll(`href="#${h.id}"`, `href="#${enToc[i].id}"`);
+    for (const x of explainer.toc) if (x.id === h.id) x.id = enToc[i].id;
+  });
+}
+// The manifest body: its own title line is dropped (the page has the h1) and its headings sit under our h2.
+const body = pipe.body.replace(/^\s*# [^\n]*\n/, '').replace(/^(#{1,5}) /gm, '#$1 ').trim();
+const notes = body ? await md(body, { keywords: false }) : null;
+const notesHtml = notes ? prefixIds(notes.html, 'notes-') : '';
+const group = std.groups.find((g) => g.id === pipe.group);
+const groupTitle = (g) => (t.has(`std.groups.${g.id}.title`) ? t(`std.groups.${g.id}.title`) : g.title);
+const sidebar = std.groups.map((g) => ({ title: groupTitle(g), items: g.pipes.map((n) => ({ href: l(`/std/${n}/`), label: `std:${n}` })) }));
+const S = (k) => t(`std.pipe.sections.${k}`);
+const sections = [
+  ['ports', true], ['parameters', true], ['when', !!use], ['how', !!(scenes || explainer)], ['example', !!pipe.example], ['run', !!run], ['notes', !!notes], ['reference', true],
+].filter(([, on]) => on).map(([k]) => ({ k, id: { when: 'when-to-use', how: 'how-it-works', run: 'run-it' }[k] ?? k, title: S(k) }));
+const has = (k) => sections.some((s) => s.k === k);
+const toc = sections.flatMap((s) => [{ depth: 2, id: s.id, text: s.title }, ...(s.k === 'how' && explainer ? explainer.toc.filter((x) => x.depth === 3).map((x) => ({ depth: 3, id: x.id, text: x.text })) : [])]);
+const yes = (b) => (b ? t('std.pipe.yes') : t('std.pipe.no'));
+const show = (v) => (typeof v === 'string' ? JSON.stringify(v) : JSON.stringify(v));
+const allPorts = [...pipe.inputs.map((p) => ({ ...p, dir: 'input' })), ...pipe.outputs.map((p) => ({ ...p, dir: 'output' }))];
+const usesExpressions = pipe.parameters.some((p) => /Starlark/.test(p.description));
+const commit = runData.verifiedAgainst?.commit;
+const title = t('std.pipe.title', { name, title: pipe.title });
+const role = roleOf(pipe);
+---
+<Page title={title} description={t('std.pipe.metaDescription', { name, description: plain(desc) })} ogType="article">
+  <div class="page-head">
+    <div class="container">
+      <nav class="crumbs" aria-label={ui.t('docs.breadcrumb')}>
+        <ol><li><a href={l('/std/')}>{t('std.title')}</a></li><li><a href={l(`/std/#${pipe.group}`)}>{groupTitle(group)}</a></li><li><span aria-current="page">std:{name}</span></li></ol>
+      </nav>
+      <div class="cluster">
+        <span class="std-role" title={t(`std.role.${role}.hint`)}>{t(`std.role.${role}.tag`)}</span>
+        <Pill kind="maturity" status={pipe.maturity} />
+        {pipe.requires.map((r) => <span class="pill pill--neutral" title={t('std.card.requiresHint', { name: r })}>{t('std.card.requires', { name: r })}</span>)}
+      </div>
+      <h1 class="std-h1" id="pipe">{t('std.pipe.h1', { name })} <a class="anchor" href="#pipe" data-copy-link aria-label={t('std.pipe.copyLink', { name })}>#</a></h1>
+      <p class="lead" data-std-description set:html={desc} />
+      {use && <p class="std-gloss">{t('std.card.useCase')} {use.card.charAt(0).toLowerCase() + use.card.slice(1)}.</p>}
+      <p class="std-gloss">{t('std.pipe.gloss')}</p>
+    </div>
+  </div>
+  <DocLayout sidebar={sidebar} toc={toc} sidebarLabel={t('std.pipe.sidebar')}>
+    <article class="prose" data-std-pipe={name}>
+      {sections.map((s) => (
+        <section class="std-section" id={s.id} aria-labelledby={`${s.id}-h`}>
+          <h2 id={`${s.id}-h`}>{s.title} <a class="anchor" href={`#${s.id}`} data-copy-link aria-label={labels.linkTo.replace('{title}', s.title)}>#</a></h2>
+
+          {s.k === 'ports' && (
+            <>
+              <PortsDiagram name={`std:${name}`} id={`ports-${name}`} inputs={pipe.inputs} outputs={pipe.outputs} />
+              {pipe.kind === 'source' && <p class="muted">{t('std.pipe.ports.source')}</p>}
+              {pipe.kind === 'sink' && <p class="muted">{t('std.pipe.ports.sink')}</p>}
+              <div class="table-wrap" tabindex="0" role="group" aria-label={t('std.pipe.ports.caption', { name })}>
+                <table data-std-ports>
+                  <caption>{t('std.pipe.ports.caption', { name })}</caption>
+                  <thead><tr><th scope="col">{t('std.pipe.ports.port')}</th><th scope="col">{t('std.pipe.ports.direction')}</th><th scope="col">{t('std.pipe.ports.kind')}</th><th scope="col">{t('std.pipe.ports.required')}</th><th scope="col">{t('std.pipe.ports.description')}</th></tr></thead>
+                  <tbody>
+                    {allPorts.map((p) => (
+                      <tr data-port={p.name} data-dir={p.dir}>
+                        <th scope="row"><code>{p.name}</code></th>
+                        <td>{t(`std.pipe.ports.${p.dir}`)}</td>
+                        <td><code>{p.kind}</code></td>
+                        <td>{yes(p.required)}</td>
+                        <td>
+                          {p.description && <span lang={locale === 'en' ? undefined : 'en'} set:html={descriptionHtml(p.description)} />}
+                          {p.variadic && <span> {t('std.pipe.ports.variadic')}.</span>}
+                          {p.mediaTypes.length > 0 && <span> {t('std.pipe.ports.mediaTypes', { types: p.mediaTypes.join(', ') })}</span>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+
+          {s.k === 'parameters' && (pipe.parameters.length === 0 ? <p data-std-noparams>{t('std.pipe.params.none')}</p> : (
+            <div class="table-wrap" tabindex="0" role="group" aria-label={t('std.pipe.params.caption', { name })}>
+              <table data-std-params>
+                <caption>{t('std.pipe.params.caption', { name })}</caption>
+                <thead><tr><th scope="col">{t('std.pipe.params.name')}</th><th scope="col">{t('std.pipe.params.type')}</th><th scope="col">{t('std.pipe.params.default')}</th><th scope="col">{t('std.pipe.params.required')}</th><th scope="col">{t('std.pipe.params.description')}</th></tr></thead>
+                <tbody>
+                  {pipe.parameters.map((p) => (
+                    <tr data-param={p.name} data-type={p.type} data-required={String(p.required)} data-default={p.hasDefault ? JSON.stringify(p.default) : undefined}>
+                      <th scope="row"><code>{p.name}</code></th>
+                      <td><code>{p.type}</code></td>
+                      <td>{p.hasDefault ? <code>{show(p.default)}</code> : <span class="muted">{t('std.pipe.dash')}</span>}</td>
+                      <td>{yes(p.required)}</td>
+                      <td>
+                        {p.description && <span lang={locale === 'en' ? undefined : 'en'} set:html={descriptionHtml(p.description)} />}
+                        {p.enum && <span> {t('std.pipe.params.oneOf', { values: p.enum.map((v) => String(v)).join(', ') })}</span>}
+                        {p.minimum != null && <span> {t('std.pipe.params.min', { value: p.minimum })}</span>}
+                        {p.maximum != null && <span> {t('std.pipe.params.max', { value: p.maximum })}</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ))}
+
+          {s.k === 'when' && (
+            <>
+              <ul class="std-uses" data-std-when>{use.when.map((x) => <li set:html={x} />)}</ul>
+              {use.instead.length > 0 && (
+                <>
+                  <h3 id="instead">{t('std.pipe.instead')}</h3>
+                  <ul class="std-uses" data-std-instead>{use.instead.map((x) => <li set:html={x} />)}</ul>
+                </>
+              )}
+            </>
+          )}
+
+          {s.k === 'how' && (
+            <>
+              {scenes && <StdIllustration pipe={pipe} illustration={illustration} scenes={scenes} />}
+              {explainer && <div data-std-explainer set:html={explainer.html} />}
+            </>
+          )}
+
+          {s.k === 'example' && <StdExample pipe={pipe} node={runData.nodes?.[name]} />}
+
+          {s.k === 'run' && (
+            <div data-std-run>
+              <p>{t('std.pipe.run.intro')} <span set:html={t('std.pipe.run.install')} /></p>
+              <div data-std-io="command"><CodeBlock code={run.command} lang="bash" title={t('std.pipe.run.command')} /></div>
+              <div data-std-io="stdout" data-port={run.stdoutPort}><CodeBlock code={run.stdout} lang={pipe.outputs.find((o) => o.name === run.stdoutPort)?.kind === 'text' ? 'text' : 'json'} title={t('std.pipe.run.stdout', { port: run.stdoutPort })} /></div>
+              {Object.entries(run.files ?? {}).map(([file, content]) => (
+                <div data-std-io="file" data-file={file}><CodeBlock code={content} lang="json" title={t('std.pipe.run.file', { file, port: file.replace(/\.ndjson$/, '') })} /></div>
+              ))}
+              {commit && <p class="std-verified" set:html={t('std.pipe.run.verified', { cli: plain(runData.verifiedAgainst.cli), commit: commit.slice(0, 7), url: `${GO_REPO}/commit/${commit}` })} />}
+            </div>
+          )}
+
+          {s.k === 'notes' && (
+            <>
+              {locale === 'en'
+                ? <p class="muted" set:html={t('std.pipe.notes.intro')} />
+                : <Callout variant="important" title={t('std.pipe.notes.englishTitle')}><p>{t('std.pipe.notes.englishText')}</p></Callout>}
+              <div lang="en" data-std-notes data-pagefind-ignore={locale === 'en' ? undefined : ''} set:html={notesHtml} />
+            </>
+          )}
+
+          {s.k === 'reference' && (
+            <>
+              <dl class="std-facts">
+                {pipe.maturity && <div><dt>{t('std.pipe.reference.maturity')}</dt><dd><Pill kind="maturity" status={pipe.maturity} /></dd></div>}
+                {pipe.requires.length > 0 && <div><dt>{t('std.pipe.reference.requires')}</dt><dd>{pipe.requires.map((r, i) => <>{i > 0 && ', '}<code>{r}</code></>)}</dd></div>}
+                {pipe.scope && <div><dt>{t('std.pipe.reference.scope')}</dt><dd><code>{pipe.scope}</code></dd></div>}
+                {pipe.version && <div><dt>{t('std.pipe.reference.version')}</dt><dd><code>{pipe.version}</code></dd></div>}
+              </dl>
+              <ul class="std-links">
+                {pipe.anchor
+                  ? <li data-std-normative set:html={t('std.pipe.reference.normative', { url: l(pipe.normativeUrl), heading: pipe.heading })} />
+                  : <li data-std-normative set:html={t('std.pipe.reference.normativeNoSection', { url: l(pipe.normativeUrl) })} />}
+                <li data-std-source set:html={t('std.pipe.reference.manifest', { url: pipe.sourceUrl, version: std.version, name })} />
+                {usesExpressions && <li set:html={t('std.pipe.reference.expressions')} />}
+              </ul>
+            </>
+          )}
+        </section>
+      ))}
+    </article>
+    <nav class="pager" aria-label={t('std.pipe.pager.aria')} data-pagefind-ignore>
+      {prev ? <a rel="prev" href={l(prev.path)}><small>{t('std.pipe.pager.prev')}</small>std:{prev.name}</a> : <a rel="prev" href={l('/std/')}><small>{t('std.pipe.pager.prev')}</small>{t('std.pipe.pager.all')}</a>}
+      {nextP ? <a rel="next" href={l(nextP.path)}><small>{t('std.pipe.pager.next')}</small>std:{nextP.name}</a> : <a rel="next" href={l('/std/')}><small>{t('std.pipe.pager.next')}</small>{t('std.pipe.pager.all')}</a>}
+    </nav>
+  </DocLayout>
+</Page>

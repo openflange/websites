@@ -1,0 +1,226 @@
+---
+// /etl/ — the ETL use case from the standard's point of view: each extract, transform and load step is a pipe
+// with a declared contract. Code comes from src/content/etl.mjs, prose from the dictionaries (`etl`).
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Icon from '@openflange/ui/components/Icon.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import FlowDiagram from '@openflange/ui/components/FlowDiagram.astro';
+import EtlStrip from '@openflange/ui/components/EtlStrip.astro';
+import * as ex from '@openflange/ui/lib/examples.mjs';
+import { SITES } from '@openflange/ui/lib/sites.mjs';
+import { statusOf, labelOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../dev/src/data/availability.json';
+import { loadSpecs } from '../../lib/spec.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { stdUrl } from '../../lib/nav.mjs';
+import { STAGES, manifestPath, ETL_PIPELINE, CAST_COMMAND, CAST_SERVE, SPEC_NAMES } from '../../content/etl.mjs';
+
+const { locale, t, l } = useSite(Astro);
+const specs = loadSpecs(locale);
+const spec = (name) => specs.find((s) => s.name === name);
+const etlSpecs = SPEC_NAMES.map(spec).filter(Boolean);
+const http = spec('http');
+const status = (key) => statusOf(availability, 'tools', key);
+const label = (key) => labelOf(availability, 'tools', key);
+const std = (name) => `std:${name}`;
+
+const nodes = [
+  { id: 'extract', x: 10, y: 24, w: 170, h: 64, title: 'std:file-source', sub: t('etl.stages.items.extract.h'), tone: 'accent' },
+  { id: 'typed', x: 232, y: 24, w: 140, h: 64, title: 'std:cast', sub: t('etl.stages.items.transform.h'), tone: 'accent' },
+  { id: 'checked', x: 424, y: 24, w: 200, h: 64, title: 'std:validate-schema', sub: t('etl.stages.items.transform.h'), tone: 'accent' },
+  { id: 'load', x: 690, y: 24, w: 160, h: 64, title: 'std:file-sink', sub: t('etl.stages.items.load.h'), tone: 'accent' },
+  { id: 'rejected', x: 690, y: 136, w: 160, h: 44, title: 'output: rejected', shape: 'pill', tone: 'ghost' },
+];
+const edges = [
+  { from: 'extract', to: 'typed', anim: true },
+  { from: 'typed', to: 'checked', anim: true },
+  { from: 'checked', to: 'load', anim: true },
+  { from: 'checked', to: 'rejected', dashed: true },
+];
+---
+<Page title={t('etl.title')} description={t('etl.description')}>
+  <PageHead title={t('etl.title')} lead={t('etl.lead')} eyebrow={t('etl.eyebrow')}>
+    <Fragment slot="pills"><Pill kind="maturity" status="experimental" label={t('common.draftExperimental')} /></Fragment>
+    <div class="cluster etl-cta">
+      <a class="button" href={l('/pipe/v0.1/')}>{t('etl.ctaPipe')} <Icon name="arrow-right" /></a>
+      <a class="button button--ghost" href={stdUrl(locale)}>{t('etl.ctaStd')}</a>
+    </div>
+  </PageHead>
+
+  <section class="section" aria-labelledby="etl-problem-h" data-etl-problem>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.problem.eyebrow')}</p>
+        <h2 id="etl-problem-h">{t('etl.problem.title')}</h2>
+        <p>{t('etl.problem.lead')}</p>
+      </div>
+      <ul class="pains">
+        {t.get('etl.problem.items').map((x) => (
+          <li class="pain">
+            <h3>{x.h}</h3>
+            <p>{x.p}</p>
+            <p class="fix"><Icon name="check" /> <span>{x.fix}</span></p>
+          </li>
+        ))}
+      </ul>
+      <p class="etl-note">{t('etl.problem.after')}</p>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="etl-stages-h" data-etl-stages>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.stages.eyebrow')}</p>
+        <h2 id="etl-stages-h">{t('etl.stages.title')}</h2>
+        <p set:html={t('etl.stages.lead')} />
+      </div>
+      <ol class="etl-stages">
+        {STAGES.map((s) => (
+          <li class="etl-stage" data-etl-stage={s.key}>
+            <div class="etl-stage-text">
+              <h3>{t(`etl.stages.items.${s.key}.h`)}</h3>
+              <p set:html={t(`etl.stages.items.${s.key}.p`)} />
+              <p class="etl-stage-links">
+                <span>{t('etl.stages.catalogue')}</span>
+                {[s.name, ...s.also].map((name) => <a href={stdUrl(locale, name)}><code>{std(name)}</code></a>)}
+              </p>
+            </div>
+            <CodeBlock code={s.excerpt} lang="yaml" title={t('etl.stages.excerpt', { path: manifestPath(s.name) })} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="etl-compose-h" data-etl-compose>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.compose.eyebrow')}</p>
+        <h2 id="etl-compose-h">{t('etl.compose.title')}</h2>
+        <p set:html={t('etl.compose.lead')} />
+      </div>
+      <FlowDiagram id="etl-flow" width={860} height={200} nodes={nodes} edges={edges} title={t('etl.compose.diagramTitle')} caption={t('etl.compose.diagramCaption')} minWidth="40rem"
+        vertical={[['extract'], ['typed'], ['checked'], ['load', 'rejected']]} />
+      <div class="etl-compose">
+        <CodeBlock code={ETL_PIPELINE} lang="yaml" title={t('etl.compose.codeTitle')} />
+        <div class="etl-compose-text">
+          <p class="etl-illustration"><Pill variant="draft" label={t('etl.compose.illustration')} /></p>
+          <p set:html={t('etl.compose.note')} />
+          <p set:html={t('etl.compose.swap')} />
+          <p><a href={l('/pipeline/v0.1/')}>{t('etl.compose.specLink')} <Icon name="arrow-right" /></a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="etl-surfaces-h" data-etl-surfaces>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.surfaces.eyebrow')}</p>
+        <h2 id="etl-surfaces-h">{t('etl.surfaces.title')}</h2>
+        <p>{t('etl.surfaces.lead')}</p>
+      </div>
+      <ul class="cards cards--2">
+        <Card title={t('etl.surfaces.cliTitle')} icon="terminal">
+          <p>{t('etl.surfaces.cliText')}</p>
+          <CodeBlock code={CAST_COMMAND} lang="bash" />
+          <Fragment slot="meta"><span data-etl-surface="cli"><Pill kind="availability" status={status('cli')} label={label('cli')} /></span><a href={l(`${SITES.dev.url}/cli/`)}>{t('home.any.cliLink')}</a></Fragment>
+        </Card>
+        <Card title={t('etl.surfaces.httpTitle')} icon="globe">
+          <p>{t('etl.surfaces.httpText')}</p>
+          <CodeBlock code={CAST_SERVE} lang="bash" />
+          <Fragment slot="meta"><span data-etl-surface="http-serve"><Pill kind="availability" status={status('http-serve')} label={label('http-serve')} /></span><a href={http.href}>{http.title}</a></Fragment>
+        </Card>
+        <Card title={t('etl.surfaces.tugqlTitle')} icon="database">
+          <p set:html={t('etl.surfaces.tugqlText')} />
+          <CodeBlock code={ex.TUGQL_QUERY} lang="text" title={t('home.any.tugqlCode')} />
+          <Fragment slot="meta"><span data-etl-surface="tugql-pipes"><Pill kind="availability" status={status('tugql-pipes')} label={label('tugql-pipes')} /></span><a href="https://tugql.org/docs/pipes/" rel="noopener">{t('home.any.tugqlLink')}</a></Fragment>
+        </Card>
+        <Card title={t('etl.surfaces.datatugTitle')} icon="canvas">
+          <p set:html={t('etl.surfaces.datatugText')} />
+          <Fragment slot="meta"><span data-etl-surface="datatug-designer"><Pill kind="availability" status={status('datatug-designer')} label={label('datatug-designer')} /></span></Fragment>
+        </Card>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="etl-specs-h" data-etl-specs>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.specs.eyebrow')}</p>
+        <h2 id="etl-specs-h">{t('etl.specs.title')}</h2>
+        <p>{t('etl.specs.lead')}</p>
+      </div>
+      <ul class="cards">
+        {etlSpecs.map((s) => (
+          <Card href={s.href} title={s.title} icon={s.icon}>
+            <p set:html={t(`etl.specs.roles.${s.name}`)} />
+            <Fragment slot="meta">
+              {s.published
+                ? <Pill kind="maturity" status={s.latest.status} prefix={t('common.maturity')} />
+                : <Pill variant="draft" label={t('common.draftNotPublished')} />}
+              <span class="chip chip--plain">{s.latest.version}</span>
+            </Fragment>
+          </Card>
+        ))}
+      </ul>
+      <p class="etl-note" set:html={t('etl.specs.governance')} />
+      <p class="etl-note" data-etl-catalogue set:html={t('etl.specs.catalogue', { href: stdUrl(locale) })} />
+    </div>
+  </section>
+
+  <section class="section section--soft" aria-labelledby="etl-not-h" data-etl-not>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.not.eyebrow')}</p>
+        <h2 id="etl-not-h">{t('etl.not.title')}</h2>
+        <p>{t('etl.not.lead')}</p>
+      </div>
+      <ul class="pains">
+        {t.get('etl.not.items').map((x) => <li class="pain"><h3>{x.h}</h3><p>{x.p}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-labelledby="etl-next-h" data-etl-elsewhere>
+    <div class="container">
+      <h2 id="etl-next-h" class="etl-next-h">{t('etl.elsewhere.title')}</h2>
+      <p class="etl-note" set:html={t('etl.elsewhere.text', { dev: l(`${SITES.dev.url}/etl/`), com: l(`${SITES.com.url}/etl/`) })} />
+    </div>
+  </section>
+
+  <EtlStrip current="org" datatugStatus={statusOf(availability, 'tools', 'datatug-designer')} />
+</Page>
+<style is:global>
+  .etl-cta { margin-top: 1.25rem; }
+  .etl-note { max-width: var(--measure, 46rem); color: var(--muted); margin: 1.5rem 0 0; }
+  .etl-note + .etl-note { margin-top: 0.75rem; }
+  .etl-next-h { font-size: var(--fs-lg); margin-bottom: 0; }
+  .etl-next-h + .etl-note { margin-top: 0.6rem; }
+  /* One row per stage: the explanation beside the manifest excerpt; stacked on narrow screens. */
+  .etl-stages { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-5); }
+  .etl-stage { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); align-items: start; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: 1.25rem 1.3rem; }
+  .etl-stage > * { min-width: 0; margin: 0; }
+  .etl-stage h3 { font-size: 1.12rem; margin-bottom: 0.4rem; overflow-wrap: break-word; }
+  .etl-stage-text p { color: var(--muted); font-size: var(--fs-sm); margin: 0 0 0.75rem; }
+  .etl-stage-links { display: flex; flex-wrap: wrap; gap: 0.35rem 0.75rem; align-items: baseline; }
+  .etl-stage-links:last-child { margin-bottom: 0; }
+  /* Code titles here are file paths and names (OPENFLANGE.md, TugQL): keep their case, and wrap instead of cutting them. */
+  .etl-stage .codeblock-head .lang, [data-etl-surfaces] .codeblock-head .lang { text-transform: none; }
+  .etl-stage .codeblock-head { padding-block: 0.35rem; }
+  .etl-stage .codeblock-head .lang { white-space: normal; overflow-wrap: anywhere; }
+  .etl-compose { display: grid; gap: var(--s-5); grid-template-columns: minmax(0, 1fr); align-items: start; margin-top: var(--s-5); }
+  .etl-compose > * { min-width: 0; margin: 0; }
+  .etl-compose-text p { color: var(--muted); margin: 0 0 0.9rem; }
+  .etl-compose-text .pill { white-space: normal; text-align: left; max-width: 100%; }
+  @media (min-width: 860px) {
+    .etl-stage { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: var(--s-6); }
+    .etl-compose { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  }
+  [data-etl-surfaces] .card h3, [data-etl-problem] .pain h3, [data-etl-not] .pain h3, .page-head h1 { overflow-wrap: break-word; }
+</style>

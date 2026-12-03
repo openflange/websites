@@ -13,6 +13,7 @@ import { useSite } from '../../lib/i18n.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { tool, toolLabel } from '../../lib/status.mjs';
 import { INSTALL } from '../../content/examples.mjs';
+import { benchPublished } from '../../lib/bench.mjs';
 const { t, l } = useSite(Astro);
 const ui = useUi(Astro);
 const cli = tool('cli');
@@ -99,6 +100,8 @@ const toc = ['commands', 'example', 'output', 'exit', 'registry', 'grants', 'pro
 
       <h2 id="perf">{h('perf')}</h2>
       <p set:html={t('cli.perf')} />
+      <p set:html={t('cli.perfBatch')} />
+      {benchPublished() && <p set:html={t('cli.perfBench')} />}
 
       <h2 id="not">{h('not')}</h2>
       <p>{t('cli.not')}</p>

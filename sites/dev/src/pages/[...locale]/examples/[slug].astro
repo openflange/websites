@@ -21,7 +21,7 @@ const { locale, t, l } = useSite(Astro);
 const ui = useUi(Astro);
 const ex = localizeExample(EXAMPLES[index], t);
 const status = example(ex.slug);
-const notes = ex.notes ? localizeHtml((await renderMarkdown(ex.notes, { keywords: false, labels: { linkTo: ui.t('docs.linkTo'), table: ui.t('docs.table') } })).html, locale) : null;
+const notes = ex.notes ? localizeHtml((await renderMarkdown(ex.notes, { keywords: false, labels: { linkTo: ui.t('docs.linkTo'), table: ui.t('docs.table'), copy: ui.t('code.copy') } })).html, locale) : null;
 const nextEx = localizeExample(EXAMPLES[(index + 1) % EXAMPLES.length], t);
 const d = (k) => t(`examplesPage.detail.${k}`);
 ---

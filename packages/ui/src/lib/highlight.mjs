@@ -29,11 +29,11 @@ export async function highlight(code, lang) {
 }
 
 /** Complete code figure: language label + copy button (the button is revealed by JS) + highlighted code. */
-export function codeFigureSync(highlighter, code, lang, title) {
+export function codeFigureSync(highlighter, code, lang, title, copyLabel = 'Copy') {
   const label = title || (lang && lang !== 'text' ? lang : 'text');
   return (
     `<figure class="codeblock"><div class="codeblock-head"><span class="lang">${escapeHtml(label)}</span>` +
-    `<button type="button" class="copy-btn" data-copy hidden><span data-copy-label>Copy</span></button></div>` +
+    `<button type="button" class="copy-btn" data-copy hidden><span data-copy-label>${escapeHtml(copyLabel)}</span></button></div>` +
     `${highlightSync(highlighter, code, lang)}</figure>`
   );
 }

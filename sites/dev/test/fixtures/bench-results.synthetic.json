@@ -1,0 +1,441 @@
+{
+ "synthetic": true,
+ "$comment": "SYNTHETIC TEST FIXTURE. These numbers are invented for the site's build tests and are NOT measurements. src/lib/bench.mjs refuses to build this file into anything but a .test-dist output directory.",
+ "environment": {
+  "cpu": "Synthetic CPU (test fixture)",
+  "cores": 8,
+  "ram": "16 GiB",
+  "os": "Linux 6.12 (synthetic)",
+  "date": "2026-12-03",
+  "commit": "0123456789abcdef0123456789abcdef01234567",
+  "versions": {
+   "go": "go1.27.1",
+   "python3": "3.13.0",
+   "Rscript": "4.5.0",
+   "duckdb": "2.0.1"
+  }
+ },
+ "dataset": {
+  "description": "synthetic fixture, no real dataset",
+  "records": 100000
+ },
+ "cells": [
+  {
+   "runtime": "R",
+   "mode": "stream",
+   "n": 20000,
+   "runs": [
+    900,
+    1000,
+    1100
+   ],
+   "medianRecordsPerSec": 1000,
+   "min": 900,
+   "max": 1100,
+   "peakRssMiB": 90
+  },
+  {
+   "runtime": "R",
+   "mode": "lines",
+   "n": 20000,
+   "runs": [
+    450,
+    500,
+    550
+   ],
+   "medianRecordsPerSec": 500,
+   "min": 450,
+   "max": 550,
+   "maxItems": 1,
+   "peakRssMiB": 90
+  },
+  {
+   "runtime": "R",
+   "mode": "lines",
+   "n": 20000,
+   "runs": [
+    5400,
+    6000,
+    6600
+   ],
+   "medianRecordsPerSec": 6000,
+   "min": 5400,
+   "max": 6600,
+   "maxItems": 10,
+   "peakRssMiB": 91
+  },
+  {
+   "runtime": "R",
+   "mode": "lines",
+   "n": 20000,
+   "runs": [
+    13500,
+    15000,
+    16500
+   ],
+   "medianRecordsPerSec": 15000,
+   "min": 13500,
+   "max": 16500,
+   "maxItems": 100,
+   "peakRssMiB": 93
+  },
+  {
+   "runtime": "R",
+   "mode": "lines",
+   "n": 20000,
+   "runs": [
+    18000,
+    20000,
+    22000
+   ],
+   "medianRecordsPerSec": 20000,
+   "min": 18000,
+   "max": 22000,
+   "maxItems": 1000,
+   "peakRssMiB": 100
+  },
+  {
+   "runtime": "R",
+   "mode": "lines",
+   "n": 20000,
+   "runs": [
+    18900,
+    21000,
+    23100
+   ],
+   "medianRecordsPerSec": 21000,
+   "min": 18900,
+   "max": 23100,
+   "maxItems": 10000,
+   "peakRssMiB": 140
+  },
+  {
+   "runtime": "R",
+   "mode": "file",
+   "n": 20000,
+   "runs": [
+    15300,
+    17000,
+    18700
+   ],
+   "medianRecordsPerSec": 17000,
+   "min": 15300,
+   "max": 18700,
+   "maxItems": 1000,
+   "peakRssMiB": 98
+  },
+  {
+   "runtime": "R",
+   "mode": "file",
+   "n": 20000,
+   "runs": [
+    18450,
+    20500,
+    22550
+   ],
+   "medianRecordsPerSec": 20500,
+   "min": 18450,
+   "max": 22550,
+   "maxItems": 10000,
+   "peakRssMiB": 120
+  },
+  {
+   "runtime": "R",
+   "mode": "file",
+   "n": 20000,
+   "runs": [
+    19350,
+    21500,
+    23650
+   ],
+   "medianRecordsPerSec": 21500,
+   "min": 19350,
+   "max": 23650,
+   "maxItems": 50000,
+   "peakRssMiB": 180
+  },
+  {
+   "runtime": "Python",
+   "mode": "stream",
+   "n": 100000,
+   "runs": [
+    64000,
+    80000,
+    96000
+   ],
+   "medianRecordsPerSec": 80000,
+   "min": 64000,
+   "max": 96000,
+   "peakRssMiB": 20
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 100000,
+   "runs": [
+    7200,
+    8000,
+    8800
+   ],
+   "medianRecordsPerSec": 8000,
+   "min": 7200,
+   "max": 8800,
+   "maxItems": 1,
+   "peakRssMiB": 20
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 100000,
+   "runs": [
+    45000,
+    50000,
+    55000
+   ],
+   "medianRecordsPerSec": 50000,
+   "min": 45000,
+   "max": 55000,
+   "maxItems": 10,
+   "peakRssMiB": 20
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 100000,
+   "runs": [
+    90000,
+    100000,
+    110000
+   ],
+   "medianRecordsPerSec": 100000,
+   "min": 90000,
+   "max": 110000,
+   "maxItems": 100,
+   "peakRssMiB": 21
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 100000,
+   "runs": [
+    126000,
+    140000,
+    154000
+   ],
+   "medianRecordsPerSec": 140000,
+   "min": 126000,
+   "max": 154000,
+   "maxItems": 1000,
+   "peakRssMiB": 24
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 100000,
+   "runs": [
+    135000,
+    150000,
+    165000
+   ],
+   "medianRecordsPerSec": 150000,
+   "min": 135000,
+   "max": 165000,
+   "maxItems": 10000,
+   "peakRssMiB": 40
+  },
+  {
+   "runtime": "Python",
+   "mode": "file",
+   "n": 100000,
+   "runs": [
+    99000,
+    110000,
+    121000
+   ],
+   "medianRecordsPerSec": 110000,
+   "min": 99000,
+   "max": 121000,
+   "maxItems": 1000,
+   "peakRssMiB": 24
+  },
+  {
+   "runtime": "Python",
+   "mode": "file",
+   "n": 100000,
+   "runs": [
+    117000,
+    130000,
+    143000
+   ],
+   "medianRecordsPerSec": 130000,
+   "min": 117000,
+   "max": 143000,
+   "maxItems": 10000,
+   "peakRssMiB": 38
+  },
+  {
+   "runtime": "Starlark",
+   "mode": "none",
+   "n": 100000,
+   "runs": [
+    46750,
+    55000,
+    63250
+   ],
+   "medianRecordsPerSec": 55000,
+   "min": 46750,
+   "max": 63250,
+   "peakRssMiB": 30
+  },
+  {
+   "runtime": "Starlark",
+   "mode": "list",
+   "n": 100000,
+   "runs": [
+    43200,
+    48000,
+    52800
+   ],
+   "medianRecordsPerSec": 48000,
+   "min": 43200,
+   "max": 52800,
+   "maxItems": 1,
+   "peakRssMiB": 30
+  },
+  {
+   "runtime": "Starlark",
+   "mode": "list",
+   "n": 100000,
+   "runs": [
+    54000,
+    60000,
+    66000
+   ],
+   "medianRecordsPerSec": 60000,
+   "min": 54000,
+   "max": 66000,
+   "maxItems": 16,
+   "peakRssMiB": 30
+  },
+  {
+   "runtime": "Starlark",
+   "mode": "list",
+   "n": 100000,
+   "runs": [
+    55800,
+    62000,
+    68200
+   ],
+   "medianRecordsPerSec": 62000,
+   "min": 55800,
+   "max": 68200,
+   "maxItems": 256,
+   "peakRssMiB": 30
+  },
+  {
+   "runtime": "DuckDB",
+   "mode": "file",
+   "n": 200000,
+   "runs": [
+    810,
+    900,
+    990
+   ],
+   "medianRecordsPerSec": 900,
+   "min": 810,
+   "max": 990,
+   "maxItems": 100,
+   "peakRssMiB": 60
+  },
+  {
+   "runtime": "DuckDB",
+   "mode": "file",
+   "n": 200000,
+   "runs": [
+    36000,
+    40000,
+    44000
+   ],
+   "medianRecordsPerSec": 40000,
+   "min": 36000,
+   "max": 44000,
+   "maxItems": 5000,
+   "peakRssMiB": 70
+  },
+  {
+   "runtime": "DuckDB",
+   "mode": "file",
+   "n": 200000,
+   "runs": [
+    207000,
+    230000,
+    253000
+   ],
+   "medianRecordsPerSec": 230000,
+   "min": 207000,
+   "max": 253000,
+   "maxItems": 50000,
+   "peakRssMiB": 110
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 4000,
+   "runs": [
+    190,
+    200,
+    210
+   ],
+   "medianRecordsPerSec": 200,
+   "min": 190,
+   "max": 210,
+   "maxItems": 1,
+   "scenario": "slow-call"
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 4000,
+   "runs": [
+    1900,
+    2000,
+    2100
+   ],
+   "medianRecordsPerSec": 2000,
+   "min": 1900,
+   "max": 2100,
+   "maxItems": 10,
+   "scenario": "slow-call"
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 4000,
+   "runs": [
+    19000,
+    20000,
+    21000
+   ],
+   "medianRecordsPerSec": 20000,
+   "min": 19000,
+   "max": 21000,
+   "maxItems": 100,
+   "scenario": "slow-call"
+  },
+  {
+   "runtime": "Python",
+   "mode": "lines",
+   "n": 4000,
+   "runs": [
+    142500,
+    150000,
+    157500
+   ],
+   "medianRecordsPerSec": 150000,
+   "min": 142500,
+   "max": 157500,
+   "maxItems": 1000,
+   "scenario": "slow-call"
+  }
+ ]
+}

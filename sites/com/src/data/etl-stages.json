@@ -1,0 +1,4 @@
+{
+  "note": "Overrides for /etl/ only where the stage rule in src/lib/etl.mjs is wrong for a registry pipe. Keys are pipe ids (publisher/name); values are extract | transform | load. Every id must exist in the registry index (test/etl.test.mjs).",
+  "overrides": {}
+}

@@ -1,0 +1,48 @@
+# requires: python3, and pipes/join-customers/crm.db (run `python3 make-db.py` first)
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: every order gets its customer; inactive and unknown customers are routed to unmatched
+    grants: {subprocess: true, filesystem: {read: ["../pipes/join-customers/crm.db"]}}
+    inputs:
+      csv:
+        text: |
+          order_id,customer_id,amount_cents
+          1001,1,12000
+          1004,3,1500
+          1005,9,600
+          1006,2,2100
+    expect:
+      outputs:
+        joined:
+          values:
+            - {order_id: 1001, customer_id: 1, amount_cents: 12000, customer: {id: 1, name: Ada Lovelace, segment: enterprise}}
+            - {order_id: 1006, customer_id: 2, amount_cents: 2100, customer: {id: 2, name: Bo Li, segment: startup}}
+        unmatched:
+          values:
+            - {order_id: 1004, customer_id: 3, amount_cents: 1500, customer: null}
+            - {order_id: 1005, customer_id: 9, amount_cents: 600, customer: null}
+
+  - name: a header row alone gives no output
+    grants: {subprocess: true, filesystem: {read: ["../pipes/join-customers/crm.db"]}}
+    inputs:
+      csv: {text: "order_id,customer_id,amount_cents\n"}
+    expect:
+      outputs:
+        joined: {count: 0}
+        unmatched: {count: 0}
+
+  - name: a key that is not a number is refused by the cast, before the join
+    grants: {subprocess: true, filesystem: {read: ["../pipes/join-customers/crm.db"]}}
+    inputs:
+      csv: {text: "order_id,customer_id,amount_cents\n1001,one,12000\n"}
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+
+  - name: without the grants the pipeline is refused before anything runs
+    inputs:
+      csv: {text: "order_id,customer_id,amount_cents\n"}
+    expect:
+      status: failed
+      error: {code: E_PERMISSION}

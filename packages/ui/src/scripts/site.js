@@ -7,7 +7,8 @@ const root = doc.documentElement;
 let STR = {};
 try { STR = JSON.parse(doc.getElementById('of-i18n')?.textContent || '{}'); } catch {}
 const tr = (key, vars = {}) => String(STR[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-if (STR.copy && STR.copy !== 'Copy') for (const el of doc.querySelectorAll('[data-copy-label]')) if (el.textContent !== STR.copy) el.textContent = STR.copy;
+// Copy-button labels are translated at build time; nothing to rewrite here.
+const idle = (fn) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
 
 /* ---- theme: light / dark / system (default). The inline head script has already applied a stored choice. ---- */
 const themeGroup = doc.querySelector('[data-theme-switch]');
@@ -103,7 +104,9 @@ if (tocLinks.length) {
   const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
   const heads = [...byId.keys()].map((id) => doc.getElementById(id)).filter(Boolean);
   let current = null;
+  const tocEl = doc.querySelector('.toc');
   const mark = () => {
+    if (!tocEl.offsetParent) return; // the list is not displayed (narrow screens): nothing to highlight, no layout reads
     let active = heads[0];
     for (const h of heads) if (h.getBoundingClientRect().top <= 120) active = h;
     if (active === current) return;
@@ -117,7 +120,8 @@ if (tocLinks.length) {
     ticking = true;
     requestAnimationFrame(() => { ticking = false; mark(); });
   }, { passive: true });
-  requestAnimationFrame(mark);
+  // Non-critical: the first measurement touches every heading, so it waits for an idle period (long specifications).
+  idle(mark);
 }
 
 /* ---- site search ---- */

@@ -49,6 +49,11 @@ const fontCss = [
   face('Inter Variable', '100 900', interUrl, LATIN), face('Inter Variable', '100 900', interCyrUrl, CYR),
   face('Geologica Variable', '100 900', displayUrl, LATIN), face('Geologica Variable', '100 900', displayCyrUrl, CYR),
   face('JetBrains Mono Variable', '100 800', monoUrl, LATIN), face('JetBrains Mono Variable', '100 800', monoCyrUrl, CYR),
+  // Metric-matched fallbacks: local system fonts scaled to the web fonts' advance widths and vertical metrics
+  // (measured from the font files, frequency-weighted Latin text), so the swap does not re-wrap text or move lines.
+  // JetBrains Mono needs none: its advance (600/1000) equals Courier New / Menlo / Consolas-class system monospace.
+  `@font-face{font-family:'Inter Fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica Neue'),local('Helvetica');size-adjust:107.12%;ascent-override:90.44%;descent-override:22.52%;line-gap-override:0%}`,
+  `@font-face{font-family:'Geologica Fallback';src:local('Arial'),local('Liberation Sans'),local('Helvetica Neue'),local('Helvetica');size-adjust:112.54%;ascent-override:86.64%;descent-override:24.44%;line-gap-override:0%}`,
 ].join('');
 // At most three preloads: the files that paint the first screen in this language.
 const preloads = locale === 'ru' ? [interCyrUrl, displayCyrUrl, interUrl] : [interUrl, displayUrl, monoUrl];

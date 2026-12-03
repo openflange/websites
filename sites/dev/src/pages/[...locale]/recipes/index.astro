@@ -1,0 +1,62 @@
+---
+// /recipes/ (+ /ru/recipes/): the index of task-shaped recipes. One card per recipe of src/content/recipes/index.mjs.
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Card from '@openflange/ui/components/Card.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import { useSite } from '../../../lib/i18n.mjs';
+import { tool, toolLabel } from '../../../lib/status.mjs';
+import { stdAvailable } from '../../../lib/std-dir.mjs';
+import { RECIPES, INSTALL, localizeRecipe } from '../../../content/recipes/index.mjs';
+const { locale, t, l } = useSite(Astro);
+const recipes = RECIPES.map((r) => localizeRecipe(r, t));
+const std = stdAvailable() ? '/std/' : 'https://openflange.org/std/v0.1/';
+const url = `https://openflange.dev${l('/recipes/')}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: t('recipes.title'),
+  description: t('recipes.description'),
+  inLanguage: locale,
+  url,
+  itemListElement: recipes.map((r, i) => ({ '@type': 'ListItem', position: i + 1, name: r.question, url: `https://openflange.dev${l(`/recipes/${r.slug}/`)}` })),
+};
+---
+<Page title={t('recipes.title')} description={t('recipes.description')}
+  next={[{ href: l('/agents/'), label: t('agentsPage.navLabel'), desc: t('recipes.next.agents') }, { href: l(std), label: t('nav.pipes'), desc: t('recipes.next.std') }, { href: l('/examples/'), label: t('common.examples'), desc: t('recipes.next.examples') }]}>
+  <Fragment slot="head">
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={t('recipes.title')} lead={t('recipes.lead')}>
+    <Fragment slot="pills"><Pill kind="availability" status={tool('cli')} label={toolLabel('cli')} prefix={t('etl.pill')} /></Fragment>
+  </PageHead>
+  <div class="container section section--tight" data-recipes-index>
+    <div class="prose" style="margin-bottom:1.5rem">
+      <p set:html={t('recipes.intro')} />
+      <p class="muted">{t('recipes.detail.problemGloss')}</p>
+      <CodeBlock code={INSTALL} lang="bash" />
+      <Callout title={t('recipes.calloutTitle')}>
+        <p set:html={t('recipes.callout', { count: recipes.length, version: recipes[0].version, short: recipes[0].commit.slice(0, 12) })} />
+      </Callout>
+    </div>
+    <ul class="cards cards--wide">
+      {recipes.map((r) => (
+        <Card href={l(`/recipes/${r.slug}/`)} title={r.title} kicker={r.question} as="h2">
+          <p>{r.summary}</p>
+          <Fragment slot="meta">
+            {r.needs.length === 0 ? <span class="chip chip--plain">{t('recipes.chipNone')}</span> : r.needs.map((n) => <span class={`chip chip--${n}`}>{{ python: 'python3' }[n]}</span>)}
+            {r.std.map((name) => <span class="chip chip--plain">std:{name}</span>)}
+          </Fragment>
+        </Card>
+      ))}
+    </ul>
+    <div class="prose" style="margin-top:2rem">
+      <h2>{t('recipes.notH')}</h2>
+      <p>{t('recipes.not')}</p>
+    </div>
+  </div>
+</Page>

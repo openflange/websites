@@ -11,7 +11,7 @@ export const sitemapI18n = { defaultLocale: DEFAULT_LOCALE, locales: Object.from
 
 /**
  * After the build:
- *  - /<locale>/404/index.html -> /<locale>/404.html (Cloudflare Pages serves the nearest 404.html up the tree);
+ *  - /<locale>/404/index.html -> /<locale>/404.html (Cloudflare static assets serve the nearest 404.html up the tree);
  *  - add hreflang="x-default" (the English URL) next to the alternates @astrojs/sitemap wrote.
  * Must be listed AFTER sitemap() in `integrations`.
  */

@@ -1,0 +1,75 @@
+---
+// /agents/ (+ /ru/agents/): the guide for AI agents. Every section is the Markdown of src/content/agents.mjs rendered to
+// HTML; /agents.md serves the same Markdown raw (English). Nothing on this page needs JavaScript to be read.
+import { localePaths, localizeHtml } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { renderMarkdown } from '@openflange/ui/lib/markdown.mjs';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../lib/i18n.mjs';
+import { tool, toolLabel } from '../../lib/status.mjs';
+import { agentsDoc, SITE, AGENTS_PATH, AGENTS_MD, RECORD } from '../../content/agents.mjs';
+const { t, l, locale } = useSite(Astro);
+const ui = useUi(Astro);
+const doc = agentsDoc(locale);
+const linkTo = ui.t('docs.linkTo');
+const labels = { linkTo, table: ui.t('docs.table'), copy: ui.t('code.copy') };
+// Links are written once, absolute (the Markdown file is read outside the site); on the page they become internal and localised.
+const resolveLink = (href) => (href.startsWith(`${SITE}/`) ? href.slice(SITE.length) : href);
+const md = async (src) => localizeHtml((await renderMarkdown(src, { keywords: false, resolveLink, labels })).html, locale);
+const about = await md(doc.about);
+const sections = await Promise.all(doc.sections.map(async (s) => ({ ...s, html: await md(s.md) })));
+const toc = sections.filter((s) => s.depth === 2).map((s) => ({ depth: 2, id: s.id, text: s.title }));
+const url = `${SITE}${l(AGENTS_PATH)}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'TechArticle',
+  headline: doc.title,
+  description: doc.description,
+  inLanguage: locale,
+  url,
+  mainEntityOfPage: url,
+  dateModified: RECORD.recorded,
+  proficiencyLevel: 'Beginner',
+  about: { '@type': 'SoftwareApplication', name: 'OpenFlange', applicationCategory: 'DeveloperApplication', url: 'https://openflange.org/', softwareVersion: '0.1 (draft)' },
+  author: { '@type': 'Organization', name: 'OpenFlange', url: 'https://openflange.org/' },
+  publisher: { '@type': 'Organization', name: 'OpenFlange', url: 'https://openflange.org/' },
+  encoding: { '@type': 'MediaObject', contentUrl: `${SITE}${AGENTS_MD}`, encodingFormat: 'text/markdown', inLanguage: 'en' },
+  articleSection: toc.map((x) => x.text),
+};
+---
+<Page title={doc.title} description={doc.description} ogType="article"
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart') }, { href: l('/etl/'), label: t('etl.title') }, { href: l('/cli/'), label: t('common.cliReference') }]}>
+  <Fragment slot="head">
+    <link rel="alternate" type="text/markdown" href={AGENTS_MD} hreflang="en" title={t('agentsPage.markdownLink')} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}></script>
+  </Fragment>
+  <PageHead title={doc.title} lead={doc.lead}>
+    <Fragment slot="pills"><Pill kind="availability" status={tool('cli')} label={toolLabel('cli')} prefix={ui.t('tools.cli.name')} /></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose agents-doc">
+      <div class="agents-about">
+        <Fragment set:html={about} />
+        <p><a href={AGENTS_MD} type="text/markdown" hreflang="en">{t('agentsPage.markdownLink')}</a></p>
+      </div>
+      {sections.map((s) => (
+        <>
+          {s.depth === 2
+            ? <h2 id={s.id}>{s.title} <a class="anchor" href={`#${s.id}`} data-copy-link aria-label={linkTo.replace('{title}', s.title)}>#</a></h2>
+            : <h3 id={s.id}>{s.title} <a class="anchor" href={`#${s.id}`} data-copy-link aria-label={linkTo.replace('{title}', s.title)}>#</a></h3>}
+          <Fragment set:html={s.html} />
+        </>
+      ))}
+    </article>
+  </DocLayout>
+</Page>
+<style is:global>
+  /* Long tokens (hashes, URLs, std names in tables) must wrap on a phone instead of widening the page. */
+  .agents-doc { overflow-wrap: anywhere; }
+  .agents-doc table code { white-space: normal; overflow-wrap: anywhere; }
+  .agents-doc .table-wrap table { min-width: 34rem; }
+</style>

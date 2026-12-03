@@ -1,0 +1,46 @@
+---
+// "View as Markdown" link plus a "Copy as Markdown" button for a page that has a raw-Markdown alternate.
+// The button is progressive enhancement: it stays hidden until the inline head script has confirmed that
+// scripting and the Clipboard API are available (html[data-clip], the same switch the code-copy buttons use).
+// The Markdown itself is English in every locale, hence hreflang="en".
+import { useSite } from '../lib/i18n.mjs';
+const { t } = useSite(Astro);
+const { href } = Astro.props;
+---
+<span class="md-actions" data-md-actions>
+  <a href={href} rel="alternate" type="text/markdown" hreflang="en">{t('spec.glance.viewMarkdown')}</a>
+  <button type="button" class="copy-btn md-copy" data-copy data-md-copy={href} hidden><span data-copy-label aria-live="polite">{t('facts.md.copy')}</span></button>
+</span>
+<style is:global>
+  .md-actions { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; }
+  .md-actions .md-copy { border-color: var(--border); color: var(--text); white-space: normal; text-align: left; }
+  .doc-md { font-size: var(--fs-sm); margin: 0 0 var(--s-5); }
+</style>
+<script>
+  // Fetch the page's Markdown alternate and put it on the clipboard. Labels come from the shared #of-i18n strings.
+  document.addEventListener('click', async (e) => {
+    const btn = (e.target as Element).closest?.('[data-md-copy]') as HTMLElement | null;
+    if (!btn || btn.hasAttribute('data-busy')) return;
+    const label = (btn.querySelector('[data-copy-label]') ?? btn) as HTMLElement;
+    const old = label.textContent;
+    let strings: Record<string, string> = {};
+    try { strings = JSON.parse(document.getElementById('of-i18n')?.textContent ?? '{}'); } catch {}
+    const text = fetch(btn.dataset.mdCopy!, { headers: { Accept: 'text/markdown' } }).then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))));
+    btn.setAttribute('data-busy', '');
+    let ok = false;
+    try {
+      // Safari only allows a clipboard write inside the click when it is handed the pending content as a promise.
+      if (window.ClipboardItem && navigator.clipboard.write) {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then((s) => new Blob([s], { type: 'text/plain' })) })]);
+      } else {
+        await navigator.clipboard.writeText(await text);
+      }
+      ok = true;
+    } catch {
+      try { await navigator.clipboard.writeText(await text); ok = true; } catch {}
+    }
+    label.textContent = ok ? (strings.copied ?? 'Copied') : (strings.copyFailed ?? 'Copy failed');
+    btn.toggleAttribute('data-copied', ok);
+    setTimeout(() => { label.textContent = old; btn.removeAttribute('data-copied'); btn.removeAttribute('data-busy'); }, 1600);
+  });
+</script>

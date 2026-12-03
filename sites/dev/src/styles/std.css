@@ -1,0 +1,106 @@
+/* Standard-pipe catalogue and pipe pages (site-local; colours are the shared theme tokens, so light and dark follow). */
+
+/* ---- shape glyph on cards ---- */
+.std-glyph { display: block; width: 72px; height: 40px; flex: none; }
+.sg-box { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.5; }
+.sg-edge { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linecap: round; }
+.sg-opt { stroke-dasharray: 3 2.5; }
+.sg-dot { fill: var(--accent); }
+.sg-frame, .sg-line { fill: none; stroke: var(--accent); stroke-width: 1.3; stroke-linecap: round; }
+
+/* ---- catalogue ---- */
+.std-tools { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; margin: 1.5rem 0 0.5rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+.std-tools label, .std-tools .std-tools-label { display: block; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); margin: 0 0 0.35rem; }
+.std-search { flex: 1 1 16rem; min-width: 0; }
+.std-search input { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 0.55rem 0.75rem; min-height: 2.75rem; }
+.std-search input::placeholder { color: var(--muted); opacity: 1; }
+.std-roles { min-width: 0; }
+.std-roles-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.std-chip { font: 600 var(--fs-sm) / 1.2 var(--font-text); color: var(--ink); background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--r-pill); padding: 0.5rem 0.85rem; min-height: 2.75rem; cursor: pointer; }
+.std-chip:hover { border-color: var(--accent); }
+.std-chip[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast); }
+.std-status { flex: 1 1 100%; margin: 0; font-size: var(--fs-sm); color: var(--muted); min-height: 1.4em; }
+.std-jump { margin: 1.25rem 0 0; }
+.std-jump h2 { font-size: var(--fs-sm); font-family: var(--font-text); font-weight: 600; color: var(--muted); margin: 0 0 0.5rem; letter-spacing: 0; }
+.std-jump ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; margin: 0; padding: 0; }
+.std-jump a { display: inline-block; font-size: var(--fs-sm); font-weight: 600; text-decoration: none; color: var(--ink); border: 1px solid var(--border); border-radius: var(--r-pill); padding: 0.4rem 0.8rem; background: var(--surface); }
+.std-jump a:hover { border-color: var(--accent); color: var(--accent); }
+.std-jump a span { color: var(--muted); font-weight: 400; margin-left: 0.3rem; }
+.std-group { padding-top: 2.25rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+.std-group > h2 { margin-bottom: 0.35rem; }
+.std-group > h2 .anchor, .std-h1 .anchor, .std-section > h2 .anchor { text-decoration: none; font-weight: 400; margin-left: 0.3em; color: var(--muted); font-family: var(--font-mono); font-size: 0.7em; }
+.std-group > h2 .anchor:hover, .std-h1 .anchor:hover, .std-section > h2 .anchor:hover { color: var(--accent); }
+.std-h1 .anchor[data-copied], .std-group > h2 .anchor[data-copied], .std-section > h2 .anchor[data-copied] { color: var(--ok); }
+.std-group > p { color: var(--muted); max-width: 46rem; margin: 0 0 1.1rem; }
+.std-group[hidden], .std-card[hidden] { display: none; }
+.std-card { display: flex; flex-direction: column; gap: 0.5rem; }
+.std-card-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.std-card h3 { margin: 0; font: 600 1.05rem / 1.3 var(--font-mono); overflow-wrap: anywhere; }
+.std-card p { margin: 0; }
+.std-card .std-use { color: var(--muted); font-size: var(--fs-sm); }
+.std-card .std-portline { font: 400 var(--fs-xs) / 1.5 var(--font-mono); color: var(--muted); overflow-wrap: anywhere; }
+.std-card .card-meta { margin-top: auto; padding-top: 0.35rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.std-role { font: 600 var(--fs-xs) / 1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--border-strong); border-radius: var(--r-sm); padding: 0.3rem 0.45rem; }
+
+/* ---- pipe page ---- */
+.std-h1 { font-family: var(--font-mono); overflow-wrap: anywhere; }
+.std-gloss { color: var(--muted); font-size: var(--fs-sm); max-width: 44rem; margin: 0.6rem 0 0; }
+.std-section { scroll-margin-top: calc(var(--header-h) + 1rem); container-type: inline-size; }
+.std-section + .std-section { margin-top: 2.5rem; }
+.std-section > h2 { margin-top: 0; }
+.std-section table code { white-space: nowrap; }
+.std-section td, .std-section th { vertical-align: top; }
+.std-section caption { text-align: left; caption-side: top; padding: 0.6rem 0.9rem; font-size: var(--fs-sm); font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border); }
+.std-uses { padding-left: 1.2rem; }
+.std-uses li { margin-bottom: 0.5rem; }
+.std-io { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); margin: 0 0 1.25rem; }
+.std-io-col { min-width: 0; display: flex; flex-direction: column; }
+.std-io-col + .std-io-col { border-top: 1px solid var(--border); }
+.std-io .io-cell { flex: 1; }
+.std-io .io-cell + .io-cell { border-top: 1px solid var(--border); border-left: 0; }
+.std-io .io-cell:first-child { border-top: 0; }
+.std-io-params { border-bottom: 1px solid var(--border); }
+.std-io-note { margin: 0; padding: 0.9rem 1rem; color: var(--muted); font-size: var(--fs-sm); background: var(--code-bg); flex: 1; }
+@container (min-width: 540px) {
+  .std-io { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .std-io-params { grid-column: 1 / -1; }
+  .std-io-col + .std-io-col { border-top: 0; border-left: 1px solid var(--border); }
+}
+.std-verified { color: var(--muted); font-size: var(--fs-sm); }
+.std-facts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.2rem 1rem; margin: 0 0 1rem; }
+.std-facts div { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: baseline; }
+.std-facts dt { color: var(--muted); font-size: var(--fs-sm); }
+.std-facts dd { margin: 0; }
+.std-links { padding-left: 1.2rem; }
+
+/* ---- illustrations: two SVGs, one shown; the choice is made by the width of the container, without script ---- */
+.std-illus { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); padding: 0.75rem; margin: 0 0 1.25rem; container-type: inline-size; }
+.std-illus-svg { display: block; width: 100%; height: auto; margin-inline: auto; }
+.std-illus-svg--wide { display: none; }
+@container (min-width: 578px) {
+  .std-illus-svg--wide { display: block; }
+  .std-illus-svg--narrow { display: none; }
+}
+.std-illus figcaption { font-size: var(--fs-sm); color: var(--muted); margin-top: 0.75rem; padding-top: 0.7rem; border-top: 1px solid var(--border); }
+.std-illus figcaption p { margin: 0 0 0.4rem; max-width: none; }
+.std-illus figcaption p:last-child { margin-bottom: 0; }
+.si-chip rect { fill: var(--neutral-soft); stroke: var(--border-strong); stroke-width: 1; }
+.si-chip text, .si-name { font: 500 14px var(--font-mono); fill: var(--ink); }
+.si-c0 rect { fill: var(--info-soft); stroke: var(--info); }
+.si-c1 rect { fill: var(--warn-soft); stroke: var(--warn); }
+.si-c2 rect { fill: var(--teal-soft); stroke: var(--teal); }
+.si-dim rect { fill: none; stroke-dasharray: 3 3; }
+.si-dim text { fill: var(--muted); }
+.si-frame { fill: none; stroke: var(--ink); stroke-width: 1.4; }
+.si-frame--partial { stroke-dasharray: 5 4; }
+.si-label, .si-param { font: 400 14px var(--font-mono); fill: var(--muted); }
+.si-head { font: 600 14px var(--font-text); fill: var(--ink); }
+.si-name { font-weight: 600; }
+.si-pipe { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.4; }
+.std-illus-svg text { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
+.si-rule { stroke: var(--border); stroke-width: 1; }
+.si-flow { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+.si-arrow { fill: var(--accent); }
+
+/* On narrow screens the list of all 28 pipes would push the page's own content far down: it follows the content instead. */
+@media (max-width: 899px) { .doc:has([data-std-pipe]) .sidenav { order: 2; } }

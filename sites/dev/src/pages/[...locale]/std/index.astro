@@ -1,0 +1,106 @@
+---
+// /std/ — the catalogue of standard pipes, generated from the specification repository (src/lib/std.mjs).
+import { localePaths, plain } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import Callout from '@openflange/ui/components/Callout.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../../../lib/i18n.mjs';
+import { loadStd } from '../../../lib/std.mjs';
+import { stdGlyph } from '../../../lib/std-illustration.mjs';
+import { describe, useCases, etlGuideExists, roleOf } from '../../../lib/std-content.mjs';
+import '../../../styles/std.css';
+
+const { locale, t, l } = useSite(Astro);
+const ui = useUi(Astro);
+const std = loadStd();
+const groupText = (g) => (t.has(`std.groups.${g.id}.title`) ? { title: t(`std.groups.${g.id}.title`), desc: t(`std.groups.${g.id}.desc`) } : { title: g.title, desc: '' });
+const groups = std.groups.map((g) => ({ ...g, ...groupText(g), pipes: g.pipes.map((n) => std.byName.get(n)) }));
+const portLine = (p) => {
+  const names = (list, none) => (list.length ? list.map((x) => x.name).join(', ') : none);
+  return `${names(p.inputs, t('std.card.noInput'))} → ${names(p.outputs, t('std.card.noOutput'))}`;
+};
+const linkTo = ui.t('docs.linkTo');
+const ROLES = ['extract', 'transform', 'load'];
+---
+{std.available ? (
+<Page title={t('std.title')} description={t('std.metaDescription')}
+  clientStrings={{ stdShown: t('std.filter.shown'), stdNone: t('std.filter.none') }}
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart') }, { href: l('/examples/'), label: t('common.examples') }, { href: l(std.specUrl), label: t('llms.specNames.std') }]}>
+  <PageHead title={t('std.title')} eyebrow={t('std.problem')}>
+    <p class="lead" set:html={t('std.lead')} />
+  </PageHead>
+  <div class="container section section--tight" data-std-catalogue data-std-count={std.pipes.length}>
+    <p set:html={t('std.intro')} />
+    <p class="muted">{t('std.count', { count: std.pipes.length, version: `v${std.version}` })} <span set:html={t('std.machine')} /></p>
+    {etlGuideExists() && <p set:html={t('std.etlLine')} />}
+
+    <div class="std-tools" data-std-filter data-js-show hidden data-pagefind-ignore>
+      <div class="std-search">
+        <label for="std-q">{t('std.filter.label')}</label>
+        <input id="std-q" type="search" autocomplete="off" spellcheck="false" placeholder={t('std.filter.placeholder')} />
+      </div>
+      <div class="std-roles" role="group" aria-labelledby="std-roles-l">
+        <span class="std-tools-label" id="std-roles-l">{t('std.filter.role')}</span>
+        <div class="std-roles-row">
+          <button type="button" class="std-chip" data-std-role="" aria-pressed="true">{t('std.filter.all')}</button>
+          {ROLES.map((r) => <button type="button" class="std-chip" data-std-role={r} aria-pressed="false" title={t(`std.role.${r}.hint`)}>{t(`std.role.${r}.tag`)}</button>)}
+        </div>
+      </div>
+      <p class="std-status" role="status" aria-live="polite" data-std-status></p>
+    </div>
+
+    <nav class="std-jump" aria-labelledby="std-jump-h" data-pagefind-ignore>
+      <h2 id="std-jump-h">{t('std.jump')}</h2>
+      <ul>{groups.map((g) => <li><a href={`#${g.id}`}>{g.title}<span>{g.pipes.length}</span></a></li>)}</ul>
+    </nav>
+
+    {groups.map((g) => (
+      <section class="std-group" id={g.id} data-std-group aria-labelledby={`${g.id}-h`}>
+        <h2 id={`${g.id}-h`}>{g.title} <a class="anchor" href={`#${g.id}`} data-copy-link aria-label={linkTo.replace('{title}', g.title)}>#</a></h2>
+        {g.desc && <p>{g.desc}</p>}
+        <ul class="cards cards--wide">
+          {g.pipes.map((p) => {
+            const use = useCases(p.name, locale);
+            const role = roleOf(p);
+            const desc = describe(p, t, locale);
+            return (
+              <li class="card std-card" data-std-card={p.name} data-role={role}
+                data-search={`std:${p.name} ${p.title} ${plain(desc)} ${use?.card ?? ''} ${t(`std.role.${role}.tag`)} ${g.title}`.toLowerCase()}>
+                <div class="std-card-top">
+                  <h3><a class="card-link" href={l(p.path)}>std:{p.name}</a></h3>
+                  <Fragment set:html={stdGlyph(p)} />
+                </div>
+                <p class="std-desc" set:html={desc} />
+                {use && <p class="std-use">{t('std.card.useCase')} {use.card.charAt(0).toLowerCase() + use.card.slice(1)}.</p>}
+                <p class="std-portline">{portLine(p)}</p>
+                <div class="card-meta">
+                  <span class="std-role" title={t(`std.role.${role}.hint`)}>{t(`std.role.${role}.tag`)}</span>
+                  <Pill kind="maturity" status={p.maturity} />
+                  {p.requires.map((r) => <span class="pill pill--neutral" title={t('std.card.requiresHint', { name: r })}>{t('std.card.requires', { name: r })}</span>)}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Page>
+) : (
+<Page title={t('std.title')} description={t('std.metaDescription')} noindex pagefind={false}
+  next={[{ href: l('/quickstart/'), label: t('common.quickstart') }, { href: l('/examples/'), label: t('common.examples') }]}>
+  <PageHead title={t('std.title')} eyebrow={t('std.problem')} />
+  <div class="container section section--tight" data-std-empty>
+    <Callout variant="warning" title={t('std.empty.title')}>
+      <p>{t('std.empty.text')}</p>
+      <p><a href={l(std.specUrl)}>{t('std.empty.link')}</a></p>
+    </Callout>
+  </div>
+</Page>
+)}
+<script>
+  import '../../../scripts/std-filter.js';
+</script>

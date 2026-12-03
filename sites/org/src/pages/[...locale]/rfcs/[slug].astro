@@ -7,6 +7,7 @@ import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import { withLocales } from '@openflange/ui/lib/i18n.mjs';
 import { renderDoc, listRfcs } from '../../../lib/spec.mjs';
 import { useSite } from '../../../lib/i18n.mjs';
+import MarkdownActions from '../../../components/MarkdownActions.astro';
 export function getStaticPaths() {
   return withLocales(listRfcs().map((rfc) => ({ params: { slug: rfc.slug }, props: { rfc } })));
 }
@@ -15,12 +16,16 @@ const { locale, t, l } = useSite(Astro);
 // An RFC is a document of the spec repository: English in every locale, with translated page chrome around it.
 const rendered = await renderDoc(rfc, locale);
 const foreign = locale === 'en' ? undefined : 'en';
+// The source file is also served as it is, at /rfcs/<slug>.md (src/pages/rfcs/[slug].md.js).
+const mdUrl = `/rfcs/${rfc.slug}.md`;
 ---
 <Page title={rfc.title} description={`RFC: ${rfc.title}`} ogType="article" next={[{ href: '/rfcs/', label: t('rfcs.all') }]}>
+  <Fragment slot="head"><link rel="alternate" type="text/markdown" href={mdUrl} title={t('facts.md.docTitle')} /></Fragment>
   <PageHead title={rfc.title} crumbs={[{ href: l('/rfcs/'), label: t('rfcs.title') }, { label: rfc.slug }]}>
     <Fragment slot="pills">{rfc.status && <Pill variant="draft" label={rfc.status} />}</Fragment>
   </PageHead>
   <DocLayout toc={rendered.toc}>
+    <p class="doc-md" data-pagefind-ignore><MarkdownActions href={mdUrl} /></p>
     {foreign && <Callout variant="note" title={t('doc.englishTitle')}><p data-english-source-note>{t('doc.englishText')}</p></Callout>}
     <article class="prose" lang={foreign} data-source={rfc.rel} set:html={rendered.html} />
   </DocLayout>

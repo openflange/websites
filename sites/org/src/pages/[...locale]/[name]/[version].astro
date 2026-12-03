@@ -7,14 +7,16 @@ import Callout from '@openflange/ui/components/Callout.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import { withLocales } from '@openflange/ui/lib/i18n.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
-import { loadSpecs, specByName, renderDoc, identifierUrl } from '../../../lib/spec.mjs';
+import { loadSpecs, specByName, renderDoc, identifierUrl, stdPipeNames, linkStdHeadings } from '../../../lib/spec.mjs';
 import { useSite } from '../../../lib/i18n.mjs';
+import MarkdownActions from '../../../components/MarkdownActions.astro';
 
 export function getStaticPaths() {
   return withLocales(loadSpecs().flatMap((spec) => spec.versions.map((v) => ({ params: { name: spec.name, version: v.version }, props: { name: spec.name, version: v.version } }))));
 }
 const { name, version } = Astro.props;
 const { locale, t, l } = useSite(Astro);
+import { stdUrl } from '../../../lib/nav.mjs';
 const ui = useUi(Astro);
 const translated = locale !== 'en';
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -110,9 +112,10 @@ const schemaLinks = schemas.filter((s) => s.published).map((s) => `<a href="${es
         {owner && (<><dt>{t('spec.glance.specifiedIn')}</dt><dd><a href={ownerHref} set:html={ownerLabel('spec.glance.ownerSection')} /></dd></>)}
         {related.length > 0 && (<><dt>{t('spec.glance.related')}</dt><dd>{related.map((r, i) => <>{i > 0 && ' · '}<a href={r.href}>{r.short}</a></>)}</dd></>)}
         <dt>{t('spec.glance.formats')}</dt>
-        <dd>{t('spec.glance.thisPage')}{mdUrl && <> · <a href={mdUrl} rel="alternate" type="text/markdown" hreflang="en">{t('spec.glance.viewMarkdown')}</a></>} · {t('spec.glance.licensed')}</dd>
+        <dd>{t('spec.glance.thisPage')}{mdUrl && <> · <MarkdownActions href={mdUrl} /></>} · {t('spec.glance.licensed')}</dd>
       </dl>
     </section>
+    {name === 'std' && <div class="callout" role="note" data-std-catalogue><p set:html={t('spec.stdCatalogue', { href: stdUrl(locale) })} /></div>}
     {!isLatest && <div class="callout callout--warning" role="note"><p set:html={t('spec.older', { version, href: spec.href, latest: spec.latest.version })} /></div>}
     {v.doc ? (
       <>
@@ -121,7 +124,7 @@ const schemaLinks = schemas.filter((s) => s.published).map((s) => `<a href="${es
             <p data-authoritative-note>{t('spec.authoritativeText', { title: v.title })}</p>
           </Callout>
         )}
-        <article class="prose" lang={translated ? 'en' : undefined} data-normative set:html={rendered.html} />
+        <article class="prose" lang={translated ? 'en' : undefined} data-normative set:html={name === 'std' ? linkStdHeadings(rendered.html, { names: stdPipeNames(), label: t('spec.stdPageLink'), hrefOf: (n) => stdUrl(locale, n), lang: locale }) : rendered.html} />
       </>
     ) : spec.document ? (
       <div class="empty-state" data-spec-missing>
@@ -156,4 +159,8 @@ const schemaLinks = schemas.filter((s) => s.published).map((s) => `<a href="${es
   .glance-list { list-style: none; margin: 0; padding: 0; }
   .glance-list li { margin: 0 0 0.15rem; }
   .glance dd, .glance-url { overflow-wrap: anywhere; }
+</style>
+<style is:global>
+  /* Site navigation added under standard-pipe headings (not part of the normative text). */
+  .prose .std-page-link { margin: -0.35em 0 0.9em; font-size: var(--fs-sm); color: var(--muted); }
 </style>

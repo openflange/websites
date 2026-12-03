@@ -7,7 +7,7 @@ const props = Astro.props;
 const { t, l } = useSite(Astro);
 const registry = loadRegistry();
 ---
-<Base site="com" nav={nav(t, l)} search={{ href: l('/#search'), label: t('nav.search') }} {...props} noindex={props.noindex || registry.sample}>
+<Base site="com" nav={nav(t, l)} footerLinks={[...nav(t, l), { href: l('/faq/'), label: t('nav.faq') }]} search={{ href: l('/#search'), label: t('nav.search') }} {...props} noindex={props.noindex || registry.sample}>
   <slot name="head" slot="head" />
   {registry.sample && (
     <div class="sample-banner" role="note" data-pagefind-ignore data-sample-banner>

@@ -1,0 +1,15 @@
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: fails first
+    inputs:
+      in: {values: [1]}
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+  - name: passes through
+    inputs:
+      in: {values: [1, {a: 2}]}
+    expect:
+      outputs:
+        out: {values: [1, {a: 2}]}

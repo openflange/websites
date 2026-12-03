@@ -15,12 +15,14 @@ import { useSite } from '../../lib/i18n.mjs';
 import { tool, toolLabel, example, exampleLabel, strip } from '../../lib/status.mjs';
 import { EXAMPLES, LADDER, REPO, INSTALL, bySlug, localizeExample } from '../../content/examples.mjs';
 import { CONCEPTS, localizeConcept } from '../../content/concepts.mjs';
+import * as etl from '../../content/etl.mjs';
+import { stdAvailable } from '../../lib/std-dir.mjs';
 
 const { t, l } = useSite(Astro);
 const ui = useUi(Astro);
 const pains = t.get('home.pains.items');
 const ladder = LADDER.map((slug) => localizeExample(bySlug(slug), t));
-const concepts = CONCEPTS.map((c) => localizeConcept(c, t));
+const concepts = CONCEPTS.filter((c) => c.core !== false).map((c) => localizeConcept(c, t)); // the six ideas of the model; batch mode has its own page
 const sentence = (s) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
 const cli = tool('cli');
 const emailCommand = bySlug('email-masking').cells[1].code; // the real command, from the repository
@@ -86,6 +88,22 @@ const designer = tool('datatug-designer');
     </div>
   </section>
 
+  <section class="section" aria-labelledby="etl-h" data-home-etl>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('etl.home.eyebrow')}</p>
+        <h2 id="etl-h">{t('etl.home.h')}</h2>
+        <p>{t('etl.home.p')}</p>
+      </div>
+      <IO cells={[
+        { label: t('etl.home.input'), code: etl.file('orders.csv').trimEnd(), lang: 'csv' },
+        { label: t('io.command'), code: etl.step('run').command.replaceAll(' --', ' \\\n  --'), lang: 'bash' },
+        { label: t('etl.home.output'), code: etl.step('run').files['totals.csv'].trimEnd(), lang: 'csv', out: true },
+      ]} />
+      <p><a class="button button--ghost" href={l('/etl/')}>{t('etl.home.cta')} <Icon name="arrow-right" /></a></p>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="ladder-h">
     <div class="container">
       <div class="section-head">
@@ -107,6 +125,7 @@ const designer = tool('datatug-designer');
         </article>
       ))}
       <p><a class="button button--ghost" href={l('/examples/')}>{t('home.ladder.all', { n: EXAMPLES.length })} <Icon name="arrow-right" /></a></p>
+      {stdAvailable() && <p class="muted" style="margin-top:1rem" set:html={t('std.home.p')} />}
     </div>
   </section>
 

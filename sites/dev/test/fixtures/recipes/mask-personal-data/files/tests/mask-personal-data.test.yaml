@@ -1,0 +1,43 @@
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: addresses are lower-cased and masked; no other column is in the output
+    inputs:
+      csv:
+        text: |
+          id,name,email,country
+          1,Ada Lovelace,Ada.Lovelace@Example.COM,GB
+          2,Bo Li,bo@example.org,CN
+    expect:
+      outputs:
+        masked: {values: ["a**********e@example.com", "**@example.org"]}
+        rejected: {count: 0}
+
+  - name: a value that is not an address is routed to rejected, never masked
+    inputs:
+      csv:
+        text: |
+          id,name,email,country
+          4,Linus,linus-at-example.net,FI
+    expect:
+      outputs:
+        masked: {count: 0}
+        rejected:
+          values: [{value: "linus-at-example.net", reason: "expected exactly one @"}]
+
+  - name: masking character and kept characters are parameters
+    parameters: {character: "#", preserveFirst: 2, preserveLast: 0}
+    inputs:
+      csv: {text: "email\nalice@example.com\n"}
+    expect:
+      outputs:
+        masked: {values: ["al###@example.com"]}
+
+  - name: without a rejected consumer an invalid address fails the run
+    inputs:
+      csv: {text: "email\nlinus-at-example.net\n"}
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+      outputs:
+        rejected: {disabled: true}

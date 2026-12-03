@@ -1,0 +1,31 @@
+---
+// "Use with your AI agent": the same short home-page section on all three sites, linking to the agent guide on
+// openflange.dev. skillsStatus is the availability status of the agent skills repository (github.com/openflange/ai-plugin, skills under skills/): the link is rendered
+// only when it is 'available' (the repository resolves); until then the section says it is not published.
+import { useUi } from '../lib/ui-i18n.mjs';
+import { SITES, GITHUB_URL } from '../lib/sites.mjs';
+const { skillsStatus = 'in-development', soft = false } = Astro.props;
+const { t, locale } = useUi(Astro);
+const dev = SITES.dev.url;
+const prefix = locale === 'ru' ? '/ru' : '';
+---
+<section class:list={['section', 'section--tight', soft && 'section--soft']} aria-labelledby="agents-h" data-agents-section>
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">{t('agents.eyebrow')}</p>
+      <h2 id="agents-h">{t('agents.title')}</h2>
+      <p>{t('agents.text')}</p>
+    </div>
+    <ul class="link-row">
+      <li><a class="button" href={`${dev}${prefix}/agents/`}>{t('agents.guide')}</a></li>
+      <li><a href={`${dev}/agents.md`} type="text/markdown" hreflang="en">{t('agents.markdown')}</a></li>
+      <li><a href={`${dev}${prefix}/llms.txt`}>{t('agents.llms')}</a></li>
+      {skillsStatus === 'available'
+        ? <li><a href={`${GITHUB_URL}/ai-plugin`} rel="noopener" data-agent-skills>{t('agents.skills')}</a></li>
+        : <li class="muted" data-agent-skills-pending>{t('agents.skillsPending')}</li>}
+    </ul>
+  </div>
+</section>
+<style>
+  .link-row { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+</style>

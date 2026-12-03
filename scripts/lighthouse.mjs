@@ -42,7 +42,7 @@ for (const [site, url] of PAGES) {
   const rel = url.replace(/^\//, '').replace(/\?.*$/, '') + 'index.html';
   row.weight = pageWeight(path.join(root, 'sites', site, 'dist'), rel);
   rows.push(row);
-  console.log(row.page, 'mobile', row.mobile.join('/'), 'desktop', row.desktop.join('/'), row.mobileFailed.join(',') || '');
+  console.log(row.page, 'mobile', row.mobile.join('/'), 'desktop', row.desktop.join('/'), `mobile LCP ${row.mobileMetrics.lcp} ms TBT ${row.mobileMetrics.tbt} ms CLS ${row.mobileMetrics.cls}`, row.mobileFailed.join(',') || '');
 }
 await chrome.kill();
 for (const s of Object.values(servers)) await s.close();

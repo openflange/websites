@@ -1,0 +1,27 @@
+---
+// One ETL block: a standard-library pipe (links to its page on openflange.dev) or a registry pipe (links to its
+// page in this directory). Titles and descriptions are shown as published (English) in every language.
+import Pill from '@openflange/ui/components/Pill.astro';
+import { labelOf } from '../lib/registry.mjs';
+import { useSite } from '../lib/i18n.mjs';
+const { source, stage, pipe } = Astro.props; // source: 'std' | 'registry'
+const { locale, t, l } = useSite(Astro);
+const dataLang = locale === 'en' ? undefined : 'en';
+const isStd = source === 'std';
+const id = isStd ? pipe.name : pipe.id;
+const href = isStd ? l(`https://openflange.dev/std/${pipe.name}/`) : l(pipe.href);
+const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+---
+<li class:list={['pipe-card', 'etl-block', !isStd && pipe.deprecated && 'pipe-card--deprecated']} data-etl-block={source} data-stage={stage} data-id={id}>
+  <div class="pipe-card-head">
+    <h4><a href={href} lang={dataLang}>{pipe.title}</a></h4>
+    {!isStd && pipe.deprecated && <Pill kind="maturity" status="deprecated" />}
+  </div>
+  <p class="pipe-id"><span>{isStd ? `std:${pipe.name}` : pipe.id}</span>{!isStd && pipe.latestVersion && <span class="ver">v{pipe.latestVersion}</span>}</p>
+  {!isStd && pipe.unpublished && <p class="pipe-flags"><Pill variant="planned" label={t('pipe.unpublished')} /></p>}
+  {pipe.description && <p class="pipe-desc" lang={dataLang}>{pipe.description}</p>}
+  <div class="card-meta">
+    <span class="chip chip--plain">{isStd ? t('etl.chipStd') : t('etl.chipRegistry')}</span>
+    {!isStd && pipe.languages.map((x) => <span class={cls(x)}>{labelOf(x)}</span>)}
+  </div>
+</li>

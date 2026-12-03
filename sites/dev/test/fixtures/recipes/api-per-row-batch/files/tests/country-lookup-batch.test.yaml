@@ -1,0 +1,60 @@
+# requires: python3, and fake-api.py listening on 127.0.0.1:18089 (start it first)
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: adds the country name and the currency to every record
+    grants: {subprocess: true, network: ["127.0.0.1:18089"], remoteData: ["127.0.0.1"]}
+    inputs:
+      records:
+        values:
+          - {order: 1, country: GB}
+          - {order: 2, country: JP}
+    expect:
+      outputs:
+        records:
+          values:
+            - {order: 1, country: GB, countryName: United Kingdom, currency: GBP}
+            - {order: 2, country: JP, countryName: Japan, currency: JPY}
+
+  - name: an unknown code is kept, with nulls
+    grants: {subprocess: true, network: ["127.0.0.1:18089"], remoteData: ["127.0.0.1"]}
+    inputs:
+      records:
+        values: [{order: 3, country: XX}]
+    expect:
+      outputs:
+        records:
+          values: [{order: 3, country: XX, countryName: null, currency: null}]
+
+  - name: the same output with one record per request
+    grants: {subprocess: true, network: ["127.0.0.1:18089"], remoteData: ["127.0.0.1"]}
+    batch: {maxItems: 1, maxWaitMs: 0}
+    inputs:
+      records:
+        values:
+          - {order: 1, country: GB}
+          - {order: 2, country: JP}
+    expect:
+      outputs:
+        records:
+          values:
+            - {order: 1, country: GB, countryName: United Kingdom, currency: GBP}
+            - {order: 2, country: JP, countryName: Japan, currency: JPY}
+
+  - name: an endpoint that does not answer fails the run
+    grants: {subprocess: true, network: ["127.0.0.1:18089", "127.0.0.1:9"], remoteData: ["127.0.0.1"]}
+    parameters: {url: "http://127.0.0.1:9/v1/countries", timeoutSeconds: 2}
+    inputs:
+      records:
+        values: [{order: 1, country: GB}]
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+
+  - name: without the grants the pipe is refused before anything is sent
+    inputs:
+      records:
+        values: [{order: 1, country: GB}]
+    expect:
+      status: failed
+      error: {code: E_PERMISSION}

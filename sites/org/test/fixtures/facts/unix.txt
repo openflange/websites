@@ -1,0 +1,3 @@
+$ printf '%s\n' '{"n":3}' '{"n":1}' '{"n":2}' | openflange run std:filter --param 'expr=item["n"] > 1' | sort
+{"n":2}
+{"n":3}

@@ -30,8 +30,8 @@
       "status": "in-development"
     },
     "tugql-pipes": {
-      "status": "in-development",
-      "label": "proposed-in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "playground": {
       "status": "planned"
@@ -69,10 +69,14 @@
       "label": "available-from-source"
     },
     "batch-mode": {
-      "status": "in-development"
+      "status": "available",
+      "label": "available-from-source"
     },
     "releases": {
       "status": "planned"
+    },
+    "agent-skills": {
+      "status": "in-development"
     }
   },
   "examples": {
@@ -101,8 +105,7 @@
       "label": "available-from-source"
     },
     "tugql-query": {
-      "status": "in-development",
-      "label": "proposed-in-development"
+      "status": "in-development"
     },
     "llm-routing": {
       "status": "available",
@@ -133,6 +136,22 @@
       "label": "available-from-source"
     },
     "python-http": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "batch-python": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "batch-r": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "batch-starlark": {
+      "status": "available",
+      "label": "available-from-source"
+    },
+    "batch-file-duckdb": {
       "status": "available",
       "label": "available-from-source"
     }

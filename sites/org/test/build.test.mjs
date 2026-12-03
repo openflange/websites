@@ -199,7 +199,7 @@ test('every spec identifier also resolves under /ru/: Russian chrome, English no
       const firstPara = /<p>([\s\S]*?)<\/p>/.exec(body(en))[1];
       assert.ok(!CYRILLIC.test(firstPara) && firstPara.length > 20);
       assert.ok(body(html).includes(firstPara.replace(/href="\/(?!ru\/)([^"]*\/)"/g, 'href="/ru/$1"')) || body(html).includes(/^[^<]{20,}/.exec(firstPara)?.[0] ?? firstPara), `ru/${name}: English normative text present`);
-      assert.ok(!CYRILLIC.test(body(html).replace(/<span data-copy-label>[^<]*<\/span>/g, '').replace(/<[^>]+>/g, '')), `ru/${name}: normative text is not translated`);
+      assert.ok(!CYRILLIC.test(body(html).replace(/<span data-copy-label>[^<]*<\/span>/g, '').replace(/<p class="std-page-link"[^>]*>[\s\S]*?<\/p>/g, '').replace(/<[^>]+>/g, '')), `ru/${name}: normative text is not translated`);
       assert.doesNotMatch(en, /data-authoritative-note/, 'the English page needs no such note');
     } else {
       assert.doesNotMatch(html, /type="text\/markdown"/);
@@ -450,7 +450,7 @@ test('i18n: Russian pages have Russian headings; the home page keeps the brand l
   assert.doesNotMatch(enHome, /data-tagline-sub/);
   assert.match(enHome, /DataTug<\/a> is the tool to build pipelines visually and run them with your databases as sources\./);
   assert.ok(enHome.includes(`<p class="hero-problem">${en.home.problem}</p>`));
-  const tugql = (h) => /<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?(?:TugQL — proposed syntax|TugQL — предлагаемый синтаксис)[\s\S]*?<\/figure>/.exec(h)[0].replace(/<[^>]+>/g, '').replace(/TugQL — [^\n]*?(?=pipes \()/, '');
+  const tugql = (h) => /<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?(?:TugQL — draft syntax|TugQL — черновик синтаксиса)[\s\S]*?<\/figure>/.exec(h)[0].replace(/<[^>]+>/g, '').replace(/TugQL — [^\n]*?(?=pipes \()/, '');
   assert.equal(tugql(home).slice(tugql(home).indexOf('pipes (')), tugql(enHome).slice(tugql(enHome).indexOf('pipes (')));
   assert.match(tugql(home), /\) \| lower \| mask/);
 });
@@ -499,5 +499,21 @@ test('performance budget: JS, CSS, fonts, no third-party requests', () => {
     assert.ok(w.fontsPreloaded <= BUDGET.fonts, `${rel}: ${w.fontsPreloaded} fonts preloaded`);
     assert.deepEqual(w.thirdParty, [], `${rel}: third-party requests`);
     assert.doesNotMatch(read(full.out, rel), /pagefind\.js"|pagefind-ui/, 'Pagefind must not be loaded up front');
+  }
+});
+
+test('standard library page: every standard pipe heading links to its catalogue page on openflange.dev, in both languages', () => {
+  const stdDir = path.join(SPEC_DIR, 'std/0.1');
+  if (!fs.existsSync(stdDir)) return; // nothing to link without the standard library sources
+  const names = fs.readdirSync(stdDir, { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(stdDir, e.name, 'OPENFLANGE.md'))).map((e) => e.name).sort();
+  assert.ok(names.length >= 20, `${names.length} standard pipes`);
+  for (const [rel, prefix, lang] of [['std/v0.1/index.html', '', 'en'], ['ru/std/v0.1/index.html', '/ru', 'ru']]) {
+    const html = read(full.out, rel);
+    const linked = [...new Set([...html.matchAll(/<p class="std-page-link" lang="([a-z]+)" data-std-page-link>[\s\S]*?<\/p>/g)].flatMap((m) => {
+      assert.equal(m[1], lang, `${rel}: the added line carries the page language`);
+      return [...m[0].matchAll(/href="https:\/\/openflange\.dev([^"]*)\/std\/([a-z0-9-]+)\/"/g)].map((x) => { assert.equal(x[1], prefix, `${rel}: ${x[2]} links the ${lang} page`); return x[2]; });
+    }))].sort();
+    assert.deepEqual(linked, names, `${rel}: one link per standard pipe`);
+    assert.match(html, /data-std-catalogue/, `${rel}: prominent link to the catalogue`);
   }
 });

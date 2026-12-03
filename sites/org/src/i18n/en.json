@@ -9,7 +9,9 @@
     "compatibility": "Compatibility",
     "contributing": "Contributing",
     "licensing": "Licensing",
-    "brand": "Brand (draft)"
+    "brand": "Brand (draft)",
+    "pipes": "Pipes",
+    "etl": "ETL blocks"
   },
   "common": {
     "draftExperimental": "Draft v0.1 · Experimental",
@@ -91,6 +93,26 @@
       "afterTitle": "Each connection is one line.",
       "afterText": "Both steps declare their ports, so the pipeline only says which output feeds which input. It is checked before it runs."
     },
+    "etl": {
+      "eyebrow": "Use case: ETL",
+      "title": "ETL blocks that outlive the tool.",
+      "lead": "An extract, transform or load step is usually tied to one tool’s plugin API, runtime and configuration format. Described as a pipe, the step keeps its contract wherever it runs.",
+      "items": [
+        {
+          "h": "Extract",
+          "p": "A source: outputs and no inputs. The file or address it reads is a declared parameter."
+        },
+        {
+          "h": "Transform",
+          "p": "Records in, records out. Records it rejects can leave through a separate output."
+        },
+        {
+          "h": "Load",
+          "p": "A sink: inputs and no outputs. It writes only where you grant it access."
+        }
+      ],
+      "cta": "An open standard for your own ETL blocks"
+    },
     "example": {
       "eyebrow": "One small example",
       "title": "Mask an email address.",
@@ -123,7 +145,8 @@
           "h": "Not a platform you must join",
           "p": "No account, no central registry, no hosted service. A folder of files is a complete, valid project."
         }
-      ]
+      ],
+      "catalogue": "Want to see what the standard library contains? <a href=\"{href}\">Browse the standard pipes with examples</a> on openflange.dev."
     },
     "any": {
       "eyebrow": "Same contract, anywhere",
@@ -138,8 +161,9 @@
       "datatugText": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and run them with your databases as sources. It is the first visual implementation of OpenFlange, not a requirement: the standard works without it, and any tool can implement it.",
       "tugqlTitle": "Inside a query (TugQL)",
       "tugqlText": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead. Everything inside the parentheses runs in the database; the bar hands the rows to the pipe.",
-      "tugqlCode": "TugQL — proposed syntax",
-      "rfcMissing": "RFC 0002 (not yet published)"
+      "tugqlCode": "TugQL — draft syntax",
+      "rfcMissing": "RFC 0002 (not yet published)",
+      "tugqlLink": "Syntax on tugql.org"
     },
     "how": {
       "eyebrow": "How it works",
@@ -256,7 +280,9 @@
     "source": "Source: <code>{rel}</code> in the spec repository. Keywords such as <span class=\"rfc2119\">MUST</span> and <span class=\"rfc2119\">SHOULD</span> are used as defined in RFC 2119.",
     "pager": "Previous and next specification",
     "previous": "Previous",
-    "next": "Next"
+    "next": "Next",
+    "stdPageLink": "Examples and diagrams:",
+    "stdCatalogue": "<strong>Looking for a pipe to use?</strong> The <a href=\"{href}\">standard library catalogue</a> on openflange.dev lists every standard pipe with its ports, parameters and a worked example taken from its conformance tests. This page is the normative text."
   },
   "versions": {
     "pageTitle": "{title} — versions",
@@ -481,7 +507,123 @@
       "summary": "Names the pipeline.layout.yaml file that stores where a visual tool drew each node. Runners ignore it, so moving a box on a canvas never changes what a pipeline does. It belongs to the pipeline specification, which keeps layout separate from the graph."
     }
   },
+  "etl": {
+    "title": "An open standard for your own ETL blocks",
+    "description": "ETL steps written for one tool do not move to another. OpenFlange is an open, vendor-neutral standard that gives every extract, transform and load step a declared contract, so the block stays yours.",
+    "eyebrow": "Use case: ETL",
+    "lead": "An extract, transform or load step you write today belongs to the tool you wrote it for. OpenFlange describes the step itself as a pipe, with its ports, parameters and licence in one small file, so the block is yours and any tool that implements the standard can run it.",
+    "ctaPipe": "Read the pipe specification",
+    "ctaStd": "Browse the standard pipes",
+    "problem": {
+      "eyebrow": "The problem",
+      "title": "An ETL step is written for a tool, not for the data.",
+      "lead": "The logic is usually a few lines: read a file, fix the types, drop the bad rows. What ties it to one product is everything around those lines.",
+      "items": [
+        {
+          "h": "The plugin API",
+          "p": "The step extends the tool’s own operator, component or node type. Its inputs and outputs exist only as that tool’s objects.",
+          "fix": "A pipe declares named ports with kinds. There is no base class to inherit from."
+        },
+        {
+          "h": "The runtime",
+          "p": "The step runs only inside the tool’s worker, with its context object and its way of handing data to the next step.",
+          "fix": "One contract, whether the step runs in-process, as a subprocess or over HTTP."
+        },
+        {
+          "h": "The configuration format",
+          "p": "Parameters live in the tool’s project files or forms. Moving the step means entering them again, by hand, somewhere else.",
+          "fix": "Parameters are declared in the manifest, with types and defaults."
+        }
+      ],
+      "after": "Change the tool and the step is written again, although what it does to the data has not changed."
+    },
+    "stages": {
+      "eyebrow": "Extract, transform, load",
+      "title": "Each stage is a pipe with a declared contract.",
+      "lead": "A pipe is a directory with a file called <code>OPENFLANGE.md</code>. Its header says what the step takes, what it gives, which parameters it accepts and under which licence it is published. The excerpts below come from the standard library; your own blocks declare the same things.",
+      "excerpt": "{path} — excerpt",
+      "catalogue": "In the catalogue:",
+      "items": {
+        "extract": {
+          "h": "Extract",
+          "p": "A source has outputs and no inputs. <code>std:file-source</code> reads an NDJSON file and emits records; the path is a parameter, and reading it needs a <code>filesystem.read</code> grant. CSV text becomes records with <code>std:csv-decode</code>."
+        },
+        "transform": {
+          "h": "Transform",
+          "p": "A transformation takes records and gives records. <code>std:cast</code> converts fields to JSON types, exactly or not at all. With <code>onError: reject</code>, records it cannot convert leave through a second, optional output instead of disappearing."
+        },
+        "load": {
+          "h": "Load",
+          "p": "A sink has inputs and no outputs. <code>std:file-sink</code> writes records to an NDJSON file and needs a <code>filesystem.write</code> grant for the path. Loading into your own database is a pipe you write; the standard defines its contract, not the connector."
+        }
+      }
+    },
+    "compose": {
+      "eyebrow": "Composition",
+      "title": "The pipeline only says which output feeds which input.",
+      "lead": "Four standard pipes connected in <code>pipeline.yaml</code>. Each input names the output it reads from, and the grants say which directories the source and the sink may touch. Records that fail the schema leave through the pipeline’s <code>rejected</code> output.",
+      "diagramTitle": "Extract, transform and load as four connected pipes",
+      "diagramCaption": "std:file-source reads the file, std:cast and std:validate-schema transform the records, std:file-sink writes the valid ones. Invalid records leave through a separate output.",
+      "codeTitle": "pipeline.yaml — illustration",
+      "illustration": "Illustration, not a published example",
+      "note": "This file was written for this page. It uses standard pipes only and passes <code>openflange validate</code> in the reference runner built from source.",
+      "swap": "Replace any node with your own pipe that has the same ports, and the rest of the file stays as it is.",
+      "specLink": "Pipeline specification"
+    },
+    "surfaces": {
+      "eyebrow": "Same block, four callers",
+      "title": "Write the block once. Call it from where the work is.",
+      "lead": "The contract does not change with the caller. What exists today differs from one caller to the next, and each card says so.",
+      "cliTitle": "From a terminal",
+      "cliText": "The reference runner executes a pipe or a whole pipeline as an ordinary command: records in on standard input, records out on standard output.",
+      "httpTitle": "Over HTTP",
+      "httpText": "Serve the same pipe, and any HTTP client opens a session and streams records in and out.",
+      "tugqlTitle": "In a query (TugQL)",
+      "tugqlText": "Pass the result of a query through a block instead of waiting for the query language to grow a function. The table form is available in the <code>tugql</code> Go package (dal-go/dalgo, merged to main, not yet tagged); the scalar form is proposed.",
+      "datatugTitle": "On a canvas (DataTug)",
+      "datatugText": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is being built to draw the same pipelines as boxes and arrows and to run them with your databases as sources. It is one implementation of the standard, not a requirement."
+    },
+    "specs": {
+      "eyebrow": "Vendor-neutral",
+      "title": "Small specifications. No vendor in the middle.",
+      "lead": "Each document fixes one thing and is versioned on its own. For one ETL block you need the first; for a pipeline, the first two.",
+      "roles": {
+        "pipe": "The contract of one block: ports with kinds, parameters, permissions and licence.",
+        "pipeline": "How blocks are connected, checked before they run, and executed.",
+        "std": "The portable blocks a runner provides under the <code>std:</code> prefix.",
+        "test": "Tests that travel with a block and run on any runner.",
+        "lock": "Pins every reference, so the next run uses exactly the same blocks."
+      },
+      "governance": "Changes to the standard are proposed and decided in public, by RFC and pull request: see <a href=\"/governance/\">governance</a>. The text is licensed CC BY 4.0, schemas and code Apache-2.0. No account, registry or hosted service is required.",
+      "catalogue": "Every standard pipe is listed with its ports, parameters and a worked example in the <a href=\"{href}\">standard pipes catalogue</a> on openflange.dev."
+    },
+    "not": {
+      "eyebrow": "Scope",
+      "title": "What the standard is not.",
+      "lead": "It standardises the block and the connection between blocks. Everything else stays with the tools you already use.",
+      "items": [
+        {
+          "h": "Not a scheduler",
+          "p": "It does not decide when a pipeline runs, and it does not retry it overnight. Start it from cron, CI or the scheduler you already have."
+        },
+        {
+          "h": "Not a warehouse",
+          "p": "It does not store or query your data. Records stream in and out; where they rest is your choice."
+        },
+        {
+          "h": "Not a catalogue of connectors",
+          "p": "The standard library is a small set of generic pipes for files, HTTP, CSV, JSON, filtering and windows, not hundreds of connectors to named products. A connector is a pipe you write, or one that somebody publishes."
+        }
+      ]
+    },
+    "elsewhere": {
+      "title": "The same use case on the other two sites",
+      "text": "To build, test and lock an ETL pipeline from the command line, continue on <a href=\"{dev}\">openflange.dev</a>. To look at published blocks and their contracts before you run them, go to <a href=\"{com}\">openflange.com</a>."
+    }
+  },
   "llms": {
+    "etlTitle": "An open standard for your own ETL blocks",
+    "etlText": "the ETL use case: why steps written for one tool do not move to another, and how extract, transform and load steps are expressed as pipes with declared contracts. OpenFlange is not a scheduler, a warehouse or a connector catalogue.",
     "intro": "OpenFlange is an open standard (draft v0.1, experimental) for describing, connecting and running data-processing steps called pipes. A pipe is a directory with an OPENFLANGE.md manifest whose YAML frontmatter declares named input and output ports, parameters, an implementation and permissions; a pipeline.yaml connects pipes by naming, for each input, the output it reads from. Every `spec:` identifier such as `openflange.org/pipe/v0.1` is a URL on this site: prefix it with `https://`.",
     "formats": "Each specification is available as HTML at `/<name>/<version>/` and as raw Markdown at `/<name>/<version>.md`. `/llms-full.txt` contains all specification Markdown in one file. Text is licensed CC BY 4.0; schemas are Apache-2.0.",
     "language": "The normative text exists in English only. A Russian version of this index is at https://openflange.org/ru/llms.txt; it links to the same English Markdown files.",
@@ -508,5 +650,402 @@
     "hOptional": "Optional",
     "full": "All specifications in one file",
     "specIndex": "Specification index (HTML)"
+  },
+  "facts": {
+    "nav": {
+      "compare": "Compare",
+      "faq": "FAQ",
+      "glossary": "Glossary"
+    },
+    "md": {
+      "copy": "Copy as Markdown",
+      "docTitle": "This document as Markdown"
+    },
+    "home": {
+      "eyebrow": "In one sentence",
+      "title": "What OpenFlange is",
+      "links": "More plain facts: <a href=\"/faq/\">frequently asked questions</a>, <a href=\"/compare/\">how OpenFlange differs from Airflow, dbt, Unix pipes, Singer, Airbyte and Beam</a>, and the <a href=\"/glossary/\">glossary</a> of terms."
+    },
+    "reviewed": "Last reviewed: {date}.",
+    "correct": "Is something here wrong or out of date? <a href=\"https://github.com/openflange/spec/issues\">Open an issue in the specification repository</a> and it will be corrected.",
+    "llms": {
+      "heading": "Facts and comparisons",
+      "compareTitle": "How OpenFlange differs from other data tools",
+      "compareText": "sourced comparison with Apache Airflow, dbt, Unix pipes, Singer, Airbyte and Apache Beam: what each is, where it is the better choice, what OpenFlange adds and how they combine; OpenFlange's own limits.",
+      "faqTitle": "Frequently asked questions",
+      "faqText": "short answers: what OpenFlange is, whether it is production-ready (no: draft v0.1, experimental), how to install it, languages, registry, licences, governance, use by AI agents.",
+      "glossaryTitle": "Glossary",
+      "glossaryText": "the terms the specifications define (pipe, pipeline, port, kind, parameter, manifest, runner, registry, lockfile, window, batch mode, conformance, maturity labels), each with a link to the defining section."
+    }
+  },
+  "compare": {
+    "title": "How is OpenFlange different from other data tools?",
+    "description": "A factual, sourced comparison of OpenFlange with Apache Airflow, dbt, Unix pipes, Singer, Airbyte and Apache Beam: what each one is, where it is the better choice, what OpenFlange adds and how they combine.",
+    "lead": "OpenFlange replaces none of the six tools below. For each one this page says what it is in its own documentation’s words, where the two overlap, where the other tool is the better choice, what OpenFlange adds, and how to use them together.",
+    "definitionLabel": "OpenFlange in one sentence",
+    "limits": {
+      "title": "OpenFlange’s own limits",
+      "lead": "Read the comparisons with these in mind.",
+      "items": [
+        "<strong>Draft v0.1, experimental.</strong> The specifications may change incompatibly before 1.0, and nothing in them is labelled stable.",
+        "<strong>One implementation.</strong> The only runner is the Go reference implementation. It is available from source; there are no tagged releases.",
+        "<strong>No scheduler.</strong> OpenFlange does not decide when things run, and it has no retries, backfills or run history.",
+        "<strong>No warehouse.</strong> It stores nothing: streams go in and come out.",
+        "<strong>A small catalogue.</strong> The standard library has 28 pipes. It is not a catalogue of hundreds of connectors.",
+        "<strong>Not always worth it.</strong> A one-off script of a few lines may not need a contract at all."
+      ]
+    },
+    "table": {
+      "title": "Summary",
+      "caption": "OpenFlange next to six other data tools: what each one is, when to choose it, and how it works with OpenFlange",
+      "tool": "Tool",
+      "what": "What it is",
+      "choose": "Choose it for",
+      "with": "With OpenFlange"
+    },
+    "labels": {
+      "what": "What it is",
+      "overlap": "Where they overlap",
+      "better": "Where it is the better choice",
+      "adds": "What OpenFlange adds",
+      "combine": "Using them together",
+      "sources": "Sources",
+      "source": "source",
+      "ran": "Run with the reference runner built from source; the lines after the command are its standard output."
+    },
+    "names": {
+      "unix": "Unix pipes"
+    },
+    "tools": {
+      "airflow": {
+        "what": "Apache Airflow is an open-source platform for developing, scheduling and monitoring workflows, which are written as Python code.",
+        "overlap": "Both describe work as a directed acyclic graph. In Airflow the graph is made of tasks, and it says in what order and when they run. In OpenFlange the graph is made of pipes, and it says which output stream feeds which input.",
+        "better": "Choose Airflow for scheduling and orchestration: running work on a schedule or in response to events, handing tasks to executors, and monitoring runs in a web interface. OpenFlange does none of this.",
+        "adds": "A declared contract for every step — named input and output ports, schemas, parameters and permissions in an <code>OPENFLANGE.md</code> manifest — that does not depend on the orchestrator. The same step also runs from a terminal or over HTTP.",
+        "combine": "Run an OpenFlange pipeline from an Airflow task that executes a shell command, for example with <code>BashOperator</code>: the task calls <code>openflange run ./pipeline.yaml</code>. Airflow decides when the task runs; the runner <a href=\"/cli/v0.1/#96-exit-status\">exits with status 0</a> on success and a non-zero status when the run fails or the pipeline is invalid. We have not published a tested Airflow example yet.",
+        "row": {
+          "what": "A platform for developing, scheduling and monitoring workflows.",
+          "choose": "Scheduling and orchestration.",
+          "with": "An Airflow task runs <code>openflange run</code>."
+        }
+      },
+      "dbt": {
+        "what": "dbt is a framework for transforming data that is already in a warehouse: you write SQL <code>select</code> statements as models, and dbt builds them in the warehouse.",
+        "overlap": "Both make transformations modular, testable and easy to keep in version control. A dbt model is SQL executed by the warehouse. An OpenFlange pipe is a program or an expression executed by a runner on a stream of records.",
+        "better": "Choose dbt for SQL transformations inside a warehouse, with the lineage graph, documentation and data tests that dbt produces from the project. OpenFlange does not run SQL in a warehouse and does not track lineage between tables.",
+        "adds": "Steps that are not SQL — an R script, a Python service, a Go binary, a remote HTTP service — under one declared contract, and steps with several named outputs, such as valid and rejected records.",
+        "combine": "Use OpenFlange around the warehouse: a pipeline that extracts, validates and writes the files that dbt then models, or a pipe that processes rows exported from a dbt model. Calling pipes as functions inside a query is <a href=\"/rfcs/0002-pipes-as-query-functions/\">proposed in RFC 0002</a>; it is not a dbt feature.",
+        "row": {
+          "what": "A framework for SQL transformations of data in a warehouse.",
+          "choose": "SQL transformations inside a warehouse, with lineage.",
+          "with": "OpenFlange prepares data before the warehouse or processes exports after it."
+        }
+      },
+      "unix": {
+        "what": "A Unix pipeline is a sequence of commands in which the shell connects the standard output of each command to the standard input of the next.",
+        "overlap": "OpenFlange builds on Unix pipes. A simple pipe is an ordinary program that reads standard input and writes standard output, and the <a href=\"/cli/v0.1/\">CLI protocol</a> keeps that convention intact.",
+        "better": "Choose plain Unix pipes for quick text plumbing on one machine. A one-off chain of <code>grep</code>, <code>sort</code> and <code>awk</code> needs no manifest and no runner.",
+        "adds": "What a byte stream between two processes does not carry: more than one named input or output, declared schemas and parameters that are checked before anything runs, declared permissions, and the same step reachable over HTTP or from a visual canvas.",
+        "combine": "The <code>openflange</code> command reads standard input and writes standard output, so it is one more command in a shell pipeline:",
+        "row": {
+          "what": "The shell connects one command’s output to the next command’s input.",
+          "choose": "Quick text plumbing on one machine.",
+          "with": "<code>openflange run</code> is a filter in a shell pipeline."
+        }
+      },
+      "singer": {
+        "what": "Singer is an open-source specification in which data extraction scripts, called taps, and data loading scripts, called targets, communicate through JSON messages written to standard output.",
+        "overlap": "Both are open specifications that describe a program by what it reads and writes, both allow any programming language, and both move JSON over standard streams. Singer fixes one shape: a tap, a target and one stream of schema, record and state messages between them. OpenFlange describes any processing step, with any number of named ports.",
+        "better": "Choose Singer when the job is to replicate data from a source to a destination and a tap and a target for them already exist, or when you need extraction that resumes from saved state. OpenFlange defines no state messages and has no comparable set of existing connectors.",
+        "adds": "Steps between and around extraction and loading — filtering, casting, validating, routing rejected records to a separate output — each with a contract that is checked before the run starts.",
+        "combine": "A tap writes one JSON message per line, which is what an OpenFlange pipe of kind <code>records</code> reads. Here <code>printf</code> stands in for a tap; the two pipes keep the record messages and unwrap them:",
+        "row": {
+          "what": "A specification for taps and targets that exchange JSON messages.",
+          "choose": "Replication with an existing tap and target.",
+          "with": "A pipe reads a tap’s output line by line."
+        }
+      },
+      "airbyte": {
+        "what": "Airbyte is an open-source data replication platform: connectors pull data from a source or push it to a destination, and a connection syncs the data at the frequency you configure.",
+        "overlap": "Both define a contract between independently written programs. The Airbyte Protocol does it for sources and destinations; OpenFlange does it for any processing step.",
+        "better": "Choose Airbyte when you need a large existing connector catalogue — its documentation lists hundreds of sources and destinations — together with a platform that runs the syncs. OpenFlange has 28 standard pipes, of which three are sources (<code>stdin</code>, <code>file-source</code>, <code>http-source</code>).",
+        "adds": "A contract for the processing steps themselves, in any language, with several named inputs and outputs, runnable without a platform: a folder of files is a complete project.",
+        "combine": "Let Airbyte land the data, then process the landed files or exported rows with an OpenFlange pipeline. No Airbyte connector for OpenFlange exists.",
+        "row": {
+          "what": "A data replication platform with connectors for sources and destinations.",
+          "choose": "A large existing connector catalogue.",
+          "with": "Airbyte lands the data; a pipeline processes it afterwards."
+        }
+      },
+      "beam": {
+        "what": "Apache Beam is an open-source, unified model for defining batch and streaming data-parallel processing pipelines, which are executed by a runner such as Apache Flink, Apache Spark or Google Cloud Dataflow.",
+        "overlap": "Both separate the description of a pipeline from the engine that executes it, and both call that engine a runner. A Beam pipeline is defined by a program written with one of the Beam SDKs. An OpenFlange pipeline is a YAML file that connects pipes.",
+        "better": "Choose Beam for distributed, large-scale batch and stream processing: parallel execution on a cluster, windowing with watermarks and triggers, and runners with exactly-once processing guarantees, such as Flink and Dataflow. The OpenFlange reference runner does not distribute a pipeline across a cluster: distributed execution, checkpointing and exactly-once delivery are <a href=\"/pipeline/v0.1/#15-deferred\">deferred</a>, and windows are a proposed feature.",
+        "adds": "A contract that is a file, independent of any SDK: an existing executable in any language becomes a step without being rewritten against a programming model.",
+        "combine": "There is no tested integration. A pipe served with the <a href=\"/http/v0.1/\">HTTP Pipe Protocol</a> can be called from any program, a Beam transform included, but nothing in the specifications addresses Beam and we have not tried it.",
+        "row": {
+          "what": "A unified model for batch and streaming pipelines, executed by distributed runners.",
+          "choose": "Distributed, large-scale stream and batch processing.",
+          "with": "No tested integration."
+        }
+      }
+    },
+    "next": {
+      "faq": {
+        "label": "Frequently asked questions",
+        "desc": "Short answers to direct questions."
+      },
+      "glossary": {
+        "label": "Glossary",
+        "desc": "The terms the specifications define."
+      },
+      "pipe": {
+        "label": "Pipe specification",
+        "desc": "The contract everything else builds on."
+      }
+    }
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "description": "Short, direct answers about OpenFlange: what it is, whether it is production-ready, how to install it, how it differs from Airflow, dbt and other tools, languages, registry, licences, governance and AI agents.",
+    "lead": "Direct answers, consistent with the specifications. Each one links to the page that says more.",
+    "items": {
+      "what": {
+        "q": "What is OpenFlange?"
+      },
+      "ready": {
+        "q": "Is OpenFlange production-ready?",
+        "a": "No. The specifications are draft v0.1 and experimental: they may change incompatibly before 1.0, and nothing in them is labelled stable. The reference runner, written in Go, is available from source only, and there are no tagged releases. Use OpenFlange to experiment and to give feedback, not for work that must not break."
+      },
+      "install": {
+        "q": "How do I install it?",
+        "a": "There are no packaged releases yet. With Go 1.27 or newer, build the command-line runner from source: <code>go install github.com/openflange/openflange-go/cmd/openflange@main</code>. Then follow the <a href=\"https://openflange.dev/quickstart/\">quickstart</a>."
+      },
+      "terms": {
+        "q": "What is a pipe, a pipeline and a port?",
+        "a": "A pipe is a reusable data-processing step with named inputs and outputs, described by a manifest file named <code>OPENFLANGE.md</code>. A port is one of those named inputs or outputs. A pipeline is a directed acyclic graph of pipe instances, written as a YAML file that says which output each input reads from. The <a href=\"/glossary/\">glossary</a> defines the other terms."
+      },
+      "different": {
+        "q": "How is it different from Airflow, dbt, Unix pipes, Singer, Airbyte or Beam?",
+        "a": "Each of those does a job that OpenFlange does not: Airflow schedules and orchestrates, dbt transforms data inside a warehouse, Singer and Airbyte replicate data through existing connectors, Beam processes data at scale on distributed runners, and Unix pipes are the quickest way to chain commands on one machine. OpenFlange standardises the contract of a single processing step — its ports, parameters and permissions — so that steps written in different languages connect and run the same way. The <a href=\"/compare/\">comparison page</a> covers each tool, with sources."
+      },
+      "scheduler": {
+        "q": "Is OpenFlange a scheduler or a data warehouse?",
+        "a": "No, it is neither. It does not decide when things run: start a pipeline from cron, CI or the scheduler you already use. It does not store data: streams go in and come out, and where they rest is your choice. It is also not a workflow engine and not a catalogue of hundreds of connectors; the standard library has 28 pipes."
+      },
+      "languages": {
+        "q": "Which languages can a pipe be written in?",
+        "a": "Any language. A pipe implemented as an executable is an ordinary program that reads standard input and writes standard output, so R, Python, Go, a shell script or anything else that can do that will work. A pipe can also be a Starlark expression or script that runs inside the runner, a remote service that speaks the HTTP Pipe Protocol, or a pipeline of other pipes. The contract is the same in every case; see <a href=\"/pipe/v0.1/#8-implementations\">section 8 of the pipe specification</a>."
+      },
+      "registry": {
+        "q": "Does it need a central registry?",
+        "a": "No. OpenFlange works without any registry: a pipeline can refer to a pipe by file path, by <code>std:</code> name, or by Git, npm or HTTPS location. A registry is an optional directory of pipes that anyone can run with a Git repository and a static file server. The public directory at <a href=\"https://openflange.com/\">openflange.com</a> is in development."
+      },
+      "licence": {
+        "q": "What licence is it under?",
+        "a": "Software, JSON Schemas and code examples are licensed Apache-2.0. Specifications and documentation are licensed CC BY 4.0. Metadata contributed to the registry is CC0-1.0. Every pipe keeps the licence its author chose. The <a href=\"/licensing/\">licensing page</a> has the details."
+      },
+      "who": {
+        "q": "Who is behind it, and how are decisions made?",
+        "a": "OpenFlange is founder-led during the v0.x period: the project founder is the final decision maker for the specifications, the schemas and the conformance suite, and no other maintainers have been appointed yet. Every normative change is made by a public pull request, and every substantial change is preceded by a public RFC in which the decision and its reasons are written down. The standard is independent of any product. The <a href=\"/governance/\">governance document</a> is a draft."
+      },
+      "agents": {
+        "q": "Can an AI agent use it?",
+        "a": "Yes. The command-line runner needs no interaction: data goes to standard output, diagnostics go to standard error, and every reporting command accepts <code>--json</code>. A pipe’s contract is a file an agent can read, and <code>openflange validate</code> checks a pipeline before anything runs. Every specification is published as Markdown, and <a href=\"/llms.txt\">llms.txt</a> lists them. Instructions written for agents are on the <a href=\"https://openflange.dev/agents/\">agents page of the developer site</a>."
+      }
+    },
+    "next": {
+      "compare": {
+        "label": "Compare with other tools",
+        "desc": "Airflow, dbt, Unix pipes, Singer, Airbyte and Beam."
+      },
+      "glossary": {
+        "label": "Glossary",
+        "desc": "The terms the specifications define."
+      },
+      "quickstart": {
+        "label": "Quickstart",
+        "desc": "Install the runner and run a pipe."
+      }
+    }
+  },
+  "glossary": {
+    "title": "Glossary",
+    "description": "The terms the OpenFlange specifications define — pipe, pipeline, port, kind, parameter, manifest, runner, registry, lockfile, window, batch mode, conformance, maturity labels — each with a link to the section that defines it.",
+    "lead": "One or two sentences per term, consistent with the normative text. Each entry links to the section that defines it; where this page and a specification disagree, the specification is right.",
+    "defined": "Defined in",
+    "linkTo": "Link to term: {term}",
+    "terms": {
+      "pipe": {
+        "term": "pipe",
+        "def": "A reusable data-processing step: an opaque transformation contract with named inputs and named outputs. A pipe is described by a manifest, and its implementation can be in any language."
+      },
+      "source": {
+        "term": "source",
+        "def": "A pipe with zero inputs and one or more outputs."
+      },
+      "sink": {
+        "term": "sink",
+        "def": "A pipe with one or more inputs and zero outputs."
+      },
+      "pipeline": {
+        "term": "pipeline",
+        "def": "A directed acyclic graph of node instances. A pipeline file connects pipes by naming, for each input, the output it reads from."
+      },
+      "node": {
+        "term": "node",
+        "def": "An instance of a pipe inside a pipeline."
+      },
+      "port": {
+        "term": "port",
+        "def": "A named interface of a pipe: an input or an output. A port can declare its kind, schema and media types, and can be optional."
+      },
+      "kind": {
+        "term": "kind",
+        "def": "What a stream on a port carries: <code>records</code>, <code>values</code>, <code>text</code>, <code>binary</code>, <code>batches</code> (Arrow record batches) or <code>windows</code> (proposed)."
+      },
+      "stream": {
+        "term": "stream",
+        "def": "The data flowing through a connected port during one run. Its logical content is described by the port’s kind and schema, its encoding by a media type."
+      },
+      "item": {
+        "term": "item",
+        "def": "One element of a <code>records</code> or <code>values</code> stream: one line of NDJSON."
+      },
+      "parameter": {
+        "term": "parameter",
+        "def": "A declared, typed setting that configures a node. Parameters are immutable for the duration of a node execution: data that changes during a run travels on streams, and secrets are never parameters."
+      },
+      "manifest": {
+        "term": "manifest",
+        "def": "The file that describes a pipe: a UTF-8 Markdown file named <code>OPENFLANGE.md</code>. Its YAML frontmatter is the authoritative machine-readable contract; its body is documentation for people."
+      },
+      "implementation": {
+        "term": "implementation",
+        "def": "The part of a manifest that says how the contract is realised: <code>builtin</code>, <code>expression</code>, <code>script</code>, <code>executable</code>, <code>http</code> or <code>pipeline</code>. The contract is the same whichever one is used."
+      },
+      "scope": {
+        "term": "scope",
+        "def": "A pipe’s declaration of how much data it needs before it can produce output: <code>record</code> (item by item, the default), <code>window</code> (one window at a time) or <code>dataset</code> (the whole input)."
+      },
+      "permissions": {
+        "term": "permissions and grants",
+        "def": "A pipe declares the permissions it needs: network, filesystem, subprocess, environment, secrets and remote data. The consumer grants them, and the runner enforces them or refuses to run the node."
+      },
+      "package": {
+        "term": "package",
+        "def": "A directory that contains one or more pipes. An <code>OPENFLANGE.md</code> at its root is the default pipe; an optional <code>openflange.yaml</code> lists the pipes explicitly."
+      },
+      "runner": {
+        "term": "runner",
+        "def": "Any software that validates and executes pipes and pipelines. The reference runner is the <code>openflange</code> command, written in Go."
+      },
+      "adapter": {
+        "term": "adapter",
+        "def": "The part of a runner that executes one implementation type."
+      },
+      "run": {
+        "term": "run",
+        "def": "One execution instance of a pipe or pipeline."
+      },
+      "reference": {
+        "term": "reference",
+        "def": "The value of a node’s <code>pipe</code> key: a path, a <code>std:</code> name, a Git, npm or HTTPS location, or a registry name of the form <code>publisher/name</code>."
+      },
+      "plan": {
+        "term": "execution plan",
+        "def": "The explicit output of compiling a pipeline: the nodes with their resolved locations, adapters and parameters, and the edges between them. A runner can show the plan without executing anything."
+      },
+      "backpressure": {
+        "term": "backpressure",
+        "def": "When the bounded buffer of an edge is full, the producer blocks. A runner must not drop data or grow buffers without bound to relieve the pressure."
+      },
+      "broadcast": {
+        "term": "broadcast",
+        "def": "One producer feeding several consumers. Every batch is delivered to each of them, in order, and the slowest consumer bounds the producer."
+      },
+      "report": {
+        "term": "run report",
+        "def": "A JSON document that a runner produces for every run that started."
+      },
+      "window": {
+        "term": "window",
+        "def": "A logical group of items with a semantic boundary, carried on a port of kind <code>windows</code> as one frame per line. Windows are produced and consumed by ordinary pipes and are distinct from transport batches. Window framing is a proposed feature."
+      },
+      "batchMode": {
+        "term": "batch mode",
+        "def": "A pipe’s declaration (<code>batch</code>) that its implementation receives the items of its input in slices of up to <code>maxItems</code> items instead of one at a time. Where a slice begins and ends carries no meaning. Batch mode is for executable and script implementations."
+      },
+      "standardPipe": {
+        "term": "standard pipe",
+        "def": "A pipe defined by the standard library specification and referenced as <code>std:&lt;name&gt;</code>, for example <code>std:filter</code>."
+      },
+      "registry": {
+        "term": "registry",
+        "def": "A directory of pipes: a Git repository in a specified layout, and the artifacts generated from it. It says that a pipe exists, who publishes it and where it lives. It does not host code, and no registry is mandatory."
+      },
+      "publisher": {
+        "term": "publisher",
+        "def": "A namespace owner in a registry, identified by a GitHub user or organisation login."
+      },
+      "lockfile": {
+        "term": "lockfile",
+        "def": "The file <code>openflange.lock.yaml</code>. It records what each reference was resolved to — the exact location, contract version, revision and integrity hash — so that the same pipeline runs the same code on another machine."
+      },
+      "lockedRun": {
+        "term": "locked run",
+        "def": "A run that must not deviate from the lockfile."
+      },
+      "test": {
+        "term": "portable test",
+        "def": "A data file that any conformant runner can execute against any implementation of a pipe, because it speaks only of ports, parameters and outcomes."
+      },
+      "session": {
+        "term": "session",
+        "def": "In the HTTP Pipe Protocol, one execution of one pipe on a server: the remote counterpart of a node execution."
+      },
+      "conformance": {
+        "term": "conformance",
+        "def": "Agreement of an implementation with the specifications, checked with the portable fixtures in the <code>conformance/</code> directory of the specification repository. In v0.x conformance is self-assessed: the project does not certify implementations."
+      },
+      "maturity": {
+        "term": "maturity",
+        "def": "The label every feature carries: proposed, experimental, stable or deprecated. Nothing in v0.1 is stable or deprecated."
+      },
+      "proposed": {
+        "term": "proposed",
+        "def": "A maturity label: under discussion; the feature may change or vanish at any time."
+      },
+      "experimental": {
+        "term": "experimental",
+        "def": "A maturity label: specified and implementable; the feature may change in a minor version, with a changelog entry."
+      },
+      "stable": {
+        "term": "stable",
+        "def": "A maturity label: covered by the compatibility guarantees."
+      },
+      "deprecated": {
+        "term": "deprecated",
+        "def": "A maturity label: scheduled for removal."
+      },
+      "workflow": {
+        "term": "workflow",
+        "def": "A word reserved for future control-flow orchestration. The specifications do not define workflows, and the word is not used for pipelines."
+      }
+    },
+    "next": {
+      "specs": {
+        "label": "Specifications",
+        "desc": "The normative text behind every term."
+      },
+      "faq": {
+        "label": "Frequently asked questions",
+        "desc": "Short answers to direct questions."
+      },
+      "compare": {
+        "label": "Compare with other tools",
+        "desc": "Airflow, dbt, Unix pipes, Singer, Airbyte and Beam."
+      }
+    }
   }
 }

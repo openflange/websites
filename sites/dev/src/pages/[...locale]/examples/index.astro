@@ -24,6 +24,7 @@ const anyAvailable = EXAMPLES.some((e) => example(e.slug) === 'available');
         <CodeBlock code={`${CLONE}\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"`} lang="bash" />
       </div>
     )}
+    <p class="prose" data-recipes-link set:html={t('recipes.examplesLine')} />
     <ul class="cards cards--wide">
       {examples.map((e) => (
         <Card href={l(`/examples/${e.slug}/`)} title={e.title} kicker={e.question} as="h2">

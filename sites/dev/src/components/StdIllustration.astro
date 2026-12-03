@@ -1,0 +1,23 @@
+---
+// "Items flowing" illustration of a standard pipe. Two static SVGs (wide and narrow) from the same recorded run;
+// a CSS container query shows one of them — no script. The figcaption repeats the content in words.
+import { useSite } from '../lib/i18n.mjs';
+import { stdIllustration } from '../lib/std-illustration.mjs';
+const { pipe, illustration, scenes } = Astro.props;
+const { t } = useSite(Astro);
+const key = `std.illus.${pipe.name}`;
+const labels = {
+  title: t(`${key}.title`), desc: t(`${key}.desc`),
+  sceneTitle: (scene) => (t.has(`${key}.scenes.${scene.id}`) ? t(`${key}.scenes.${scene.id}`) : scene.id),
+};
+const wide = stdIllustration(pipe, illustration, scenes, { variant: 'wide', id: `illus-${pipe.name}-w`, labels });
+const narrow = stdIllustration(pipe, illustration, scenes, { variant: 'narrow', id: `illus-${pipe.name}-n`, labels });
+---
+<figure class="std-illus" data-std-illustration={pipe.name}>
+  <Fragment set:html={wide.svg} />
+  <Fragment set:html={narrow.svg} />
+  <figcaption>
+    <p>{labels.desc}</p>
+    <p>{t('std.pipe.illustration.caption')}{scenes.some((x) => x.order) && ` ${t('std.pipe.illustration.captionOrder')}`}</p>
+  </figcaption>
+</figure>

@@ -1,0 +1,48 @@
+spec: openflange.org/test/v0.1
+pipe: ..
+tests:
+  - name: a moving average of three readings, separately for every sensor
+    inputs:
+      records:
+        values:
+          - {sensor: a, t: "10:00", value: 10}
+          - {sensor: b, t: "10:00", value: 100}
+          - {sensor: a, t: "10:01", value: 20}
+          - {sensor: a, t: "10:02", value: 30}
+          - {sensor: b, t: "10:01", value: 110}
+          - {sensor: a, t: "10:03", value: 40}
+          - {sensor: b, t: "10:02", value: 90}
+    expect:
+      outputs:
+        means:
+          values:
+            - {sensor: a, from: "10:00", to: "10:02", count: 3, mean: 20}
+            - {sensor: a, from: "10:01", to: "10:03", count: 3, mean: 30}
+            - {sensor: b, from: "10:00", to: "10:02", count: 3, mean: 100}
+          tolerance: 1e-9
+
+  - name: the window size is a parameter
+    parameters: {size: 2}
+    inputs:
+      records:
+        values:
+          - {sensor: a, t: "10:00", value: 10}
+          - {sensor: a, t: "10:01", value: 20}
+          - {sensor: a, t: "10:02", value: 40}
+    expect:
+      outputs:
+        means:
+          values:
+            - {sensor: a, from: "10:00", to: "10:01", count: 2, mean: 15}
+            - {sensor: a, from: "10:01", to: "10:02", count: 2, mean: 30}
+          tolerance: 1e-9
+
+  - name: fewer readings than the window size give no output
+    inputs:
+      records:
+        values:
+          - {sensor: a, t: "10:00", value: 10}
+          - {sensor: a, t: "10:01", value: 20}
+    expect:
+      outputs:
+        means: {count: 0}

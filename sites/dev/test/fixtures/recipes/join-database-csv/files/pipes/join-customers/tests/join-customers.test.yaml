@@ -1,0 +1,49 @@
+# requires: python3, and ../crm.db (run `python3 make-db.py` in the recipe directory first)
+spec: openflange.org/test/v0.1
+tests:
+  - name: the matching row of the query is added; no match gives null
+    grants: {subprocess: true, filesystem: {read: ["../crm.db"]}}
+    inputs:
+      records:
+        values:
+          - {order_id: 1, customer_id: 2}
+          - {order_id: 2, customer_id: 9}
+    expect:
+      outputs:
+        records:
+          values:
+            - {order_id: 1, customer_id: 2, customer: {id: 2, name: Bo Li, segment: startup}}
+            - {order_id: 2, customer_id: 9, customer: null}
+
+  - name: the query, the key and the target member are parameters
+    grants: {subprocess: true, filesystem: {read: ["../crm.db"]}}
+    parameters:
+      query: "SELECT name, id FROM customers"
+      on: who
+      as: match
+    inputs:
+      records:
+        values: [{who: Grace Hopper}]
+    expect:
+      outputs:
+        records:
+          values: [{who: Grace Hopper, match: {name: Grace Hopper, id: 3}}]
+
+  - name: a query that does not run fails the run
+    grants: {subprocess: true, filesystem: {read: ["../crm.db"]}}
+    parameters: {query: "SELECT id FROM no_such_table"}
+    inputs:
+      records:
+        values: [{customer_id: 1}]
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}
+
+  - name: a record without the key fails the run
+    grants: {subprocess: true, filesystem: {read: ["../crm.db"]}}
+    inputs:
+      records:
+        values: [{order_id: 1}]
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}

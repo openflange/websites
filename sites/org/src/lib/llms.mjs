@@ -37,7 +37,10 @@ export function llmsText(locale = DEFAULT_LOCALE) {
   L.push('', `## ${t('llms.hProject')}`, '');
   L.push(`- [${t('docs.conformance.title')}](${page(`${BASE}/conformance/`)}): ${t('llms.conformanceText')}`);
   for (const slug of Object.keys(DOCS)) if (slug !== 'conformance') L.push(`- [${t(`docs.${slug}.title`)}](${page(`${BASE}/${slug}/`)}): ${one(t(`docs.${slug}.lead`))}`);
+  L.push('', `## ${t('facts.llms.heading')}`, '');
+  for (const k of ['faq', 'compare', 'glossary']) L.push(`- [${t(`facts.llms.${k}Title`)}](${page(`${BASE}/${k}/`)}): ${t(`facts.llms.${k}Text`)}`);
   L.push('', `## ${t('llms.hExamples')}`, '');
+  L.push(`- [${t('llms.etlTitle')}](${page(`${BASE}/etl/`)}): ${t('llms.etlText')}`);
   L.push(`- [${t('llms.exampleTitle')}](${page('https://openflange.dev/examples/email-masking/')}): ${t('llms.exampleText')}`);
   L.push(`- [${t('llms.devTitle')}](https://openflange.dev/llms.txt): ${t('llms.devText')}`);
   L.push(`- [${t('llms.registryTitle')}](https://openflange.com/llms.txt): ${t('llms.registryText')}`);

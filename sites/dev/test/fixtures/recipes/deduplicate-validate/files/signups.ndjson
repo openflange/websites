@@ -1,0 +1,7 @@
+{"email":"Ada@Example.com","plan":"pro","seats":5}
+{"email":"bob@example.org","plan":"free","seats":1}
+{"email":"ada@example.com","plan":"free","seats":1}
+{"email":"carol@example.net","plan":"enterprise","seats":0}
+{"email":"bob@example.org","plan":"free","seats":1}
+{"email":"dave@example.com","plan":"team"}
+{"email":"erin@example.com","plan":"team","seats":12}

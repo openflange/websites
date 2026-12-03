@@ -11,6 +11,11 @@ const ui = Object.fromEntries(['en', 'ru'].map((l) => [l, JSON.parse(fs.readFile
 const dict = Object.fromEntries(['en', 'ru'].map((l) => [l, JSON.parse(fs.readFileSync(path.join(site, `src/i18n/${l}.json`), 'utf8'))]));
 const isRu = (rel) => rel.startsWith('ru/');
 const bare = (rel) => rel.replace(/^ru\//, '');
+// The benchmark page has two states. A normal build reads the results file of the sibling openflange-go checkout (or the file
+// named by BENCH_RESULTS); the dedicated tests at the end build with explicit files.
+const benchDefault = path.resolve(site, process.env.BENCH_RESULTS || '../../../openflange-go/benchmarks/batch/results.json');
+const benchInFull = fs.existsSync(benchDefault);
+const isBench = (rel) => bare(rel).startsWith('benchmarks/');
 let b;
 before(() => { b = build(site, 'full'); });
 
@@ -19,7 +24,7 @@ test('build succeeds', () => assert.equal(b.status, 0, b.log.slice(-3000)));
 test('key pages, sitemap, robots, 404, llms.txt and a separate Pagefind index exist', () => {
   for (const p of ['index.html', 'quickstart/index.html', 'cli/index.html', 'sdk/go/index.html', 'concepts/index.html', 'examples/index.html', 'playground/index.html', '404.html', 'robots.txt', 'sitemap-index.xml', 'sitemap-0.xml', 'pagefind/pagefind.js', 'llms.txt', '_headers', 'favicon.svg', 'og.png'])
     assert.ok(has(b.out, p), `${p} missing`);
-  for (const c of ['manifest', 'ports', 'streams', 'pipelines', 'permissions', 'lockfiles']) assert.ok(has(b.out, `concepts/${c}/index.html`), c);
+  for (const c of ['manifest', 'ports', 'streams', 'pipelines', 'permissions', 'lockfiles', 'batch']) assert.ok(has(b.out, `concepts/${c}/index.html`), c);
   for (const e of Object.keys(availability.examples)) assert.ok(has(b.out, `examples/${e}/index.html`), `example ${e}`);
   assert.match(read(b.out, 'robots.txt'), /Sitemap: https:\/\/openflange\.dev\/sitemap-index\.xml/);
 });
@@ -117,7 +122,10 @@ test('llms.txt (English) and ru/llms.txt (Russian) link to pages that exist', ()
   for (const [txt, re] of [[en, /^\/(?!ru\/)/], [ru, /^\/ru\//]]) {
     const links = [...txt.matchAll(/\]\((https:\/\/openflange\.dev\/[^)]*)\)/g)].map((m) => new URL(m[1]).pathname);
     assert.ok(links.length > 10);
-    for (const l of links) { assert.match(l, re, l); assert.ok(has(b.out, `${l.slice(1)}index.html`), l); }
+    for (const l of links) {
+      if (/\.(md|txt)$/.test(l)) { assert.ok(has(b.out, l.slice(1)), l); continue; } // machine files (/agents.md, /llms-full.txt) are not locale-prefixed
+      assert.match(l, re, l); assert.ok(has(b.out, `${l.slice(1)}index.html`), l);
+    }
   }
   assert.match(en, /^# OpenFlange for developers/);
   assert.doesNotMatch(en.replace(/https?:\/\/\S+/g, ''), /[А-Яа-яЁё]/, 'root llms.txt stays English');
@@ -189,6 +197,7 @@ test('sitemap lists both languages with alternates and no 404', () => {
   const xml = read(b.out, 'sitemap-0.xml');
   for (const rel of htmlFiles(b.out)) {
     if (bare(rel) === '404.html') continue;
+    if (isBench(rel) && !/data-bench-state="published"/.test(read(b.out, rel))) { assert.ok(!xml.includes('/benchmarks/'), 'unpublished benchmark page is in the sitemap'); continue; }
     assert.ok(xml.includes(`<loc>https://openflange.dev/${rel.replace(/index\.html$/, '')}</loc>`), `sitemap misses ${rel}`);
   }
   assert.match(xml, /<xhtml:link rel="alternate" hreflang="ru" href="https:\/\/openflange\.dev\/ru\/quickstart\/"\s*\/>/);
@@ -235,7 +244,7 @@ test('code, commands and literal data are identical in both languages', () => {
   assert.match(strip(read(b.out, 'ru/examples/r-summary/index.html')), /\{"count":3,"mean":20,"median":20,"sd":10\}/);
 });
 
-test('DataTug card and canvas illustration in both languages; TugQL example is framed as proposed', () => {
+test('DataTug card and canvas illustration in both languages; TugQL example: table form merged in the tugql package, scalar form proposed, no released host', () => {
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const q = read(b.out, `${prefix}quickstart/index.html`);
     assert.ok(q.includes(dict[lang].quickstart.toc.visual), `${lang}: designer card heading`);
@@ -244,10 +253,15 @@ test('DataTug card and canvas illustration in both languages; TugQL example is f
     assert.ok(q.indexOf('id="visual"') > q.indexOf('id="lock"'), `${lang}: the designer card comes after the CLI steps`);
     for (const page of [q, read(b.out, `${prefix}index.html`)]) assert.ok(page.includes(ui[lang].diagram.email.canvasCaption), `${lang}: canvas sketch caption`);
     const tq = read(b.out, `${prefix}examples/tugql-query/index.html`);
-    assert.ok(tq.includes(`>${ui[lang].availability.custom['proposed-in-development']}</span>`), `${lang}: TugQL pill`);
+    assert.ok(tq.includes(`>${ui[lang].availability['in-development'].label}</span>`), `${lang}: TugQL pill`);
     assert.ok(tq.includes(dict[lang].examples['tugql-query'].title));
-    assert.match(tq, lang === 'ru' ? /<strong>предложено<\/strong>/ : /<strong>proposed<\/strong>/);
-    assert.match(tq, new RegExp(`href="https://openflange\\.org${prefix ? '/ru' : ''}/rfcs/"`));
+    assert.match(tq, new RegExp(`href="https://openflange\\.org${prefix ? '/ru' : ''}/rfcs/0002-pipes-as-query-functions/"`));
+    assert.match(tq, /href="https:\/\/tugql\.org\/docs\/pipes\/"/);
+    // The table form is merged (not tagged), the scalar form is only proposed, and there is no released host to run it in.
+    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она доступна в Go-пакете tugql \(dal-go\/dalgo, влита в main, без тега\)/ : /table form[^.]*\. That form is available in the tugql Go package \(dal-go\/dalgo, merged to main, not yet tagged\)/);
+    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /Скалярная форма[^.]*пока только предложена/ : /scalar form[^.]*is still only proposed/);
+    assert.match(tq, lang === 'ru' ? /Выпущенной среды, где это можно запустить, пока нет/ : /no released host you can run this in yet/);
+    assert.doesNotMatch(tq, /github\.com\/openflange\/openflange-go\/tree/);
   }
   assert.match(ui.en.diagram.email.canvasCaption, /not a (product )?screenshot/i);
 });
@@ -314,6 +328,11 @@ test('example commands are quoted verbatim from the openflange-go READMEs (when 
   let compared = 0;
   for (const e of EXAMPLES.filter((x) => x.repo)) {
     const readme = path.join(go, e.repo, 'README.md');
+    // An excerpt (`from`) is one contiguous run of lines of the named file, byte for byte.
+    for (const f of (e.files ?? []).filter((x) => x.from)) {
+      assert.ok(fs.readFileSync(path.join(go, f.from), 'utf8').includes(`${f.code}\n`), `${e.slug}: excerpt is not in ${f.from}`);
+      compared++;
+    }
     for (const f of (e.files ?? []).filter((x) => x.label?.startsWith('examples/'))) {
       assert.equal(f.code, fs.readFileSync(path.join(go, f.label), 'utf8').replace(/\n+$/, ''), `${e.slug}: ${f.label} differs from the repository`);
       compared++;
@@ -328,7 +347,15 @@ test('example commands are quoted verbatim from the openflange-go READMEs (when 
       assert.ok(text.includes(norm(line)), `${e.slug}: output line is not in the README: ${line}`);
     compared++;
   }
-  assert.ok(compared >= 15, `only ${compared} comparisons`);
+  assert.ok(compared >= 32, `only ${compared} comparisons`);
+  // The batch concept quotes the same repository: every run of lines between "# …" markers is contiguous in its file.
+  const { BATCH } = await import('../src/content/concepts.mjs');
+  for (const [name, x] of Object.entries(BATCH)) {
+    const file = fs.readFileSync(path.join(go, x.from), 'utf8');
+    const runs = x.code.split(/^# ….*\n/m);
+    assert.ok(runs.length >= 1 && runs.every((r) => r.trim()), `concept ${name}: empty excerpt`);
+    for (const r of runs) assert.ok(file.includes(r.endsWith('\n') ? r : `${r}\n`), `concept ${name}: not in ${x.from}:\n${r}`);
+  }
 });
 
 test('example pages: available ones link their source directory, LLM page separates mock from real providers', () => {
@@ -347,7 +374,7 @@ test('example pages: available ones link their source directory, LLM page separa
   }
 });
 
-test('performance statements name the machine and link the performance document; batch mode is not presented as usable', () => {
+test('performance statements name the machine and link the performance document; batch mode is available from source, not "proposed"', () => {
   const perf = 'https://github.com/openflange/openflange-go/blob/main/docs/performance.md';
   for (const rel of htmlFiles(b.out)) {
     const html = read(b.out, rel);
@@ -358,8 +385,17 @@ test('performance statements name the machine and link the performance document;
     assert.doesNotMatch(main, /records\/s|записей\/с|faster than|быстрее, чем [A-Z]/, `${rel}: benchmark numbers used as marketing`);
   }
   assert.ok(read(b.out, 'cli/index.html').includes(perf) && read(b.out, 'ru/cli/index.html').includes(perf));
-  for (const [rel, re] of [['cli/index.html', /RFC 0003 and in development; it is not available yet/], ['ru/cli/index.html', /RFC 0003 и находится в разработке; пока он недоступен/], ['concepts/streams/index.html', /RFC 0003<\/a> and in development\. It is not usable yet/], ['ru/concepts/streams/index.html', /Пользоваться им пока нельзя/]])
-    assert.match(read(b.out, rel), re, rel);
+  // Batch mode is available from source: no page still calls it proposed, in development or unusable.
+  const staleBatch = /RFC 0003 and in development|is proposed in|It is not usable yet|it is not available yet|RFC 0003 и находится в разработке|Пользоваться им пока нельзя|пока он недоступен/;
+  for (const rel of [...htmlFiles(b.out), 'llms.txt', 'ru/llms.txt']) assert.doesNotMatch(read(b.out, rel), staleBatch, `${rel}: batch mode still presented as proposed or unusable`);
+  for (const l of ['en', 'ru']) assert.doesNotMatch(JSON.stringify(dict[l]), staleBatch, `${l} dictionary`);
+  for (const [prefix, re] of [['', /Batch mode for executable and Starlark pipes is available from source/], ['ru/', /Пакетный режим для исполняемых файлов и пайпов на Starlark доступен из исходного кода/]]) {
+    const cli = read(b.out, `${prefix}cli/index.html`);
+    assert.match(cli, re);
+    assert.ok(cli.includes(`href="${prefix ? '/ru' : ''}/concepts/batch/"`), `${prefix}cli links the batch concept`);
+    assert.ok(read(b.out, `${prefix}concepts/streams/index.html`).includes(`href="${prefix ? '/ru' : ''}/concepts/batch/"`), `${prefix}streams links the batch concept`);
+    assert.match(read(b.out, `${prefix}index.html`), new RegExp(`data-status="${availability.tools['batch-mode'].status}"`));
+  }
   // The status strip on the home page lists the new tools in the right groups.
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const home = read(b.out, `${prefix}index.html`);
@@ -372,4 +408,181 @@ test('CLI reference documents init, version --capabilities and completion with t
     const text = read(b.out, `${prefix}cli/index.html`).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
     for (const c of ['openflange init [dir]', 'openflange version [--capabilities] [--json]', 'openflange completion bash|zsh|fish', 'openflange help <command>']) assert.ok(text.includes(c), `${prefix}cli: ${c}`);
   }
+});
+
+/* ------------------------------------------------------------------ batch mode: concept, examples, install */
+test('batch concept: manifest, script and file delivery quoted from the repository; kinds, RFC and spec linked; both languages', () => {
+  const strip = (html) => html.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&#x3C;/g, '<');
+  for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
+    const html = read(b.out, `${prefix}concepts/batch/index.html`);
+    const text = strip(html);
+    for (const lit of ['maxItems: 1000', 'maxWaitMs: 200', 'language: r', 'df <- fromJSON(line)', 'delivery: file', "read_json('{batch.input}'", "to '{batch.output}' (format json)", 'process_batch(items, params)'])
+      assert.ok(text.includes(lit), `${lang}: batch concept misses ${lit}`);
+    assert.ok(html.includes(dict[lang].concepts.batch.fixes), `${lang}: problem-first lead`);
+    const ru = prefix ? '/ru' : '';
+    assert.ok(html.includes(`href="https://openflange.org${ru}/rfcs/0003-batch-mode/"`), `${lang}: RFC link`);
+    assert.ok(html.includes(`href="https://openflange.org${ru}/pipe/v0.1/#57-batch-mode"`), `${lang}: spec section link`);
+    assert.ok(html.includes(`href="https://openflange.org${ru}/cli/v0.1/#52-batch-files"`), `${lang}: CLI spec link`);
+    for (const slug of ['batch-python', 'batch-r', 'batch-starlark', 'batch-file-duckdb']) assert.ok(html.includes(`href="${ru}/examples/${slug}/"`), `${lang}: link to ${slug}`);
+    assert.match(text, lang === 'ru' ? /исполняемых файлов и скриптов \(Starlark, R, Python, Node\)/ : /executable pipes and script pipes \(Starlark, R, Python, Node\)/);
+    assert.match(text, lang === 'ru' ? /экспериментальный и доступен из исходного кода/ : /experimental and available from source/);
+    // No throughput number is quoted as a claim: speed is only on the benchmark page, and only when results exist.
+    assert.doesNotMatch(text, /records\/s|записей\/с|\d+\s?×|\d+x faster/, `${lang}: throughput numbers on the concept page`);
+    assert.equal(html.includes(`href="${ru}/benchmarks/batch/"`), benchInFull && /data-bench-state="published"/.test(read(b.out, 'benchmarks/batch/index.html')), `${lang}: benchmark link follows the results file`);
+    assert.ok(read(b.out, `${prefix}concepts/index.html`).includes(`href="${ru}/concepts/batch/"`));
+    assert.match(read(b.out, `${prefix}llms.txt`), /\/concepts\/batch\/\)/);
+  }
+  // Code is identical in both languages.
+  const pre = (rel) => [...read(b.out, rel).matchAll(/<pre[\s\S]*?<\/pre>/g)].map((m) => strip(m[0]));
+  for (const rel of ['concepts/batch/index.html', 'examples/batch-r/index.html', 'examples/batch-file-duckdb/index.html']) assert.deepEqual(pre(`ru/${rel}`), pre(rel), rel);
+  assert.equal(pre('concepts/batch/index.html').length, 3);
+});
+
+test('install: the plain go install command is the instruction; GOPROXY=direct is only a short fallback tip', () => {
+  for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
+    const text = read(b.out, `${prefix}quickstart/index.html`).replace(/<[^>]+>/g, '');
+    const plainAt = text.indexOf('go install github.com/openflange/openflange-go/cmd/openflange@main');
+    const tipAt = text.indexOf('GOPROXY=direct');
+    assert.ok(plainAt > 0 && tipAt > plainAt, `${lang}: plain command first, fallback after`);
+    assert.match(text, lang === 'ru' ? /Если прокси модулей Go ещё не подхватил модуль/ : /If the Go module proxy has not picked up the module yet/);
+    assert.doesNotMatch(text, /no matching versions for query/, `${lang}: the old proxy error is no longer described as expected`);
+    for (const rel of ['index.html', 'cli/index.html', 'llms.txt']) assert.doesNotMatch(read(b.out, `${prefix}${rel}`), /GOPROXY/, `${lang} ${rel}`);
+  }
+});
+
+/* ------------------------------------------------------------------ benchmark page (/benchmarks/batch/) */
+// Fixtures are SYNTHETIC and test-only (test/fixtures/*.synthetic.json, "synthetic": true). src/lib/bench.mjs refuses to build
+// such a file into anything but a .test-dist directory, so a normal build can never publish them.
+const fixture = (name) => path.join(site, 'test/fixtures', name);
+const synthetic = JSON.parse(fs.readFileSync(fixture('bench-results.synthetic.json'), 'utf8'));
+const stripTags = (html) => html.replace(/<[^>]+>/g, '');
+const benchLinks = (out) => htmlFiles(out).filter((rel) => !isBench(rel)).filter((rel) => /href="(?:\/ru)?\/benchmarks\//.test(read(out, rel).replace(/<nav class="lang-switch"[\s\S]*?<\/nav>/g, '')));
+
+test('benchmark page with results: chart, table, environment, links, sitemap, llms.txt — both languages', () => {
+  const s = build(site, 'bench', { BENCH_RESULTS: fixture('bench-results.synthetic.json') });
+  assert.equal(s.status, 0, s.log.slice(-3000));
+  const runtimes = [...new Set(synthetic.cells.filter((c) => !c.scenario).map((c) => c.runtime))];
+  for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
+    const d = dict[lang].bench;
+    const html = read(s.out, `${prefix}benchmarks/batch/index.html`);
+    assert.match(html, /data-bench-state="published"/);
+    assert.doesNotMatch(html, /name="robots"/, `${lang}: indexable`);
+    assert.ok(html.includes(`<h1>${d.title}</h1>`), `${lang}: h1`);
+    assert.ok(html.includes(d.synthetic.title), `${lang}: the synthetic fixture is labelled on the page`);
+    // Inline SVG, drawn at build time: no script and no chart library.
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.doesNotMatch(main, /<script|<canvas|<img/, `${lang}: chart must be inline SVG without client code`);
+    const chart = main.slice(main.indexOf('aria-labelledby="chart"'), main.indexOf('id="table"'));
+    const panels = [...chart.matchAll(/<figure class="bench-panel" data-runtime="([^"]+)"[\s\S]*?<\/figure>/g)];
+    // One panel per runtime in the main scenario, plus one per runtime of every other scenario.
+    assert.deepEqual(panels.slice(0, runtimes.length).map((m) => m[1]), runtimes, `${lang}: one panel per runtime`);
+    assert.equal(panels.length, runtimes.length + new Set(synthetic.cells.filter((c) => c.scenario).map((c) => `${c.scenario}/${c.runtime}`)).size, `${lang}: slow-call scenario has its own chart`);
+    for (const [fig, runtime] of panels) {
+      assert.match(fig, /<svg[^>]+role="img"[^>]+aria-labelledby="[^"]+"/, `${lang} ${runtime}: role=img`);
+      assert.ok(/<title id="[^"]+">([^<]+)<\/title>/.exec(fig)[1].includes(runtime), `${lang} ${runtime}: <title>`);
+      assert.match(/<desc id="[^"]+">([^<]+)<\/desc>/.exec(fig)[1], /[0-9]/, `${lang} ${runtime}: <desc> carries the values`);
+      assert.match(fig, /tabindex="0" role="region"/, `${lang} ${runtime}: focusable scroll region`);
+      assert.ok(fig.includes(d.chart.xAxis) && fig.includes(d.chart.yAxis), `${lang} ${runtime}: axis titles with units`);
+      // Log axis: a tick per decade from 1 to at least 10,000, labelled in the locale's number format.
+      assert.ok((fig.match(/data-log-tick/g) ?? []).length >= 5, `${lang} ${runtime}: decade ticks`);
+      const labels = [...fig.matchAll(/data-log-label[^>]*>([^<]+)</g)].map((m) => m[1].replace(/\s/g, ' '));
+      assert.deepEqual(labels.slice(0, 5), lang === 'ru' ? ['1', '10', '100', '1 000', '10 000'] : ['1', '10', '100', '1,000', '10,000'], `${lang} ${runtime}: log tick labels`);
+      // One series per delivery mode measured for this runtime; each has a line or a marker and its own class (marker + dash).
+      const scenario = panels.indexOf(panels.find((m) => m[0] === fig)) < runtimes.length ? undefined : 'slow-call';
+      const modes = [...new Set(synthetic.cells.filter((c) => c.runtime === runtime && c.scenario === scenario && !['stream', 'none'].includes(c.mode)).map((c) => c.mode))];
+      assert.deepEqual([...fig.matchAll(/class="bench-series bench-s\d" data-mode="([^"]+)"/g)].map((m) => m[1]).sort(), modes.sort(), `${lang} ${runtime}: series`);
+      assert.equal(/class="bench-baseline" data-mode="stream"/.test(fig), synthetic.cells.some((c) => c.runtime === runtime && c.scenario === scenario && ['stream', 'none'].includes(c.mode)), `${lang} ${runtime}: unbatched reference line`);
+      assert.match(fig, /class="bench-whisker"/, `${lang} ${runtime}: min–max whiskers`);
+      assert.match(fig, /<g class="bench-labels"[^>]*>[\s\S]*<text/, `${lang} ${runtime}: direct labels`);
+    }
+    assert.match(chart, /bench-s0[\s\S]*?<circle class="bench-mark"/); // lines: circle, solid
+    assert.match(chart, /stroke-dasharray="7 4"[\s\S]*?<rect class="bench-mark"/); // file: square, dashed
+    // The headline is computed from the data: R and Python reach 90 % of their best at 1,000, Starlark at 16, DuckDB at 50,000.
+    const h2 = stripTags(/<h2 id="chart">([\s\S]*?)<\/h2>/.exec(html)[1]).replace(/\s/g, ' ');
+    assert.ok(h2.includes('16') && h2.includes(lang === 'ru' ? '50 000' : '50,000'), `${lang}: computed finding "${h2}"`);
+    // The same data as a table: a caption and one row per cell.
+    const table = /<table class="bench-table"[\s\S]*?<\/table>/.exec(html)[0];
+    assert.ok(table.includes(`<caption>${d.table.caption}</caption>`), `${lang}: caption`);
+    assert.equal((table.match(/<tr>/g) ?? []).length - 1, synthetic.cells.length, `${lang}: one row per cell`);
+    for (const k of ['runtime', 'mode', 'median', 'min', 'max', 'rss', 'n', 'runs', 'scenario']) assert.ok(table.includes(d.table[k]), `${lang}: column ${k}`);
+    assert.ok(stripTags(table).replace(/\s/g, ' ').includes(lang === 'ru' ? '230 000' : '230,000'), `${lang}: numbers in the locale's format`);
+    // Environment, versions, commit (linked), reproduction link, guidance.
+    for (const v of ['Synthetic CPU (test fixture)', 'Linux 6.12 (synthetic)', '2026-12-03', 'go1.27.1', '4.5.0']) assert.ok(html.includes(v), `${lang}: environment ${v}`);
+    assert.ok(html.includes(`href="https://github.com/openflange/openflange-go/commit/${synthetic.environment.commit}"`), `${lang}: commit link`);
+    assert.ok(html.includes('href="https://github.com/openflange/openflange-go/blob/main/benchmarks/batch/README.md"'), `${lang}: reproduction link`);
+    for (const h of [d.read.h, d.machine.h, d.reproduce.h, d.choose.h, d.scenario.slow]) assert.ok(html.includes(h), `${lang}: section ${h}`);
+    // Guidance is tied to the data: in the fixture batching helps R and Python, does nothing for Starlark, and maxItems 1 hurts R and Python.
+    const text = stripTags(html);
+    assert.ok(text.includes(stripTags(d.read.helps).replace('{runtimes}', lang === 'ru' ? 'R и Python' : 'R and Python')), `${lang}: helps`);
+    assert.ok(text.includes(stripTags(d.read.flat).replace('{runtimes}', 'Starlark')), `${lang}: no difference`);
+    assert.ok(text.includes(stripTags(d.read.hurts).split('{runtimes}')[1].split('.')[0]), `${lang}: hurts`);
+    // Listed: sitemap, llms.txt, and linked from the batch concept and the CLI performance section.
+    const ru = prefix ? '/ru' : '';
+    assert.ok(read(s.out, 'sitemap-0.xml').includes(`<loc>https://openflange.dev${ru}/benchmarks/batch/</loc>`), `${lang}: sitemap`);
+    assert.ok(read(s.out, `${prefix}llms.txt`).includes(`(https://openflange.dev${ru}/benchmarks/batch/)`), `${lang}: llms.txt`);
+    for (const rel of ['concepts/batch/index.html', 'cli/index.html']) assert.ok(read(s.out, `${prefix}${rel}`).includes(`href="${ru}/benchmarks/batch/"`), `${lang}: ${rel} links the benchmark page`);
+    assert.equal(canonical(html), `https://openflange.dev${ru}/benchmarks/batch/`);
+    assert.match(html, new RegExp(`<html lang="${lang}"`));
+  }
+  // No throughput number leaks to other pages as a claim.
+  assert.doesNotMatch(stripTags(read(s.out, 'cli/index.html')), /230,000|records\/s/);
+});
+
+test('benchmark page without results: honest empty state, noindex, not in the sitemap, llms.txt or any link', () => {
+  const m = benchInFull || process.env.BENCH_RESULTS ? build(site, 'bench-missing', { BENCH_RESULTS: path.join(site, 'test/fixtures/does-not-exist.json') }) : b;
+  assert.equal(m.status, 0, m.log.slice(-3000));
+  for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
+    const d = dict[lang].bench.empty;
+    const html = read(m.out, `${prefix}benchmarks/batch/index.html`);
+    assert.match(html, /data-bench-state="empty"/);
+    assert.match(html, /<meta name="robots" content="noindex"/, `${lang}: noindex`);
+    assert.ok(html.includes(d.calloutTitle) && html.includes(d.whatH), `${lang}: says that results are not published`);
+    assert.ok(html.includes('href="https://github.com/openflange/openflange-go/blob/main/benchmarks/batch/README.md"'), `${lang}: reproduction link`);
+    const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+    assert.doesNotMatch(main, /<svg class="bench-svg"|<table/, `${lang}: no chart and no table`);
+    assert.doesNotMatch(stripTags(main), /\d{2,}/, `${lang}: no numbers at all on the empty page`);
+    assert.doesNotMatch(read(m.out, `${prefix}llms.txt`), /benchmarks/, `${lang}: llms.txt`);
+  }
+  assert.doesNotMatch(read(m.out, 'sitemap-0.xml'), /benchmarks/);
+  assert.deepEqual(benchLinks(m.out), [], 'no page links to the unpublished benchmark page');
+});
+
+test('benchmark page tolerates a results file without optional fields, with unknown fields and with unusable cells', () => {
+  const m = build(site, 'bench-minimal', { BENCH_RESULTS: fixture('bench-results.minimal.synthetic.json') });
+  assert.equal(m.status, 0, m.log.slice(-3000));
+  for (const prefix of ['', 'ru/']) {
+    const html = read(m.out, `${prefix}benchmarks/batch/index.html`);
+    const d = dict[prefix ? 'ru' : 'en'].bench;
+    assert.match(html, /data-bench-state="published"/);
+    const table = /<table class="bench-table"[\s\S]*?<\/table>/.exec(html)[0];
+    assert.equal((table.match(/<tr>/g) ?? []).length - 1, 4, 'four usable cells; the others are skipped');
+    for (const k of ['min', 'max', 'rss', 'n', 'runs']) assert.ok(!table.includes(`>${d.table[k]}<`), `column ${k} must be absent`);
+    assert.doesNotMatch(html, /class="bench-whisker" d=/, 'no whiskers without min and max');
+    assert.ok(html.includes(stripTags(d.read.noSpread)), 'says that variance is not shown');
+    assert.ok(html.includes(d.table.skipped.replace('{n}', '4')), 'counts the skipped cells');
+    // Strings from the file are escaped, and a commit that is not a hash is shown but not linked.
+    assert.doesNotMatch(html, /<script>alert|>\s*<b>Node<\/b>/); // in text; inside an attribute value "<" is inert
+    assert.ok(html.includes('&lt;b&gt;Node&lt;/b&gt;') && html.includes('&lt;script&gt;alert(1)&lt;/script&gt; CPU'));
+    assert.ok(html.includes('<code>not-a-sha</code>') && !html.includes('/commit/not-a-sha'));
+    assert.equal((html.match(/<figure class="bench-panel"/g) ?? []).length, 2);
+  }
+});
+
+test('benchmark results: unparseable JSON fails the build; the synthetic fixture cannot reach a normal build', async () => {
+  const bad = path.join(site, '.test-dist', 'bad-results.json');
+  fs.mkdirSync(path.dirname(bad), { recursive: true });
+  fs.writeFileSync(bad, '{"cells": [');
+  const r = build(site, 'bench-bad', { BENCH_RESULTS: bad });
+  assert.notEqual(r.status, 0, 'a results file that is not JSON must fail the build');
+  assert.match(r.log, /is not valid JSON/);
+  fs.rmSync(bad);
+  // No source file, config or script names the fixture; only this test file does.
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  for (const f of [...walk(path.join(site, 'src')), path.join(site, 'astro.config.mjs'), path.join(site, 'package.json')]) assert.doesNotMatch(fs.readFileSync(f, 'utf8'), /fixtures\/|\.synthetic\.json/, f);
+  assert.equal(synthetic.synthetic, true);
+  assert.match(synthetic.$comment, /SYNTHETIC/);
+  const { normalize } = await import('../src/lib/bench.mjs');
+  assert.equal(normalize(synthetic).synthetic, true);
+  for (const junk of [null, 3, 'x', [], {}, { cells: 'no' }, { cells: [{ runtime: 'A', medianRecordsPerSec: Infinity }] }, { cells: [{ runtime: 'A', mode: 'lines', maxItems: 0, medianRecordsPerSec: 5 }] }])
+    assert.equal(normalize(junk).published, false, JSON.stringify(junk));
 });

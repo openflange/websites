@@ -1,0 +1,60 @@
+---
+// The worked example of a standard pipe: one test of the pipe's own portable test file, shown literally.
+// data-std-* attributes let test/std.test.mjs compare what is printed with the YAML it came from.
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
+import { useSite } from '../lib/i18n.mjs';
+import { ndjson, nodeYaml } from '../lib/std.mjs';
+const { pipe, node } = Astro.props;      // node: true | 'refused-as-in-the-test' | undefined (from the verification run)
+const ex = pipe.example;
+const { t } = useSite(Astro);
+const ui = useUi(Astro);
+const typed = pipe.inputs.find((p) => p.kind !== 'records' && p.kind !== 'values');
+---
+<div class="std-example" data-std-example data-test={ex.name}>
+  <p set:html={t('std.pipe.example.intro', { test: ex.name, url: pipe.testUrl })} />
+  <div class="std-io">
+    <div class="io-cell std-io-params" data-std-io="parameters">
+      <div class="io-label"><span>{t('std.pipe.example.parameters')}</span>{ex.parameters && <button type="button" class="copy-btn" data-copy hidden><span data-copy-label>{ui.t('code.copy')}</span></button>}</div>
+      {ex.parameters ? <CodeBlock code={JSON.stringify(ex.parameters, null, 2)} lang="json" bare /> : <p class="std-io-note">{t('std.pipe.example.noParameters')}</p>}
+    </div>
+    <div class="std-io-col">
+      {ex.inputs.length === 0 && (
+        <div class="io-cell" data-std-io="input" data-form="none"><div class="io-label"><span>{t('std.pipe.example.input', { port: '—' })}</span></div><p class="std-io-note">{t('std.pipe.example.noInput')}</p></div>
+      )}
+      {ex.inputs.map((i) => (
+        <div class="io-cell" data-std-io="input" data-port={i.port} data-form={i.form}>
+          <div class="io-label"><span>{t('std.pipe.example.input', { port: i.port })}</span>{(i.form === 'values' && i.values.length > 0 || i.form === 'text' && i.text) && <button type="button" class="copy-btn" data-copy hidden><span data-copy-label>{ui.t('code.copy')}</span></button>}</div>
+          {i.form === 'values' && (i.values.length ? <CodeBlock code={ndjson(i.values)} lang="json" bare /> : <p class="std-io-note">{t('std.pipe.example.empty')}</p>)}
+          {i.form === 'text' && (i.text ? <CodeBlock code={i.text} lang="text" bare /> : <p class="std-io-note">{t('std.pipe.example.empty')}</p>)}
+          {i.form === 'file' && (i.content != null ? <CodeBlock code={i.content} lang="text" bare /> : <p class="std-io-note">{t('std.pipe.example.file', { file: i.file })}</p>)}
+        </div>
+      ))}
+    </div>
+    <div class="std-io-col">
+      {ex.status === 'failed' && (
+        <div class="io-cell" data-std-io="result" data-status="failed" data-code={ex.errorCode}><div class="io-label"><span>{t('std.pipe.example.output', { port: '—' })}</span></div><p class="std-io-note" set:html={t('std.pipe.example.fails', { code: ex.errorCode })} /></div>
+      )}
+      {ex.status !== 'failed' && ex.outputs.length === 0 && (
+        <div class="io-cell" data-std-io="result" data-status="completed"><div class="io-label"><span>{t('std.pipe.example.output', { port: '—' })}</span></div><p class="std-io-note">{t('std.pipe.example.completes')}</p></div>
+      )}
+      {ex.status !== 'failed' && ex.outputs.map((o) => (
+        <div class:list={['io-cell', (o.form === 'values' || o.form === 'text') && 'io-cell--out']} data-std-io="output" data-port={o.port} data-form={o.form} data-count={o.form === 'count' ? o.count : undefined}>
+          <div class="io-label"><span>{t('std.pipe.example.output', { port: o.port })}</span>{(o.form === 'values' && o.values.length > 0 || o.form === 'text' && o.text) && <button type="button" class="copy-btn" data-copy hidden><span data-copy-label>{ui.t('code.copy')}</span></button>}</div>
+          {o.form === 'values' && (o.values.length ? <CodeBlock code={ndjson(o.values)} lang="json" bare /> : <p class="std-io-note">{t('std.pipe.example.empty')}</p>)}
+          {o.form === 'text' && (o.text ? <CodeBlock code={o.text} lang={pipe.outputs.find((p) => p.name === o.port)?.kind === 'text' ? 'text' : 'json'} bare /> : <p class="std-io-note">{t('std.pipe.example.empty')}</p>)}
+          {o.form === 'disabled' && <p class="std-io-note">{t('std.pipe.example.notConnected')}</p>}
+          {o.form === 'count' && <p class="std-io-note">{t(o.schema ? 'std.pipe.example.count' : 'std.pipe.example.countOnly', { count: o.count })}</p>}
+          {o.form === 'any' && <p class="std-io-note">{t('std.pipe.example.any')}</p>}
+        </div>
+      ))}
+    </div>
+  </div>
+  {ex.grants && (Object.keys(ex.grants).length
+    ? <p class="muted" data-std-grants>{t('std.pipe.example.grants')} <code>{JSON.stringify(ex.grants)}</code></p>
+    : <p class="muted" data-std-grants>{t('std.pipe.example.noGrants')}</p>)}
+  <p set:html={t('std.pipe.example.node')} />
+  <div data-std-io="node"><CodeBlock code={nodeYaml(pipe, ex)} lang="yaml" title="pipeline.yaml" /></div>
+  {typed && <p class="muted" set:html={t('std.pipe.example.nodeTyped', { port: typed.name, kind: typed.kind })} />}
+  {node === 'refused-as-in-the-test' && <p class="muted">{t('std.pipe.example.nodeRefused')}</p>}
+</div>

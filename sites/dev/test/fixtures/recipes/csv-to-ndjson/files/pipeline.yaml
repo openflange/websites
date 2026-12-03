@@ -1,0 +1,37 @@
+# csv ─▶ decode ─▶ clean ─▶ check ─┬─▶ typed ─▶ records
+#                                  └─▶ rejected
+spec: openflange.org/pipeline/v0.1
+nodes:
+  decode:
+    pipe: std:csv-decode          # every value arrives as a string
+    inputs:
+      in: {from: inputs.csv}
+  clean:
+    pipe: std:map                 # trim the name, lower-case the e-mail, empty age -> null
+    inputs:
+      in: {from: decode.outputs.out}
+    parameters:
+      expr: 'dict(item, name=item["name"].strip(), email=item["email"].strip().lower(), age=item["age"].strip() or None)'
+  check:
+    pipe: std:validate-schema     # rows that do not match go to `rejected`, with the reasons
+    inputs:
+      in: {from: clean.outputs.out}
+    parameters:
+      schema:
+        type: object
+        required: [id, name, email, age, newsletter]
+        properties:
+          id: {type: string, pattern: "^[0-9]+$"}
+          name: {type: string, minLength: 1}
+          email: {type: string, pattern: "^[^@ ]+@[^@ ]+$"}
+          age: {type: ["string", "null"], pattern: "^[0-9]+$"}
+          newsletter: {enum: ["true", "false"]}
+  typed:
+    pipe: std:cast                # strings -> JSON types, exactly or not at all
+    inputs:
+      in: {from: check.outputs.valid}
+    parameters:
+      fields: {id: integer, age: integer, newsletter: boolean}
+outputs:
+  records: {from: typed.outputs.out}
+  rejected: {from: check.outputs.rejected}

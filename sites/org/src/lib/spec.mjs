@@ -165,7 +165,7 @@ export function linkResolver(fromRel) {
   };
 }
 
-const mdLabels = (locale) => ({ linkTo: UI[locale].docs.linkTo, table: UI[locale].docs.table });
+const mdLabels = (locale) => ({ linkTo: UI[locale].docs.linkTo, table: UI[locale].docs.table, copy: UI[locale].code.copy });
 
 /**
  * Render a document from the spec repository. The text is English in every locale (so are the generated
@@ -195,4 +195,27 @@ export async function renderSiteMarkdown(source, locale = DEFAULT_LOCALE) {
 function copyLabel(html, locale) {
   const label = UI[locale]?.code?.copy;
   return !label || label === 'Copy' ? html : html.replaceAll('data-copy-label>Copy<', `data-copy-label>${label}<`);
+}
+
+/** Names of the standard pipes that have a catalogue page on openflange.dev: one directory per pipe in the spec repository. */
+export function stdPipeNames() {
+  const dir = path.join(SPEC_DIR, 'std/0.1');
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'OPENFLANGE.md'))).map((e) => e.name).sort();
+}
+
+/**
+ * Standard-library spec page: after every heading that names standard pipes (`std:<name>`), add a line of site
+ * navigation linking each named pipe to its catalogue page. The normative text itself is not changed; the added
+ * paragraph is marked `data-std-page-link` and carries the page language.
+ */
+export function linkStdHeadings(html, { names, label, hrefOf, lang }) {
+  const known = new Set(names);
+  return html.replace(/<h4 id="[^"]*">([\s\S]*?)<\/h4>/g, (m, inner) => {
+    const text = inner.replace(/<a class="anchor"[\s\S]*?<\/a>/g, '').replace(/<[^>]+>/g, '');
+    const found = [...new Set([...text.matchAll(/std:([a-z][a-z0-9-]*)/g)].map((x) => x[1]))].filter((n) => known.has(n));
+    if (!found.length) return m;
+    const links = found.map((n) => `<a href="${hrefOf(n)}" data-no-l10n>std:${n}</a>`).join(' · ');
+    return `${m}\n<p class="std-page-link" lang="${lang}" data-std-page-link>${label} ${links}</p>`;
+  });
 }

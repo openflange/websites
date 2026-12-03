@@ -1,6 +1,7 @@
 {
   "nav": {
     "quickstart": "Quickstart",
+    "pipes": "Pipes",
     "concepts": "Concepts",
     "examples": "Examples",
     "cli": "CLI",
@@ -142,7 +143,7 @@
       "calloutTitle": "From source only, for now",
       "callout": "There are no tagged releases, prebuilt binaries or Homebrew formula yet; they are planned. <code>@main</code> installs whatever is on the main branch today, so pin a commit if you need a fixed version.",
       "p2": "Check that it is on your <code>PATH</code>. The second line is what it printed on the Linux machine where this guide was checked; yours shows your own Go version and platform.",
-      "p3": "If <code>go install</code> answers “no matching versions for query \"latest\"”, the Go module proxy has not caught up with the repository: repeat the command with <code>GOPROXY=direct</code> in front. Or clone the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a> and build it there. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it.",
+      "p3": "If the Go module proxy has not picked up the module yet, put <code>GOPROXY=direct</code> in front of the command. You can also clone the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a> and build it there. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it.",
       "p4": "The steps in this guide run inside the runner itself (Starlark), so there is no other language to install."
     },
     "validateOut": "It answers:",
@@ -226,7 +227,9 @@
         "Piped output is plain, one finding per line, and starts with the error code:"
       ]
     },
-    "perf": "The CLI starts in under 20 ms, and a test streams a million records through a three-step pipeline with bounded memory. Measured as single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux 6.12); the method, the variance and the remaining costs are in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>. Batch mode for subprocess and Starlark pipes is proposed in RFC 0003 and in development; it is not available yet."
+    "perf": "The CLI starts in under 20 ms, and a test streams a million records through a three-step pipeline with bounded memory. Measured as single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux 6.12); the method, the variance and the remaining costs are in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>.",
+    "perfBatch": "Batch mode for executable and Starlark pipes is available from source and experimental: a pipe declares <code>batch: {maxItems, maxWaitMs}</code> and receives several records per call. See <a href=\"/concepts/batch/\">the batch mode concept</a>.",
+    "perfBench": "How throughput changes with the batch size is measured on the <a href=\"/benchmarks/batch/\">benchmark page</a>."
   },
   "sdk": {
     "title": "Go SDK",
@@ -305,8 +308,8 @@
   },
   "conceptsPage": {
     "title": "Concepts",
-    "description": "OpenFlange concepts explained by the problem each one fixes: manifest, ports, streams, pipelines, permissions and lockfiles.",
-    "lead": "Six ideas, each explained by the problem it fixes. Plain language first, the precise term second, a link to the specification third.",
+    "description": "OpenFlange concepts explained by the problem each one fixes: manifest, ports, streams, pipelines, permissions, lockfiles and batch mode.",
+    "lead": "Seven ideas, each explained by the problem it fixes. Plain language first, the precise term second, a link to the specification third.",
     "fixes": "Fixes:",
     "headings": {
       "problem": "The problem",
@@ -317,7 +320,8 @@
     "specs": {
       "pipe": "Pipe specification",
       "pipeline": "Pipeline specification",
-      "lock": "Lockfile specification"
+      "lock": "Lockfile specification",
+      "pipeBatch": "Pipe specification, section 5.7 (batch mode)"
     },
     "pager": {
       "aria": "Previous and next concept",
@@ -325,7 +329,7 @@
       "next": "Next"
     },
     "next": {
-      "quickstart": "See all six in one small project."
+      "quickstart": "See the first six in one small project."
     }
   },
   "concepts": {
@@ -371,7 +375,7 @@
         "Order is preserved per stream. Only conversions that lose nothing are inserted automatically, and they are listed in the execution plan.",
         "When a step fails, the run fails fast and says so. Output already written is not rolled back; the final status reports `partialOutput: true`.",
         "A **window** is a meaningful group of records with a boundary. A **batch** is only a transport unit. They are never confused.",
-        "Batch mode for subprocess and Starlark pipes — a declared `batch: {maxItems, maxWaitMs, delivery: lines|file}` — is proposed in [RFC 0003](https://openflange.org/rfcs/) and in development. It is not usable yet."
+        "Batch mode — a declared `batch: {maxItems, maxWaitMs}` — lets the runner hand a subprocess or Starlark pipe several records at a time. It is experimental and available from source: see [Batch mode](/concepts/batch/)."
       ]
     },
     "pipelines": {
@@ -418,11 +422,36 @@
         "`openflange run --locked` fails with `E_LOCK` when a reference is missing from the lockfile or its integrity differs. `openflange update` re-resolves deliberately.",
         "Commit the lockfile. Installing `pypi:`, `cran:` and `oci:` references is recognised but not supported by v0.1 runners."
       ]
+    },
+    "batch": {
+      "term": "Batch mode",
+      "tagline": "let the runner hand your script a batch",
+      "fixes": "Calling an API once per record is slow and expensive, and so is any script that pays a round trip for every line.",
+      "problem": "A step that runs in another process pays for every record: a line to parse, a line to print, a round trip through two operating-system pipes. Three kinds of step feel it most. A request to a language model, an embedding service or a database costs per *call*, whatever the call carries. R and NumPy-style Python are fast on vectors and slow on scalars. And tools such as DuckDB want a file, not a stream of lines.\n\nThe usual answer is to buffer inside the program, with a home-made flush timer. Then every script reinvents it, and the runner — the program that runs pipes, and the place where waiting and memory are decided — knows nothing about it.",
+      "fix": "The pipe says in its manifest that it wants its input in batches. The runner collects records and hands the script up to `maxItems` at a time, and never holds a record back for longer than `maxWaitMs` milliseconds. This is the manifest of the R example in the repository, with the port declarations left out:",
+      "after": "`maxItems` is required. `maxWaitMs` is optional and defaults to 0: the runner never waits for a batch to fill. While the script works on one batch the runner keeps collecting the next, so a busy script gets fuller batches by itself.",
+      "more": {
+        "script": "The script reads **one JSON array per line** and answers each line with one JSON array. The answer line is also how the runner knows the batch is done, so the script flushes it. This is the loop of the same example, `tidy.R`; `tidy` is a vectorised function defined above it in the file:",
+        "file": "Some tools want a file. With `delivery: file` each batch is a plain NDJSON file, one record per line. If the command contains `{batch.input}`, the runner starts it once per batch and puts the path of the file there; `{batch.output}` is where the tool writes its result. This DuckDB pipe has no script at all (`{{` is a literal `{`):",
+        "fileAfter": "Without `{batch.output}` the output of the batch is read from standard output. A command without placeholders is started once and is told the paths on standard input, one line per batch."
+      },
+      "terms": [
+        "Batch mode is declared with `batch: {maxItems, maxWaitMs, delivery}`. `maxItems` is required. `maxWaitMs` (default 0) and `delivery` (`lines`, the default, or `file`) are optional.",
+        "It is for pipes whose code lives outside the runner or in a script: **executable** pipes and **script** pipes (Starlark, R, Python, Node). A Starlark script defines `process_batch(items, params)` and always receives a list in memory; `delivery: file` is for executables and for R, Python and Node scripts. Built-in, expression, composite and HTTP pipes cannot declare batch mode.",
+        "The pipe must have exactly one input port, of kind `records`, `values` or `windows`.",
+        "A batch is delivered when it holds `maxItems` items, when `maxWaitMs` has passed since its first item arrived, or when the input ends. There is no minimum size, and one batch is in flight at a time.",
+        "**Batch boundaries carry no meaning.** A conformant pipe gives the same output, in the same order, however its input is cut. A sum or a rank *across* a batch is a bug. Grouping that means something is a window (`std:window`); a statistic over the whole input is `scope: dataset`.",
+        "Memory stays bounded: a node holds at most twice `maxItems` items. A pipeline node or a test may only **tighten** the settings, never loosen them.",
+        "Batch mode grants nothing. A pipe that sends batches to a remote service still declares `network` and `remoteData`. The examples in the repository call no network service; for an API the script has the same shape — one request per array instead of one per record.",
+        "Batch mode is **experimental** and available from source in the reference runner. It was accepted in [RFC 0003](https://openflange.org/rfcs/0003-batch-mode/); the wire format is in the CLI specification, sections [5.1](https://openflange.org/cli/v0.1/#51-batch-framing) and [5.2](https://openflange.org/cli/v0.1/#52-batch-files).",
+        "Runnable examples: [Python](/examples/batch-python/), [R](/examples/batch-r/), [Starlark](/examples/batch-starlark/) and [DuckDB with batch files](/examples/batch-file-duckdb/)."
+      ],
+      "bench": "How throughput changes with the batch size is measured on the [benchmark page](/benchmarks/batch/)."
     }
   },
   "examplesPage": {
     "title": "Examples",
-    "description": "Small, complete OpenFlange examples that each answer one question, with the real command and its real output from the openflange-go repository: email masking, R, Starlark, npm, DuckDB SQL, Go multi-port, Python over HTTP and LLM routing with mock providers.",
+    "description": "Small, complete OpenFlange examples that each answer one question, with the real command and its real output from the openflange-go repository: email masking, R, Starlark, npm, DuckDB SQL, Go multi-port, Python over HTTP, batch mode and LLM routing with mock providers.",
     "lead": "Each example answers one question and shows the real command and its output. The label on each card says whether you can run it today.",
     "callout": {
       "title": "No example is released yet",
@@ -434,7 +463,7 @@
     "detail": {
       "plannedTitle": "Planned — not runnable yet",
       "devTitle": "In development — not released yet",
-      "calloutBody": "This page shows a proposal, not something you can run. Nothing here has been implemented or verified, so there is nothing to download or run today.",
+      "calloutBody": "This page shows work in development, not something you can run. No released tool runs it yet, so there is nothing to download or run today.",
       "files": "Files and further commands",
       "notice": "What to notice",
       "nextTitle": "Next example",
@@ -476,7 +505,8 @@
     "optional": "Optional",
     "playground": "planned; does not exist yet.",
     "specsIndex": "Index of the specifications as Markdown",
-    "install": "Install the CLI from source (requires Go): `{cmd}`. There are no tagged releases, binaries or Homebrew formula yet; they are planned. Source, examples and tests: {repo}."
+    "install": "Install the CLI from source (requires Go): `{cmd}`. There are no tagged releases, binaries or Homebrew formula yet; they are planned. Source, examples and tests: {repo}.",
+    "bench": "measured throughput of batch mode by batch size, per runtime, with the machine, the versions and the method."
   },
   "examples": {
     "email-masking": {
@@ -579,19 +609,19 @@
     "tugql-query": {
       "question": "Does my query language need a function for this?",
       "title": "Call a pipe from a query",
-      "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query. This is a proposal, not something you can run.",
-      "needs": "DataTug, which is in development. Nothing here is runnable yet.",
+      "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query. The syntax is a draft and no released tool runs it yet.",
+      "needs": "DataTug, which is in development. There is no released host you can run this in yet.",
       "cells": {
         "input": "Input rows — Customers",
-        "query": "Query (TugQL — proposed syntax)",
+        "query": "Query (TugQL — draft syntax, table form)",
         "output": "Output rows"
       },
       "notes": [
         "Everything inside the parentheses runs in the database. The bar (`|`) hands the resulting rows to the pipe.",
         "The `pipes (…)` block gives each pipe a short alias and a version range, which a lockfile then pins — the same references a pipeline uses.",
-        "[TugQL](https://tugql.org/) is a portable query language. Using OpenFlange pipes as its extension mechanism is **proposed** in [RFC 0002](https://openflange.org/rfcs/); the query syntax shown is illustrative and may change, including how a row’s columns map to a pipe’s port.",
-        "Only function-like pipes qualify: one input, one output, one-to-one and deterministic. `lowercase` is such a pipe.",
-        "The rows are illustrative. The `examples/tugql` directory of the repository is a README only: nothing is implemented or tested."
+        "[TugQL](https://tugql.org/) is a portable query language. OpenFlange pipes are its extension mechanism: the syntax is documented at [tugql.org/docs/pipes](https://tugql.org/docs/pipes/) and the contract in [RFC 0002](https://openflange.org/rfcs/0002-pipes-as-query-functions/). The table form is merged into the `tugql` Go package (not yet tagged); the syntax may still change, including how the columns of a row map to the port of a pipe.",
+        "The query shown is the **table form**: a whole result set goes through the pipe. That form is available in the `tugql` Go package (dal-go/dalgo, merged to main, not yet tagged). The **scalar form**, a pipe called like a function on one value, is still only proposed; it needs function-like pipes: one input, one output, one-to-one and deterministic.",
+        "The rows are illustrative: they were not produced by a run. The `examples/tugql` directory of the repository is a README only, and there is no released host you can run this in yet: DataTug, the first host, is in development."
       ]
     },
     "llm-routing": {
@@ -717,6 +747,1555 @@
         "`remoteData` is declared even on loopback, so the manifest stays true when the URL is changed to a real host.",
         "The example server binds `127.0.0.1` and has no authentication. Do not expose it to a network as it is; put TLS and authentication in front."
       ]
+    },
+    "batch-python": {
+      "question": "How does a Python process get a batch per line instead of a record per line?",
+      "title": "A Python script in batch mode",
+      "summary": "The manifest declares batch: {maxItems: 500, maxWaitMs: 100}; the script reads one JSON array per line and prints one JSON array per line. Standard library only.",
+      "needs": "python3 on PATH.",
+      "cells": {
+        "manifest": "examples/batch-python/OPENFLANGE.md — the batch declaration (excerpt)",
+        "test": "Run its portable tests"
+      },
+      "notes": [
+        "Every stdin line is an array of 1 to `maxItems` records. Every stdout line is an array too, exactly one per input line (`[]` if a batch has no output). That line is how the runner knows the batch is done, so flush it.",
+        "The pipe declares `cardinality: one-to-one`, so each answer must have exactly as many elements as its batch.",
+        "`maxWaitMs: 100` means no record is held back for more than 100 ms. While the script works on a batch the runner keeps collecting the next one.",
+        "The script is still an ordinary Unix filter: its docstring shows how to feed it an array line without OpenFlange.",
+        "`OPENFLANGE_CONFIG` carries `\"batch\": {\"maxItems\": 500, \"maxWaitMs\": 100, \"delivery\": \"lines\"}`. The framing is defined in the [CLI specification, section 5.1](https://openflange.org/cli/v0.1/#51-batch-framing); the idea is explained in [Batch mode](/concepts/batch/).",
+        "Re-run for this page with a CLI built from the main branch: the output matched the README."
+      ]
+    },
+    "batch-r": {
+      "question": "How do I run vectorised R over batches?",
+      "title": "Vectorised R over batches",
+      "summary": "R is fast on vectors and slow when it is called once per record. In batch mode each line is a JSON array that becomes a data frame, so toupper, nchar and cut run once per batch. A second pipe does the same over batch files.",
+      "needs": "Rscript with jsonlite.",
+      "cells": {
+        "manifest": "examples/batch-r/lines/OPENFLANGE.md — the batch declaration (excerpt)",
+        "fileManifest": "examples/batch-r/file/OPENFLANGE.md — the same pipe over batch files (excerpt)",
+        "fileLoop": "examples/batch-r/file/tidy-file.R — the loop over batch files (excerpt)",
+        "test": "Run the portable tests of both pipes"
+      },
+      "notes": [
+        "Two pipes do the same row-wise transformation. `lines/` gets one JSON array per stdin line and answers with one per stdout line. `file/` gets an NDJSON file per batch: its path arrives on stdin as `{\"input\", \"output\", \"items\"}` and the answer is `{\"ok\":true}`.",
+        "**Batch boundaries are not semantic.** The transformation is row-wise on purpose; the tests run it again with `maxItems: 1` and expect the same output.",
+        "Do not compute something *across* a batch — a mean, a z-score, a rank. Batches are cut by size and time, so the answer would change from run to run. For a statistic over the whole input see the [R summary example](/examples/r-summary/); for groups with meaning see the [moving-window example](/examples/r-moving-window/).",
+        "Choose `file` when the tool wants a file (`stream_in`, pandas) or when a batch is too large to be comfortable as one line.",
+        "Not re-run for this page (no R on the machine that built it); the command and output are copied from the repository README. The idea is explained in [Batch mode](/concepts/batch/)."
+      ]
+    },
+    "batch-starlark": {
+      "question": "What does a pipe in batch mode look like in Starlark?",
+      "title": "A Starlark pipe in batch mode",
+      "summary": "The mask-email pipe declared with batch: {maxItems: 256} and written as process_batch(items, params): the runner calls it with a list instead of once per address.",
+      "needs": "only the openflange CLI.",
+      "cells": {
+        "manifest": "examples/batch-starlark/OPENFLANGE.md — the batch declaration (excerpt)",
+        "script": "examples/batch-starlark/mask.star — process_batch (excerpt)",
+        "inspect": "Show the batch settings; run the tests"
+      },
+      "notes": [
+        "The runner calls the script when `maxItems` items are there, or at the end of the input. `maxWaitMs` is 0 here: it never waits. There is no minimum size.",
+        "The returned list goes to the required output `email`, element by element; `emit` works as usual for the optional `rejected` output.",
+        "Batch boundaries mean nothing: the tests pin `maxItems` to 1 and 3 and expect the same output.",
+        "Does it make this pipe faster? A little: Starlark already runs inside the runner, so only the call overhead goes away. Batch mode is really for pipes that live in another process — see the [Python](/examples/batch-python/), [R](/examples/batch-r/) and [DuckDB](/examples/batch-file-duckdb/) examples.",
+        "No permissions are needed: nothing leaves the runner. Re-run for this page with a CLI built from the main branch: the output matched the README."
+      ]
+    },
+    "batch-file-duckdb": {
+      "question": "Can a file-in/file-out tool be a step with no glue code?",
+      "title": "DuckDB over batch files",
+      "summary": "With batch file delivery a tool that reads a file and writes a file becomes a pipe: the command contains {batch.input} and {batch.output}, and the runner starts it once per batch. The manifest is the whole pipe.",
+      "needs": "the duckdb CLI on PATH (the repository verified it with DuckDB 2.0.1).",
+      "cells": {
+        "test": "Run its portable tests"
+      },
+      "notes": [
+        "Because the command contains `{batch.input}`, the runner starts it **once per batch**. It writes the batch to a private NDJSON file, substitutes the absolute paths into the arguments — plain text substitution, no shell — and reads the output file back when the command exits with status 0.",
+        "`{{` is a literal `{`; the manifest uses it for DuckDB’s `columns = {…}`. Without `{batch.output}` the output of the batch would be read from standard output.",
+        "**A process start per batch.** That is negligible for a batch of tens of thousands of records and ruinous for ten. Use large batches, or a long-running process as in the [R example](/examples/batch-r/).",
+        "**Batch boundaries are not semantic.** The query is row-wise. A `GROUP BY`, a window function or an `ORDER BY` here would give one partial answer per batch; for an aggregate over the whole input declare `scope: dataset`, as the [DuckDB aggregation example](/examples/duckdb-sql/) does.",
+        "The batch directory is private to the node (mode 0700 under `TMPDIR`) and is removed when the node ends. It needs no `filesystem` permission, and it is not a sandbox.",
+        "Not re-run for this page (no DuckDB on the machine that built it); the command and output are copied from the repository README. The idea is explained in [Batch mode](/concepts/batch/)."
+      ]
+    }
+  },
+  "bench": {
+    "title": "How big should a batch be?",
+    "crumb": "Benchmark",
+    "description": "Measured throughput of OpenFlange batch mode by batch size (maxItems), per runtime, against per-record streaming: chart, full table, machine, versions and how to reproduce it.",
+    "lead": "Too small, and every record still pays for a round trip. Too large, and memory and waiting grow for nothing. These are measurements of the reference runner at several batch sizes — one machine, one day, not a promise.",
+    "intro": "A pipe in <a href=\"/concepts/batch/\">batch mode</a> receives up to <code>maxItems</code> records at a time. Each chart below shows one runtime: the median number of records per second at each batch size, next to the same work done one record per line. Every number on this page is read from the results file of the benchmark run; none is typed in by hand.",
+    "finding": {
+      "range": "Throughput came within 10% of its best at batch sizes between {min} and {max}, depending on the runtime",
+      "same": "Every runtime came within 10% of its best throughput at a batch size of {size}",
+      "one": "{runtime} came within 10% of its best throughput at a batch size of {size}",
+      "none": "Median records per second by batch size",
+      "note": "For each runtime this is the smallest measured batch size whose median is at least 90% of the best median of that runtime. It is computed from the table below."
+    },
+    "key": {
+      "aria": "Key to the charts",
+      "lines": "<code>delivery: lines</code> — one JSON array per line",
+      "file": "<code>delivery: file</code> — one NDJSON file per batch",
+      "stream": "no batch mode — one record per line",
+      "spread": "lowest and highest run",
+      "list": "<code>process_batch</code> — a list in memory (Starlark)"
+    },
+    "chart": {
+      "title": "{runtime}: median records per second by batch size",
+      "yAxis": "records/s (median)",
+      "xAxis": "batch size, maxItems (log scale)",
+      "mode": {
+        "stream": "no batch",
+        "lines": "lines",
+        "file": "file",
+        "list": "list"
+      },
+      "near": "Within 10% of the best from <strong>maxItems {size}</strong>. Best median: {best} records/s at maxItems {bestSize} ({mode}).",
+      "baseline": "Without batch mode: {value} records/s.",
+      "noBaseline": "This file has no run without batch mode for this runtime.",
+      "desc": {
+        "axes": "Line chart. Horizontal axis: batch size (maxItems), logarithmic. Vertical axis: median records per second, linear from zero.",
+        "series": "Delivery {mode}, records per second by batch size: {points}.",
+        "baseline": "Without batch mode: {value} records per second.",
+        "noBaseline": "No measurement without batch mode.",
+        "near": "The median is within 10% of the best ({best} at batch size {bestSize}) from batch size {size}."
+      }
+    },
+    "scenario": {
+      "throughput": "Throughput by batch size",
+      "slow": "When every call costs the same"
+    },
+    "slow": {
+      "intro": "Here the pipe waits a fixed time on every call, however many records the call carries — the shape of a request to an external service. Throughput is then set by how many records travel in one call."
+    },
+    "table": {
+      "h": "All measurements",
+      "caption": "Every measured cell of the results file, by runtime, delivery mode and batch size. Throughput is in records per second.",
+      "scenario": "Scenario",
+      "runtime": "Runtime",
+      "mode": "Mode",
+      "variant": "Variant",
+      "n": "Records",
+      "runs": "Runs",
+      "median": "Median records/s",
+      "min": "Lowest",
+      "max": "Highest",
+      "rss": "Peak RSS, MiB",
+      "skipped": "Cells of the results file not shown because they have no runtime, no batch size or no median: {n}."
+    },
+    "read": {
+      "h": "How to read this",
+      "vm": "The run was made on <strong>one shared virtual machine</strong>. Other tenants, the CPU, the disk and the versions of the runtimes all move these numbers. Read them as shapes, not as constants.",
+      "spread": "Each point is the median of several runs; the vertical bars and the table give the lowest and the highest run. Two results whose ranges overlap are not meaningfully different.",
+      "noSpread": "The results file has one run per cell, or gives no lowest and highest run, so run-to-run variance is not shown. Treat small differences as noise: here a difference under 10% is not counted as one.",
+      "helps": "Batching helped here for {runtimes}: the best batch median is clearly above the result without batch mode.",
+      "flat": "It made no measurable difference for {runtimes}: the best batch result is within the noise of the result without batch mode.",
+      "hurts": "With <code>maxItems: 1</code> batch mode was slower than no batch mode for {runtimes}. Batch delivery is request and answer: the next batch is sent only after the previous one is answered, so a batch of one is a synchronous round trip per record.",
+      "scales": "Each panel has its own vertical scale, starting at zero. Compare shapes between panels, and absolute numbers only within one."
+    },
+    "machine": {
+      "h": "Machine and versions",
+      "none": "The results file does not describe the machine.",
+      "cpu": "CPU",
+      "cores": "Cores",
+      "ram": "Memory",
+      "os": "Operating system",
+      "date": "Date",
+      "commit": "Commit of openflange-go",
+      "dataset": "Dataset",
+      "method": "Method"
+    },
+    "reproduce": {
+      "h": "Reproduce it",
+      "p": "The benchmark, its data generator and the exact commands are in <a href=\"{readme}\" rel=\"noopener\">benchmarks/batch/README.md</a> of the <a href=\"{repo}\" rel=\"noopener\">openflange-go</a> repository. Run it on your own machine before you rely on a number from this page."
+    },
+    "choose": {
+      "h": "Choosing maxItems and maxWaitMs",
+      "items": [
+        "Start from the chart of your runtime and pick a size where the curve has flattened. Past that point a larger batch buys little.",
+        "<code>maxItems</code> is also a memory setting: a node holds at most twice that many items. A larger batch means more memory and a longer wait for the first output.",
+        "<code>maxWaitMs: 0</code> (the default) never delays a record; under load batches fill by themselves while the script is busy. Raise it only when a call is expensive and you would rather wait than send a small batch. It is the longest time the first record of a batch can be held.",
+        "When a process is started for every batch (a command with <code>{batch.input}</code>), use large batches: the start is paid every time.",
+        "Do not set <code>maxItems: 1</code> to “switch batching off”. Look at the measured cell for size 1 above before assuming it is harmless.",
+        "A pipeline node may tighten both settings for one use of a pipe, but not loosen them. Measure with your own data: these results describe one dataset on one machine."
+      ]
+    },
+    "next": {
+      "concept": "What batch mode is and how to declare it."
+    },
+    "synthetic": {
+      "title": "Synthetic test data",
+      "body": "This build uses a synthetic fixture that exists only for the tests of this site. The numbers are not measurements."
+    },
+    "empty": {
+      "title": "Batch size benchmark",
+      "description": "The batch-mode benchmark of the OpenFlange reference runner. Results are not published yet.",
+      "lead": "How throughput changes with the batch size, per runtime. The results are not published yet.",
+      "calloutTitle": "Results not published yet",
+      "calloutBody": "The benchmark run is being prepared. This page will show its numbers once the results file exists in the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">openflange-go</a> repository. Until then there is nothing to show, and no number is quoted here.",
+      "whatH": "What will be measured",
+      "what": [
+        "Median records per second for each runtime that has a batch example in the repository, at several values of <code>maxItems</code>.",
+        "The same work without batch mode, one record per line, as the baseline.",
+        "Both delivery modes, <code>lines</code> and <code>file</code>, where the runtime supports them.",
+        "The lowest and the highest run where a cell is run several times; peak memory where it is recorded.",
+        "The machine, the versions of the runtimes and the commit that was measured."
+      ],
+      "reproduce": "The steps to reproduce the run will be in <a href=\"{readme}\" rel=\"noopener\">benchmarks/batch/README.md</a> of the repository.",
+      "meanwhile": "Batch mode itself is available from source: see <a href=\"/concepts/batch/\">the concept</a> and the <a href=\"/examples/batch-python/\">Python example</a>."
+    }
+  },
+  "std": {
+    "title": "Standard pipes",
+    "metaDescription": "The OpenFlange standard library: ready-made pipes for filtering, mapping, routing, merging, batching, windows, CSV and JSON — each with its ports, parameters and a tested example.",
+    "problem": "Most pipelines need the same ten steps. They are already written.",
+    "lead": "Filter, rename, split, merge, group, convert: the standard library is the plumbing every pipeline needs, addressed as <code>std:&lt;name&gt;</code> and built into the runner. Nothing to install, nothing to lock.",
+    "intro": "Each pipe below has its own page with its ports, its parameters and an example taken from the pipe's own tests. The exact contract of every pipe is in the <a href=\"https://openflange.org/std/v0.1/\">standard library specification</a>.",
+    "count": "{count} pipes in standard library {version}, read from the specification repository when this site was built.",
+    "etlLine": "Building an extract–transform–load job? The <a href=\"/etl/\">ETL guide</a> shows how sources, transformations and sinks fit together.",
+    "machine": "The same list for tools: <a href=\"/std/index.json\">/std/index.json</a>.",
+    "jump": "Jump to a group",
+    "filter": {
+      "label": "Filter the pipes",
+      "placeholder": "Type a name or a task: csv, duplicate, window…",
+      "role": "Role in an ETL job",
+      "all": "All",
+      "shown": "{count} of {total} pipes shown",
+      "none": "No pipe matches. Clear the filter to see all {total}."
+    },
+    "role": {
+      "extract": {
+        "tag": "Extract",
+        "hint": "A source: it has no input and brings data into a pipeline."
+      },
+      "transform": {
+        "tag": "Transform",
+        "hint": "It has inputs and outputs: data goes in, data comes out."
+      },
+      "load": {
+        "tag": "Load",
+        "hint": "A sink: it has no output and takes data out of a pipeline."
+      }
+    },
+    "groups": {
+      "record-transformations": {
+        "title": "Record transformations",
+        "desc": "Change what a record looks like — one record in, one record out: compute, pick, rename and convert its members."
+      },
+      "filtering-and-counting": {
+        "title": "Filtering and counting",
+        "desc": "Decide which records go on: by a condition, by position in the stream, or only the first of every key."
+      },
+      "routing": {
+        "title": "Routing",
+        "desc": "Send records down different branches, and bring branches back into one stream."
+      },
+      "batching": {
+        "title": "Batching",
+        "desc": "Turn single records into arrays and arrays back into records — for steps that work on many records per call."
+      },
+      "windows": {
+        "title": "Windows",
+        "desc": "Cut a stream into groups with a meaning — the last five readings, every hundred orders — and pass each group on as one line."
+      },
+      "format-conversion": {
+        "title": "Format conversion",
+        "desc": "Move between text, records and Arrow, and check records against a schema. Conversions that can lose information are always explicit nodes."
+      },
+      "sources-and-sinks": {
+        "title": "Sources and sinks",
+        "desc": "Where data enters and leaves a pipeline: standard streams, files and HTTP. The ones that touch files or the network need a grant."
+      },
+      "other": {
+        "title": "Other",
+        "desc": "Pipes found in the specification repository that the standard library document does not place in a group yet."
+      }
+    },
+    "card": {
+      "useCase": "For example:",
+      "noInput": "no input",
+      "noOutput": "no output",
+      "requires": "needs: {name}",
+      "requiresHint": "Available only on runners that advertise the capability “{name}”.",
+      "variadic": "several producers"
+    },
+    "empty": {
+      "title": "The catalogue could not be built from the specification in this build",
+      "text": "This page is generated from the pipe manifests in the specification repository, and they were not available when this copy of the site was built. Nothing is shown rather than a list that might be wrong.",
+      "link": "The standard library specification on openflange.org lists every standard pipe."
+    },
+    "pipe": {
+      "h1": "std:{name}",
+      "title": "std:{name} — {title}",
+      "metaDescription": "{description} Ports, parameters, use cases and a tested example of the standard pipe std:{name}.",
+      "copyLink": "Copy the link to std:{name}",
+      "gloss": "A pipe is a data processing step with declared inputs and outputs; standard pipes are built into the runner.",
+      "sidebar": "Standard pipes",
+      "sections": {
+        "ports": "Ports",
+        "parameters": "Parameters",
+        "when": "When to use it",
+        "how": "How it works",
+        "example": "A tested example",
+        "run": "Run it",
+        "notes": "Notes from the manifest",
+        "reference": "Reference"
+      },
+      "ports": {
+        "caption": "Ports of std:{name}",
+        "port": "Port",
+        "direction": "Direction",
+        "kind": "Kind",
+        "required": "Required",
+        "description": "Description",
+        "input": "input",
+        "output": "output",
+        "variadic": "variadic: fed by several producers",
+        "mediaTypes": "Media types: {types}",
+        "source": "A source: it has no inputs.",
+        "sink": "A sink: it has no outputs."
+      },
+      "params": {
+        "caption": "Parameters of std:{name}",
+        "name": "Name",
+        "type": "Type",
+        "default": "Default",
+        "required": "Required",
+        "description": "Description",
+        "none": "This pipe has no parameters.",
+        "oneOf": "One of: {values}.",
+        "min": "Minimum {value}.",
+        "max": "Maximum {value}."
+      },
+      "yes": "yes",
+      "no": "no",
+      "dash": "none",
+      "instead": "When to use something else",
+      "example": {
+        "intro": "Nothing here is invented: this is the test <strong>“{test}”</strong> from the pipe's own <a href=\"{url}\">portable test file</a>, which every conformant runner must pass.",
+        "parameters": "Parameters",
+        "noParameters": "This test sets no parameters.",
+        "input": "Input: {port}",
+        "output": "Expected output: {port}",
+        "noInput": "This test gives the pipe no input.",
+        "file": "The input is the file {file} next to the test.",
+        "notConnected": "Not connected in this test.",
+        "count": "{count} items. The test checks their number and shape, not their literal text.",
+        "countOnly": "{count} items.",
+        "any": "The test leaves this output to the runner.",
+        "empty": "Empty: nothing is emitted.",
+        "fails": "Expected result: the run fails with <code>{code}</code>. Nothing is written to the outputs.",
+        "completes": "Expected result: the run completes.",
+        "noGrants": "The test grants the node no permissions.",
+        "grants": "Grants given to the node in this test:",
+        "node": "The same step as a node of a <code>pipeline.yaml</code>:",
+        "nodeTyped": "This input is not plain records. A standalone <code>pipeline.yaml</code> cannot declare the kind of its inputs, so this node belongs in a pipe whose manifest declares the input <code>{port}</code> with kind <code>{kind}</code>, or after a node that produces that kind.",
+        "nodeRefused": "Written like this, the node is refused, exactly as in the test: it needs a grant."
+      },
+      "run": {
+        "intro": "The pipe runs on its own from a shell. The input is the test input above.",
+        "command": "Command",
+        "stdout": "Standard output ({port})",
+        "file": "File {file} ({port})",
+        "verified": "Executed with {cli}, built from <a href=\"{url}\">commit {commit}</a> of the reference implementation; the output shown is what it printed, and it matches the test.",
+        "install": "The <a href=\"/quickstart/\">quickstart</a> shows how to get the <code>openflange</code> command."
+      },
+      "notes": {
+        "intro": "The pipe's manifest, <code>OPENFLANGE.md</code>, carries these notes.",
+        "englishTitle": "The notes below are the original English text",
+        "englishText": "They come from the pipe's manifest in the specification repository and are shown as written. The English text is the authoritative one; the headings and labels of this page are a translation."
+      },
+      "illustration": {
+        "caption": "Drawn from a real run of the reference implementation.",
+        "captionOrder": "Where the specification leaves the order open, one permitted order is drawn; the real run was checked to be a permitted order too."
+      },
+      "reference": {
+        "normative": "Normative definition: <a href=\"{url}\">{heading}</a> in the standard library specification",
+        "normativeNoSection": "Normative definition: the <a href=\"{url}\">standard library specification</a>",
+        "manifest": "Manifest and tests: <a href=\"{url}\">std/{version}/{name}</a> in the specification repository",
+        "expressions": "Expression parameters are Starlark: <a href=\"https://openflange.org/std/v0.1/#3-expression-parameters\">how expressions are evaluated</a>",
+        "maturity": "Maturity",
+        "requires": "Needs the runner capability",
+        "scope": "Processing scope",
+        "version": "Manifest version"
+      },
+      "pager": {
+        "aria": "Other standard pipes",
+        "prev": "Previous",
+        "next": "Next",
+        "all": "All standard pipes"
+      }
+    },
+    "illus": {
+      "window": {
+        "title": "Ten items grouped by std:window in three ways",
+        "desc": "The same ten items, a0 to b9, are grouped three ways. Tumbling, size 4: windows of items 0 to 3 and 4 to 7, then a partial window with the last two. Sliding, size 4 and step 2: a window starts every two items, so neighbours share two items; the last window is partial. Partitioned, size 2 by key: the a items and the b items form their own windows of two, each ending with a partial window of one. A dashed frame is a partial window, emitted at the end of the stream.",
+        "scenes": {
+          "tumbling": "Tumbling",
+          "sliding": "Sliding",
+          "partitioned": "Partitioned"
+        }
+      },
+      "merge": {
+        "title": "Two producers merged by std:merge in both modes",
+        "desc": "Producer a sends a1, a2, a3 and producer b sends b1, b2. In interleave mode the items come out as they arrive — here a1, b1, a2, a3, b2, one possible order; each producer's own order is kept. In concat mode everything from a comes first, then everything from b.",
+        "scenes": {
+          "interleave": "Interleave — one possible order",
+          "concat": "Concat — always this order"
+        }
+      },
+      "batch": {
+        "title": "std:batch groups five items into arrays of two",
+        "desc": "The items 1 to 5 go in. With size 2, three items come out, each an array: 1 and 2, 3 and 4, and a final shorter array holding 5.",
+        "scenes": {
+          "batch": "Batch"
+        }
+      },
+      "unbatch": {
+        "title": "std:unbatch flattens arrays by one level",
+        "desc": "Three array items go in: an array of 1 and 2, an empty array, and an array holding the array [3] and the number 4. Four items come out: 1, 2, the array [3], and 4. The empty array emits nothing.",
+        "scenes": {
+          "unbatch": "Unbatch"
+        }
+      },
+      "split": {
+        "title": "std:split routes four items to two outputs",
+        "desc": "The items 1, 10, 5 and 20 go in. With the expression item >= 10, the items 10 and 20 leave on matched and the items 1 and 5 leave on unmatched, each in their original order.",
+        "scenes": {
+          "split": "Split"
+        }
+      },
+      "partition": {
+        "title": "std:partition routes seven items to three outputs by key",
+        "desc": "The items 0, 1, 2, 3, 4, 5 and 7 go in. With three partitions and the item itself as the key, each item goes to the output numbered by its remainder when divided by 3: 0 and 3 to p0; 1, 4 and 7 to p1; 2 and 5 to p2.",
+        "scenes": {
+          "partition": "Partition"
+        }
+      },
+      "distinct": {
+        "title": "std:distinct keeps the first of every repeated item",
+        "desc": "The items a, b, a, c, b go in. The second a and the second b, drawn dashed, are consumed; a, b and c come out.",
+        "scenes": {
+          "distinct": "Distinct"
+        }
+      }
+    },
+    "llms": {
+      "h": "Standard pipes",
+      "intro": "One page per pipe of the standard library: ports, parameters, use cases and a tested example. Machine-readable list: {url}",
+      "index": "Catalogue of standard pipes"
+    },
+    "home": {
+      "p": "Filter, split, merge, batch, window, CSV and JSON: the standard library ships with the runner. <a href=\"/std/\">Browse the standard pipes</a> — each with a tested example."
+    },
+    "descriptions": {
+      "map": "Emits the value of a Starlark expression for every item.",
+      "select": "Keeps only the listed members of each record.",
+      "rename": "Renames members of each record.",
+      "cast": "Converts members of each record to a JSON type, exactly or not at all.",
+      "filter": "Keeps the items for which a Starlark expression is truthy.",
+      "limit": "Emits at most the first <code>count</code> items.",
+      "skip": "Discards the first <code>count</code> items.",
+      "distinct": "Keeps the first item for every distinct key; bounded by maxKeys.",
+      "split": "Routes each item to <code>matched</code> or <code>unmatched</code> by a boolean expression.",
+      "partition": "Routes items to one of up to eight outputs by key.",
+      "merge": "Merges several streams into one, interleaved or concatenated.",
+      "batch": "Groups consecutive items into JSON arrays of <code>size</code> items.",
+      "unbatch": "Flattens array items into their elements.",
+      "window": "Record-count tumbling, sliding and partitioned windows.",
+      "window-processing-time": "Draft. Groups items by arrival time. Non-deterministic.",
+      "json-parse": "Parses NDJSON text into items.",
+      "json-format": "Serialises items as NDJSON text.",
+      "csv-decode": "Parses CSV text into records of strings.",
+      "csv-encode": "Serialises records as CSV text.",
+      "ndjson-to-arrow": "Converts records to Arrow record batches, refusing lossy values.",
+      "arrow-to-ndjson": "Converts Arrow record batches to records, refusing lossy values.",
+      "validate-schema": "Routes items by validity against a JSON Schema.",
+      "stdin": "Source: the runner's standard input as NDJSON.",
+      "stdout": "Sink: the runner's standard output as NDJSON.",
+      "file-source": "Source: an NDJSON file. Needs a filesystem.read grant covering <code>path</code>.",
+      "file-sink": "Sink: an NDJSON file. Needs a filesystem.write grant covering <code>path</code>.",
+      "http-source": "Source: NDJSON fetched with one HTTP GET. Needs a network grant for the URL's host:port.",
+      "discard": "Sink: consumes and discards its input."
+    }
+  },
+  "etl": {
+    "nav": "ETL",
+    "title": "A platform for your ETL",
+    "description": "Build a real ETL pipeline in ten minutes: CSV in, clean, validate, aggregate, CSV out. Seven standard pipes and one short Starlark script, with a lockfile and portable tests. Every command on the page was run and its output pasted in.",
+    "eyebrow": "Use case: ETL",
+    "lead": "Clean the rows, check them, add them up: the same three steps get rewritten for every tool that has to run them. Here you write them once, as pipes, and run the whole job with one command. About ten minutes, start to finish.",
+    "pill": "CLI and standard pipes",
+    "toc": {
+      "problem": "The problem",
+      "files": "1. The files",
+      "run": "2. Run it",
+      "lock": "3. Lock it",
+      "test": "4. Test it",
+      "swap": "5. Swap a step, keep the rest",
+      "batch": "6. Batch the expensive steps",
+      "schedule": "7. Schedule it yourself",
+      "not": "What OpenFlange is not"
+    },
+    "problem": {
+      "p1": "An ETL job is mostly three kinds of step: clean the rows, check them, add them up. None of them is hard. But the cleaning rule lives in a scheduler task, the same check is written again as a SQL model, and the notebook that reports the totals keeps its own copy. Change the rule and you change it three times — if you remember all three.",
+      "p2": "OpenFlange makes each step a <em>pipe</em>. {gloss} One short file connects the pipes and one command runs them. The same files run on your laptop, from cron, in CI, or inside any tool that speaks the standard.",
+      "p3": "What you build here: a CSV of orders goes in; customer names are cleaned, bad rows are set aside together with the reason, paid orders are totalled per customer; a CSV comes out. Seven of the eight steps are <a href=\"{std}\">standard pipes</a> that ship with the runner. The eighth is fifteen lines of Starlark that you write.",
+      "calloutTitle": "What ran, and where",
+      "callout": "Every command in steps 1 to 4 was run with <code>{version}</code>, built from the <code>main</code> branch of openflange-go, and its output is pasted as it came out; only the durations change from run to run. The CLI is available from source — there is no tagged release yet. Steps 5 to 7 say plainly what was not run."
+    },
+    "files": {
+      "install": "You need the <code>openflange</code> command. It is installed from source and needs Go (<a href=\"/quickstart/#install\">details in the quickstart</a>):",
+      "p1": "The example is not in the openflange-go repository yet, so create the files from this page. Make an empty directory and lay it out like this:",
+      "input": "The input has the usual problems: a name with spaces and capitals, an amount that is not a whole number, a missing customer, a date in another format, and a refunded order that must not be counted.",
+      "pipeline": "The pipeline. Each node names a pipe and says which output it reads from. Nothing else connects them.",
+      "diagramTitle": "The orders ETL pipeline: eight pipes in a row, with rejected rows leaving after validation",
+      "diagramCaption": "Eight nodes. Seven are standard pipes; total-per-group is the one you write. Rows that fail validation leave on their own output.",
+      "diagramIn": "input: csv",
+      "diagramOut": "output: totals",
+      "diagramRejected": "output: rejected",
+      "tableCaption": "The nodes of pipeline.yaml",
+      "th": {
+        "node": "Node",
+        "pipe": "Pipe",
+        "does": "What it does"
+      },
+      "nodes": {
+        "decode": "Reads CSV text into records. Every value stays a string: nothing is guessed.",
+        "clean": "Trims the customer name and puts it in lower case.",
+        "check": "Checks each row against a schema. A row that fails goes to <code>rejected</code> with the reason.",
+        "typed": "Turns <code>order_id</code> and <code>amount_cents</code> into integers, exactly.",
+        "paid": "Keeps the paid orders.",
+        "group": "Groups the orders by customer: one frame per customer when the input ends.",
+        "total": "Your step: the number of orders and the sum of cents in each frame.",
+        "encode": "Writes the records as CSV text."
+      },
+      "yours": "yours",
+      "manifest": "The job gets a contract of its own, so it can be tested, locked and reused as one pipe. <code>kind: text</code> says that <code>csv</code> and <code>totals</code> carry CSV text rather than records.",
+      "own": "The one step that is yours, with its contract. <code>std:window</code> hands it one frame per customer and it returns one record per frame. Money is kept in whole cents, so the sum is exact.",
+      "root": "A short index marks this directory as the project root. That is where the lockfile will be written.",
+      "summaryFile": "Show {file}"
+    },
+    "run": {
+      "p1": "Check the whole graph before anything runs:",
+      "p2": "Now run it. The input is bound to a file and each output to a file of its own:",
+      "p3": "The totals, in <code>totals.csv</code>:",
+      "p4": "And in <code>rejected.ndjson</code>, the three rows that did not pass, each with the reason. Nothing was dropped silently.",
+      "p5": "Leave <code>rejected</code> unconnected and the first bad row stops the run with exit status 1. A bad row is either data you receive or an error you see:"
+    },
+    "lock": {
+      "p1": "Record exactly what the pipeline resolved to: every standard pipe and your own step, each with a hash.",
+      "p2": "Commit <code>openflange.lock.yaml</code>. With <code>--locked</code> the runner refuses anything that differs from it. Here <code>totals=-</code> sends the CSV to stdout:",
+      "p3": "Now change one byte of your step and run the same command again:",
+      "p4": "Exit status 2: nothing ran. Undo the edit before you go on. When a change is intended, <code>openflange update</code> moves the lock entry. More in <a href=\"/concepts/lockfiles/\">Lockfiles</a>."
+    },
+    "test": {
+      "p1": "A portable test is a YAML file next to the pipe: what goes in and what must come out. It travels with the pipeline, so whoever runs it next can check it first. This one feeds the job a small CSV and checks both outputs, an empty file, sums too large for a float, and the two ways the job must fail.",
+      "p2": "Your own step has a test of its own, so it can be reused without the rest of the job.",
+      "p3": "Run both:"
+    },
+    "swap": {
+      "p1": "The aggregate above keeps the paid orders in memory until the input ends: <code>std:window</code> grouped by customer, with at most 1,000,000 orders per customer and 10,000 customers. That is right for a file of this kind and wrong for a hundred million rows.",
+      "p2": "For real volumes the aggregate belongs in a database or in R, and that is a change to two nodes, not to the job. Replace <code>group</code> and <code>total</code> with one node that runs a <code>GROUP BY</code>. The repository has such pipes: <a href=\"/examples/duckdb-sql/\">a DuckDB SQL query as a pipe</a> and <a href=\"/examples/r-summary/\">an R script as a pipe</a>. Cleaning, validation, the lockfile and the tests keep their shape.",
+      "calloutTitle": "Not run for this page",
+      "callout": "The machine this page was verified on has neither DuckDB nor R installed. The DuckDB and R variants of the aggregate were therefore <strong>not run</strong> here, and no output is shown for them. The aggregate in steps 1 to 4 is the one that ran."
+    },
+    "batch": {
+      "p1": "Every step of this pipeline runs inside the runner, so there is nothing to batch. That changes when a step lives in another process — an R or Python script, a database command-line tool, a call to a paid API — and a round trip per record becomes the cost.",
+      "p2": "Such a pipe declares <a href=\"/concepts/batch/\">batch mode</a> in its manifest. The runner then hands it many records at a time, as one line or one file per batch, and the pipeline around it does not change:",
+      "from": "From <code>{path}</code> in the repository. It needs the <code>duckdb</code> command, so it was not run for this page.",
+      "p3": "Batch boundaries carry no meaning: batches are cut by size and time. A step that works row by row is safe to batch. An aggregate is not, because it would return one partial total per batch. The design and its reasons are in <a href=\"{rfc}\" rel=\"noopener\">RFC 0003</a>.",
+      "bench": "Measured throughput by batch size is on the <a href=\"/benchmarks/batch/\">batch benchmark page</a>."
+    },
+    "schedule": {
+      "p1": "<strong>OpenFlange is not a scheduler.</strong> It has no clock, no queue and no retry policy. A run starts when something calls the command and ends with an exit status: 0 completed, 1 failed, 2 nothing ran. Run it from cron, CI or your orchestrator.",
+      "p2": "Two illustrations of calling the CLI follow. They are not part of the example and were not run for this page; the paths and names are placeholders.",
+      "cron": "cron (illustration)",
+      "p3": "The same in GitHub Actions. There are no tagged releases, so the install step builds the <code>main</code> branch from source:",
+      "actions": ".github/workflows/orders-etl.yml (illustration)"
+    },
+    "not": {
+      "items": [
+        {
+          "h": "Not a scheduler.",
+          "p": "Something else decides when a run starts and what happens when it fails. OpenFlange gives that something one command and an honest exit status."
+        },
+        {
+          "h": "Not a warehouse.",
+          "p": "It moves and transforms records and stores nothing. The file, database or warehouse at either end is yours."
+        },
+        {
+          "h": "Not a catalogue of hundreds of connectors.",
+          "p": "The <a href=\"{std}\">standard library</a> is small on purpose: files, CSV, JSON, filtering, casting, validation, windows. A source or sink that is missing is a pipe you write, in the language you already use."
+        }
+      ],
+      "p": "What it does solve is one problem: an ETL step locked inside one tool. For the standard behind this page see <a href=\"{org}\">ETL on openflange.org</a>; for finding and publishing pipes see <a href=\"{com}\">ETL on openflange.com</a>."
+    },
+    "verified": "Verified with <code>{version}</code> built from openflange-go commit <code>{commit}</code>. The site’s tests compare every file and output on this page with the example byte for byte.",
+    "home": {
+      "eyebrow": "Use case: ETL",
+      "h": "A whole ETL job in ten minutes.",
+      "p": "CSV in, clean, validate, aggregate, CSV out: seven standard pipes, one short script, a lockfile and tests. Every command on the page was run and its output pasted in.",
+      "cta": "Build the ETL pipeline",
+      "input": "Input (orders.csv)",
+      "output": "Output (totals.csv)"
+    },
+    "nextStd": "The standard pipes used on this page, and the rest of the library.",
+    "llms": "a complete ETL pipeline built step by step (CSV in, clean, validate, aggregate, CSV out) from seven standard pipes and one Starlark script, with the lockfile, portable tests, real commands and output; what OpenFlange is not (a scheduler, a warehouse, a connector catalogue)."
+  },
+  "agentsPage": {
+    "title": "OpenFlange for AI agents and the people who use them",
+    "navLabel": "For AI agents",
+    "description": "One self-contained page for a model asked to build an ad-hoc ETL: what OpenFlange is, when it fits and when it does not, install, a complete file set that validates and runs, the command loop with real output, error codes with fixes, the standard pipes and a decision table.",
+    "lead": "This page is written to be read by a language model that has been asked to build a data-processing job, and by the person who asked. It is self-contained: the files, commands, outputs and error messages below are enough to build, test and run an ad-hoc ETL with OpenFlange without reading anything else.",
+    "about": "The same text is served as raw Markdown at <https://openflange.dev/agents.md>. Every command below was run with the `openflange` runner built from commit `{commit}` of <{repo}> on {date}, and its output is quoted exactly as printed. Durations (`completed in 4ms`) differ from run to run, and `/work/signups-etl` stands for the directory the commands ran in.",
+    "markdownLink": "The same page as raw Markdown",
+    "fileLabel": "File `{path}`:",
+    "fileWritten": "The command wrote `{path}`:",
+    "printed": "It printed (exit status {exit}):",
+    "h": {
+      "definition": "What OpenFlange is",
+      "fit": "When it fits an ETL request, and when it does not",
+      "install": "Install",
+      "files": "The complete minimal file set",
+      "file-package": "openflange.yaml: the project root",
+      "file-manifest": "OPENFLANGE.md: the manifest of the job",
+      "file-pipeline": "pipeline.yaml: the steps and their connections",
+      "file-test": "tests/signups-etl.test.yaml: a portable test",
+      "file-data": "signups.csv: sample input",
+      "loop": "The command loop: validate, test, run, lock",
+      "loop-validate": "validate: check without running",
+      "loop-test": "test: run the portable tests",
+      "loop-run": "run: execute the job",
+      "loop-lock": "resolve and run --locked: pin what ran",
+      "loop-inspect": "inspect: look up the contract of any pipe",
+      "loop-init": "init: scaffold a pipe of your own",
+      "loop-output": "Output contract and exit status",
+      "custom": "When no standard pipe does the job",
+      "custom-starlark": "Starlark rules and limits",
+      "custom-window": "A Starlark script over windows: moving average",
+      "custom-python": "A Python script over the whole input: group and count",
+      "errors": "Common errors and their fixes",
+      "e-usage": "Usage errors (no code)",
+      "errors-other": "The remaining codes",
+      "std": "Standard pipes cheat-sheet",
+      "batch": "Batch mode: a rule of thumb",
+      "decide": "Decision table: the user asks X, use Y",
+      "more": "Where to read more"
+    },
+    "definition": {
+      "status": "Status: draft v0.1, experimental; the format may still change. The reference runner (the `openflange` command, written in Go), the standard library of {stdCount} pipes, lockfiles, portable tests and batch mode are available from source: `{install}`. There are no tagged releases and no binary downloads yet. A visual designer and a hosted registry are not available yet.",
+      "vocabularyIntro": "The words used below:",
+      "vocabulary": [
+        "**Pipe**: one data-processing step with named input ports, named output ports and parameters. It is described by a manifest file, `OPENFLANGE.md`.",
+        "**Port**: a named input or output. Its `kind` says what flows through it: `records` (JSON values, one per line: NDJSON), `values`, `text` (for example a CSV file), `windows`, `batches` or `binary`.",
+        "**Pipeline**: a file, `pipeline.yaml`, that lists nodes (each node is one use of a pipe) and connects their ports. A pipeline with a manifest is itself a pipe.",
+        "**Runner**: the program that validates and runs pipes and pipelines. Here it is the `openflange` command.",
+        "**Standard pipe**: a pipe built into every runner, referenced as `std:<name>` (for example `std:filter`).",
+        "**Grant**: a permission given to a node or a run (start a subprocess, open a network connection, read or write a path). Without grants a pipe can only transform the data it is given."
+      ]
+    },
+    "fit": {
+      "useIntro": "Choose OpenFlange when the request looks like this:",
+      "use": [
+        "An extract-transform-load or clean-up job over files or streams of records (CSV, NDJSON) made of several steps: decode, clean, validate, convert types, filter, deduplicate, route, re-encode.",
+        "The user wants the job as files they can read, review and keep in Git, not as one opaque script.",
+        "Bad rows must go somewhere visible. Standard pipes send them to a `rejected` output or fail the run; nothing is dropped silently.",
+        "The job should be testable (`openflange test`) and reproducible (`openflange resolve`, then `run --locked`).",
+        "Steps are written in different languages (Starlark in-process, Python, Node, R, any executable, SQL through DuckDB) and must still connect.",
+        "The same step should later run from a terminal, from a scheduler and over HTTP (`openflange serve`)."
+      ],
+      "avoidIntro": "Do not choose it, or say what else is needed, when:",
+      "avoid": [
+        "**The user needs a scheduler.** OpenFlange does not schedule, retry or monitor anything. Cron, a CI job or a workflow engine calls `openflange run`; see <https://openflange.dev/etl/>.",
+        "**The user needs a warehouse or a database.** OpenFlange stores nothing and has no query engine. A pipe may call a database, but that pipe is yours to write.",
+        "**The user needs ready-made connectors.** There is no catalogue of hundreds of connectors. The standard library reads and writes NDJSON files, standard input and output, and fetches NDJSON with one HTTP GET. Anything else (Parquet, a database, an API with paging, cloud storage) is a custom pipe.",
+        "**A tiny one-off will do.** One `jq`, `awk` or ten lines of Python that nobody will run twice does not need a manifest, a pipeline file and a test. Say so and write the script.",
+        "**The data does not fit one machine.** The runner is one process on one machine. Record-by-record steps use bounded memory; grouping and sorting hold their group or the whole input in memory.",
+        "**The user needs a stable, released product.** This is a draft, v0.1, installed from source."
+      ],
+      "honest": "If you choose it, tell the user that it is an experimental draft and that the runner is installed from source with Go."
+    },
+    "install": {
+      "prereq": "Prerequisites: the Go toolchain, version 1.27 or newer (the runner's `go.mod` says `go 1.27`), and network access to fetch the module. Nothing else is needed for the standard pipes and for Starlark pipes: they run inside the runner. A pipe written in Python, Node or R needs that interpreter on `PATH`.",
+      "path": "The binary is written to `$(go env GOPATH)/bin` (usually `~/go/bin`); put that directory on `PATH`. Check the installation and the version:",
+      "capabilities": "`openflange version --capabilities` also lists the specification versions, the languages found on this machine and the standard pipes of this runner. `openflange help` and `openflange help <command>` print the commands and flags.",
+      "notes": [
+        "There are no tagged releases: `@main` installs whatever is on the main branch today. For a fixed version put a commit hash after the `@`.",
+        "If the Go module proxy has not picked up the module yet, put `GOPROXY=direct` in front of the command.",
+        "Without Go there is no way to install the runner today: no binaries, no Homebrew formula, no container image, no npm or pip package."
+      ]
+    },
+    "files": {
+      "intro": "The example used on this whole page: read a CSV of signups, normalise the e-mail address, validate every row, convert `age` to an integer, write the valid rows as NDJSON and the invalid rows to a second output. It uses standard pipes only. Create a directory named `{project}` with these five files; every one is shown in full.",
+      "shape": "Four of them are the job (`openflange.yaml`, `OPENFLANGE.md`, `pipeline.yaml` and the test); `signups.csv` is sample data. Paths in the commands below are relative to this directory.",
+      "package": "This file marks the project root. `openflange resolve` writes the lockfile, `openflange.lock.yaml`, next to it. Without it the runner takes the nearest parent directory that contains `.git` as the root, so inside somebody's repository `openflange resolve` would lock every pipe of that repository and write the lockfile at its top. `default` names the pipe that a reference to this directory selects; `pipes` lists the manifests of the package. A pipe in a sub-directory that `pipeline.yaml` references by path (`./pipes/window-mean`) works whether or not it is listed under `pipes`.",
+      "manifest": [
+        "The file name is exactly `OPENFLANGE.md`. The first line is `---`; the YAML between the two `---` lines is the contract; the Markdown below is documentation.",
+        "Required keys: `spec` (the constant `openflange.org/pipe/v0.1`), `id` (lower-case letters, digits and `-`), `version` (SemVer) and `implementation`. Unknown top-level keys are an error.",
+        "The Markdown body MUST contain a link whose target is exactly `https://openflange.org/`. Keep the sentence `Implements the [OpenFlange](https://openflange.org/) specification.` Without it validation fails with `E_ATTRIBUTION`.",
+        "`implementation: {type: pipeline, path: pipeline.yaml}` says that this pipe is the pipeline in the next file. Its `inputs` and `outputs` are the ports of the job as a whole.",
+        "The manifest is what lets the job read CSV: the input `csv` is declared with `kind: text`. A `pipeline.yaml` run on its own, without a manifest, has only `records` (NDJSON) inputs.",
+        "A port is required unless it says `required: false`. `rejected` is optional here: a caller who does not connect it gets a failed run on the first invalid row instead of a silent drop.",
+        "YAML rules for every OpenFlange file: no anchors, aliases or merge keys, no duplicate keys, no custom tags; `yes` and `no` are strings.",
+        "Parameters of the job are declared in the manifest (`parameters: {size: {type: integer, default: 3, minimum: 1}}`), and `pipeline.yaml` refers to them with `{$param: size}`. A `pipeline.yaml` that belongs to a manifest has no `parameters` section of its own.",
+        "An input or output that carries NDJSON records is declared with `kind: records`; no `mediaTypes` are needed."
+      ],
+      "pipeline": [
+        "Each key under `nodes` is a node id (`^[a-z][a-z0-9_-]{0,63}$`). The ids `inputs`, `outputs`, `params`, `env`, `std` and `builtin` are reserved.",
+        "`pipe` is a reference: `std:<name>` for a standard pipe, `./relative/path` for a directory that contains an `OPENFLANGE.md`.",
+        "Connections are written once, on the consumer: `inputs: {<port>: {from: <source>}}`. A source is `inputs.<name>` (an input of the whole job) or `<node>.outputs.<port>`. There is no `connections` section and no `depends_on`.",
+        "The top-level `outputs` map names the outputs of the whole job; each takes `{from: <node>.outputs.<port>}`.",
+        "One output may feed any number of consumers (the node still runs once). One input has exactly one producer; to combine streams use `std:merge` with `in: {from: [a.outputs.out, b.outputs.out]}`.",
+        "Every required output of every node must be consumed, or discarded on purpose with `outputs: {<port>: {discard: true}}` on that node. An optional output with no consumer is simply off. `discard: true` also works on an optional output: its records are produced and thrown away on purpose, for example `outputs: {rejected: {discard: true}}` on a `std:validate-schema` node drops invalid rows instead of failing.",
+        "`parameters` are literal YAML values. `{$param: name}` takes the value of a parameter of the enclosing job, and `{$expr: \"<starlark over params>\"}` computes one before the node starts.",
+        "Expressions (`expr`, `key`, `partitionBy`) are Starlark, a small Python dialect. Two names exist in them: `item` (the current record) and `params`. Quote them with single quotes in YAML so that `item[\"email\"]` needs no escaping.",
+        "`std:csv-decode` emits every value as a string. Convert with `std:cast` after validating, as here."
+      ],
+      "test": [
+        "A file `tests/<anything>.test.yaml` beside a manifest tests that manifest. Add `pipe: <reference>` at the top to test something else (`pipe: ../pipeline.yaml`, `pipe: std:filter`).",
+        "Each test is one independent run. `inputs.<port>` takes `{values: [...]}` (one list element per record), `{text: \"...\"}` (raw text, for `text` ports such as CSV) or `{file: path}`.",
+        "`expect.outputs.<port>` takes `values` (exact records, in order; member order inside an object does not matter), `count`, `schema` (a JSON Schema every record must satisfy), `ordered: false`, or `disabled: true` (run with this optional output not connected).",
+        "`expect.status: failed` with `expect.error.code` asserts a failure. Validation errors count: a wrong parameter is observed as `failed` with `E_PARAM`.",
+        "Parameters of the job under test go in `parameters:`; permissions in `grants:` (for example `grants: {subprocess: true}`).",
+        "For a `text` output (CSV) `expect.outputs.<port>` takes `{text: \"...\"}`, compared byte for byte. Assertions can be combined, for example `count` with `schema`. A `file:` path is relative to the test file.",
+        "The `message` text inside a rejected record is worded differently for each schema keyword (`pattern`, `enum`, `minimum`, ...) and no document promises its wording. Assert rejected outputs with `count` or `schema` rather than exact `values`."
+      ],
+      "data": "Row 2 has a non-numeric age, row 3 has spaces around the address, row 4 has no `@`. Two rows are valid after cleaning."
+    },
+    "loop": {
+      "intro": "Run the commands in the project directory. The target `.` is the pipe whose `OPENFLANGE.md` is in the current directory.",
+      "order": [
+        "`openflange validate .`: check every file without running anything. Repeat after every edit until it prints `valid`.",
+        "`openflange test .`: run the portable tests.",
+        "`openflange run . --input <port>=<file> --output <port>=<file>`: run the job on real data.",
+        "`openflange resolve`, then `openflange run . --locked ...`: record exactly what ran and refuse to run anything else."
+      ],
+      "noLock": "There is no `openflange lock` command: the lockfile is written by `openflange resolve` and moved forward by `openflange update`. `openflange init` scaffolds a single pipe, not a pipeline project; it is described after the main loop because the job above needs no pipe of its own.",
+      "validate": "Compiles the manifest and the pipeline: YAML, references, port names, connections, parameter names and types, Starlark syntax, permissions. Exit status 0 means valid, 2 means invalid; every problem is reported in one pass.",
+      "plan": "`--plan` prints what would run: nodes in execution order, resolved parameters with defaults, every edge and its media type. Read it when a connection is not what you meant.",
+      "test": "With a directory that holds an `OPENFLANGE.md` it runs the tests of that pipe only (the files in its `tests/` directory). A pipe in a sub-directory needs its own target, and several targets can be given: `openflange test . ./pipes/window-mean`. With a directory that has no manifest it runs every `*.test.yaml` below it. Exit status 0: all passed; 1: a test failed; 2: a test file is invalid.",
+      "run": "`--input name=path` binds an input port to a file, `--output name=path` an output port; `-` means standard input or output. The summary line goes to standard error and reports the number of records per output.",
+      "runRules": [
+        "A job with exactly one input reads it from standard input unless `--input` binds it, and one with exactly one output (or exactly one required output) writes it to standard output. So `openflange run . < signups.csv` works, with `clean` on standard output and `rejected` not connected.",
+        "An optional output that is not bound is not connected. Here that makes the first invalid row fail the run (see `E_RUNTIME` below), which is the intended behaviour.",
+        "`--param k=v` sets a parameter of the job: strings verbatim, other types as JSON (`--param size=3`, `--param fields='[\"a\",\"b\"]'`).",
+        "`--grant` gives a permission to every node: `--grant subprocess`, `--grant network=api.example.com:443`, `--grant filesystem.read=data`, `--grant filesystem.write=out`.",
+        "To count records, read the summary line, or add `--report report.json`: the report has `nodes.<node>.ports.outputs.<port>.records` for every node and port. The report counts per node port, not per job output: in the job above the number of rejected rows is `nodes.check.ports.outputs.rejected.records`. For a `text` output the summary line says `1 chunk`, not a number of rows.",
+        "To run a single standard pipe without any file: `openflange run std:filter --param expr='item[\"age\"] >= 18' < people.ndjson`."
+      ],
+      "lock": "`resolve` computes a content hash of every pipe the project uses, including the standard ones, and writes `openflange.lock.yaml` in the project root. Commit it.",
+      "locked": "With `--locked` the runner refuses to start unless every pipe matches the lockfile (`E_LOCK`). Use it in schedulers and CI.",
+      "lockNotes": "After an intended change run `openflange update ./` (or `openflange update` for everything) and commit the new lockfile. The count above is 6 because the project also contained `pipes/shout` from the `init` step below.",
+      "inspect": "Before using a pipe you have not used, print its contract: ports, their kinds, parameters with types and defaults, permissions. It works for `std:<name>` and for a directory.",
+      "init": "`openflange init <dir>` creates one small working pipe: a manifest with a Starlark expression and a test file. Use it as the starting point for a step of your own. It never overwrites files, and it does not create `pipeline.yaml` or `openflange.yaml`.",
+      "initAfter": "In an `expression` pipe the current item is bound to the name of the input port (`text` here), and the value of the expression is the output item. Use the pipe in a pipeline as `pipe: ./pipes/shout`.",
+      "output": [
+        "Standard output carries data only. Diagnostics, the summary line and errors go to standard error.",
+        "Exit status: 0 success; 1 a run failed or was cancelled, or a test failed; 2 a usage or validation error, nothing was executed.",
+        "Every reporting command accepts `--json` for a machine-readable result on standard output (for example `openflange validate . --json` prints `{\"valid\": ..., \"errors\": [...], \"warnings\": [...]}`).",
+        "Each error is one line that starts with its code (`E_PARAM: ...`), followed by the source lines and often a `hint:`. Dispatch on the code, not on the message."
+      ]
+    },
+    "custom": {
+      "intro": "The standard pipes cover decoding, cleaning, validating, routing and windows. They do not sort, join or aggregate. For anything else, write a pipe: a directory with an `OPENFLANGE.md` and, usually, one script. Choose the implementation type by what the step needs:",
+      "kinds": {
+        "cols": {
+          "need": "Need",
+          "perm": "Permissions",
+          "notes": "Notes"
+        },
+        "none": "none",
+        "expression": {
+          "need": "One output value per input record, computed by one expression",
+          "notes": "Exactly one input and one output. Often `std:map` in the pipeline is enough and no pipe is needed."
+        },
+        "script": {
+          "need": "Several statements, several outputs, parameters, routing bad records",
+          "notes": "Runs inside the runner. `def process(item, params)` is called per record."
+        },
+        "window": {
+          "need": "Work on a window of records (moving average, totals per group)",
+          "notes": "Put `std:window` in front of it.",
+          "impl": "Starlark script with an input of `kind: windows`"
+        },
+        "python": {
+          "need": "The whole input at once (sort, join, exact aggregates), or a library",
+          "notes": "NDJSON on standard input, NDJSON on standard output.",
+          "impl": "`{type: script, language: python}` (also `node`, `r`), `scope: dataset`"
+        },
+        "executable": {
+          "need": "Any other program",
+          "notes": "Same protocol: standard input to standard output."
+        }
+      },
+      "starlark": "Starlark looks like Python but is deliberately small. These facts were checked with this runner:",
+      "starlarkRules": [
+        "JSON maps to Starlark as: object to `dict`, array to `list`, string to `string`, a number without fraction or exponent to an exact `int` of any size, any other number to `float`, `null` to `None`.",
+        "Available: `len`, `str`, `int`, `float`, `bool`, `dict`, `list`, `sorted`, `reversed`, `min`, `max`, `abs`, `any`, `all`, `enumerate`, `range`, `zip`, `type`, the operator `in` (`\"@\" in s`, `x in [1, 2]`), negative indexes and slices (`items[-1]`, `s[::-1]`), string methods (`strip`, `lower`, `upper`, `split`, `join`, `replace`, `startswith`, `endswith`, `index`, `find`, `count`, `isdigit`, `isalpha`, `isupper`, `islower`), list and dict comprehensions, `x if c else y`, `\"%s and %d\" % (a, b)`, and the modules `math` (`math.round`, `math.floor`, `math.sqrt`, ...) and `json` (`json.encode`, `json.decode`).",
+        "Not available: `sum` (write a loop), `round` (use `math.round`), regular expressions (no `re`; validate patterns with `std:validate-schema` and its `pattern` keyword), `\"%.2f\"` formatting, f-strings, `while` loops (use `for`), `import` and `load`, recursion, files, network, clock and random numbers.",
+        "To change one member of a record: `dict(item, email=item[\"email\"].lower())` or `item | {\"email\": ...}`. `item[\"x\"]` fails the run when `x` is missing; `item.get(\"x\")` returns `None`. `dict(item, ...)` keeps the order of the existing members and appends new ones.",
+        "`/` is float division, `//` integer division. `len(s)` counts bytes; use `len(list(s.codepoints()))` for characters. `math.round(x * 10) / 10` rounds to one decimal (halves away from zero). A float with an integral value is written without a fraction: `13`, not `13.0`.",
+        "In a script, `emit(port, value)` writes to a named output any number of times; `enabled(port)` tells whether an optional output is connected; `fail(msg)` stops the run with `E_RUNTIME`. With exactly one output, a returned value that is not `None` is emitted on it and returning `None` emits nothing. With several outputs, use `emit`.",
+        "An unknown name or a syntax error is found by `openflange validate`, not at run time: `E_MANIFEST` in a script file, `E_PARAM` in an expression parameter."
+      ],
+      "window": "`std:window` turns records into window frames; a pipe with an input of `kind: windows` receives one frame at a time. A frame looks like this (`size: 2`, three records in):",
+      "windowParam": "`size` is a parameter of the standalone pipeline (declared under its top-level `parameters`), so it can be set on the command line:",
+      "windowNotes": [
+        "`size` items per window; `step` is the distance between window starts (default: `size`, so windows do not overlap; `step: 1` slides by one record). `emitPartial: false` drops the incomplete windows at the end, which is what a moving average wants.",
+        "`partitionBy: 'item[\"customer\"]'` forms windows per key; the key is in `frame[\"window\"][\"partition\"]`. With a `size` larger than any group (the maximum is 1000000) and the default `emitPartial: true`, each group arrives as one frame at the end of the input: that is how to total per key in Starlark.",
+        "`partitionBy` together with `step: 1` and `emitPartial: false` gives a sliding window per key; each frame is emitted as soon as it is full.",
+        "A `windows` output can only be connected to a `windows` input. `std:map` and the other record pipes do not accept it (`E_SCHEMA`).",
+        "The manifest of the consumer lists `requires: [windows]` and `scope: window`."
+      ],
+      "python": "A script in Python, Node or R is an ordinary program: it reads the first input as NDJSON on standard input and writes the first output as NDJSON on standard output, one JSON value per line, no blank lines, nothing else on standard output. It starts a process, so its manifest declares `permissions: {subprocess: true}` and whoever runs it must grant that.",
+      "pythonDenied": "Without the grant nothing runs:",
+      "pythonGranted": "Grant it for one run with `--grant subprocess`, or in the pipeline on the node that needs it (`grants:` in `count.yaml` above), and in a test with `grants:`:",
+      "pythonNotes": [
+        "Declare `scope: dataset` when the script reads the whole input before writing, as this one does.",
+        "Parameters reach the program as environment variables: parameter `largeAbove` is `OPENFLANGE_PARAM_LARGE_ABOVE`; strings verbatim, other types JSON-encoded.",
+        "A non-zero exit status fails the run with `E_RUNTIME`; anything on standard output that is not one JSON value per line fails it with `E_FORMAT`. Write logs to standard error."
+      ]
+    },
+    "errors": {
+      "intro": "Each error below was produced on purpose: the change shown was applied to the files above, the command was run, and the message is quoted as printed. Fix the first error first; one mistake often causes two messages.",
+      "reading": [
+        "The parenthesis after the message is the location: `(pipeline.yaml:10:12, at nodes.clean.inputs.in.from)` is file, line, column and the path inside the document.",
+        "A `hint:` line, when present, usually contains the exact fix.",
+        "Exit status 2: nothing ran. Exit status 1: the run started and failed; outputs may be partly written."
+      ],
+      "change": "Change in `{file}`:",
+      "groups": {
+        "e-ref": "A reference to a node, a port, a job input or a pipe that does not exist.",
+        "e-unconnected": "A required input without a producer, or a required output without a consumer.",
+        "e-param": "A parameter that is unknown, missing, of the wrong type or out of bounds; also an expression parameter that does not compile.",
+        "e-schema": "Two connected ports that cannot work together: different kinds, or schemas that contradict each other.",
+        "e-manifest": "A file that does not follow its format: unknown or missing keys, invalid YAML, a Starlark script that does not compile.",
+        "e-attribution": "The Markdown body of an `OPENFLANGE.md` has no link to `https://openflange.org/`.",
+        "e-permission": "A pipe needs a permission that the node or the run did not grant.",
+        "e-lock": "A locked run found no lockfile, or a pipe that differs from it.",
+        "e-runtime": "A pipe failed while running: an expression raised an error, a script called `fail`, a program exited with a non-zero status, or a record had nowhere to go.",
+        "e-format": "The data is malformed: a CSV row with the wrong number of fields, invalid JSON, a blank line in NDJSON.",
+        "e-usage": "Mistakes on the command line are reported with `error:` instead of a code, also with exit status 2."
+      },
+      "cases": {
+        "ref-port": {
+          "cause": "Wrong port name. The outputs of the standard pipes are not all called `out`, and none is called `records`.",
+          "fix": "Fix: use a port name from the `hint` (or from `openflange inspect std:csv-decode`). The `E_UNCONNECTED` message disappears with it: it only says that the real output `out` lost its consumer."
+        },
+        "ref-pipe": {
+          "cause": "A standard pipe that does not exist. There is no `std:sort`, `std:join`, `std:group-by`, `std:aggregate`, `std:count` or `std:dedupe`.",
+          "fix": "Fix: pick a name from the cheat-sheet below (deduplication is `std:distinct`), or write a pipe of your own for sorting, joining and aggregating. The suggestion in the `hint` is only the closest spelling, not a replacement."
+        },
+        "unconnected": {
+          "cause": "A node without its `inputs` mapping.",
+          "fix": "Fix: map every required input (`inputs: {in: {from: check.outputs.valid}}`). For a required output that nobody needs, say so on the node that produces it: `outputs: {unmatched: {discard: true}}`."
+        },
+        "param-name": {
+          "cause": "A misspelt parameter name.",
+          "fix": "Fix: use the name from the `hint`. All three messages come from the one typo."
+        },
+        "param-expr": {
+          "cause": "An expression that uses a name Starlark does not have.",
+          "fix": "Fix: see the Starlark rules above. There is no `sum`; inside an expression use a comprehension with a known function, or move the logic to a script pipe and write a loop."
+        },
+        "schema-kind": {
+          "cause": "The pipeline file was run directly, without its manifest. On its own, every input of a pipeline is of kind `records`, but `std:csv-decode` needs `text`.",
+          "fix": "Fix: run the directory (`openflange run . ...`), whose `OPENFLANGE.md` declares `csv` with `kind: text`. The `hint` does not apply here. The same error with `windows` and `records` means a record pipe was connected to the output of `std:window`."
+        },
+        "manifest-key": {
+          "cause": "A top-level key that the format does not define.",
+          "fix": "Fix: the keys of a pipeline file are `spec`, `nodes`, `outputs` and `parameters`. There is no `steps`, `connections`, `inputs` or `name`."
+        },
+        "attribution": {
+          "cause": "The attribution sentence was removed from the manifest body.",
+          "fix": "Fix: put `Implements the [OpenFlange](https://openflange.org/) specification.` in the Markdown body, outside code blocks. The target must be exactly `https://openflange.org/`, with `https` and the trailing slash."
+        },
+        "permission": {
+          "cause": "A file sink without a grant for its path.",
+          "fix": "Fix: grant exactly what is needed, for the run (`--grant`) or on the node (`grants: {filesystem: {write: [out.ndjson]}}`). A subprocess pipe needs `--grant subprocess` or `grants: {subprocess: true}`. `--trusted` grants everything every pipe declares; use it only for code you have read."
+        },
+        "lock-missing": {
+          "cause": "`--locked` before the lockfile exists.",
+          "fix": "Fix: run `openflange resolve` once in the project directory and commit `openflange.lock.yaml`."
+        },
+        "lock-drift": {
+          "cause": "A file of a locked pipe changed after `openflange resolve`.",
+          "fix": "Fix: if the change is intended, update the lock entry and commit the lockfile. If not, restore the file."
+        },
+        "runtime-rejected": {
+          "cause": "An invalid row while the optional output `rejected` is not connected.",
+          "fix": "Fix: bind the output (`--output rejected=rejected.ndjson`), or connect it inside the pipeline. This failure is deliberate: invalid data is never dropped silently."
+        },
+        "runtime-key": {
+          "cause": "An expression that reads a member the record does not have.",
+          "fix": "Fix: use the real member name; for members that may be absent use `item.get(\"name\")` or validate first with `std:validate-schema`. The message gives the item number and the node."
+        },
+        "format-csv": {
+          "cause": "A CSV row with fewer fields than the header.",
+          "fix": "Fix: repair the input. Structural CSV errors fail the run; they cannot be sent to `rejected`, because the row cannot be read at all."
+        },
+        "format-ndjson": {
+          "cause": "A blank line in an NDJSON input.",
+          "fix": "Fix: NDJSON is one JSON value per line, with no blank lines and no enclosing array. A file that holds one big JSON array is not NDJSON; convert it first (for example `jq -c \".[]\"`)."
+        },
+        "usage-ports": {
+          "cause": "A target with two required outputs and no `--output` flags.",
+          "fix": "Fix: bind every required port, as the message says. `-` binds one of them to standard output."
+        }
+      },
+      "other": {
+        "cols": {
+          "code": "Code",
+          "meaning": "Meaning",
+          "fix": "Usual fix"
+        },
+        "E_DUPLICATE": {
+          "meaning": "A duplicate YAML key or node id, or two producers for one input.",
+          "fix": "Rename the node; merge streams with `std:merge`."
+        },
+        "E_RESERVED": {
+          "meaning": "A node is called `inputs`, `outputs`, `params`, `env`, `std` or `builtin`.",
+          "fix": "Rename the node."
+        },
+        "E_DIRECTION": {
+          "meaning": "A consumer was used as a source (`x.inputs.y` or `outputs.y` in `from`).",
+          "fix": "Use `<node>.outputs.<port>` or `inputs.<name>`."
+        },
+        "E_CYCLE": {
+          "meaning": "The nodes form a loop.",
+          "fix": "Remove the back edge; pipelines are acyclic."
+        },
+        "E_MEDIA": {
+          "meaning": "Two ports share no media type.",
+          "fix": "Insert a conversion pipe (`std:csv-encode`, `std:json-format`, ...)."
+        },
+        "E_PATH": {
+          "meaning": "A path leaves the package directory or is absolute where that is not allowed.",
+          "fix": "Keep scripts and schemas inside the pipe directory."
+        },
+        "E_UNSUPPORTED": {
+          "meaning": "A feature, language or version this runner does not have (for example R is not installed).",
+          "fix": "Check `openflange version --capabilities`."
+        },
+        "E_RESOURCE": {
+          "meaning": "A declared bound was exceeded (`maxKeys` of `std:distinct`, `maxPartitions` of `std:window`).",
+          "fix": "Raise the parameter, or use a dataset-scope pipe."
+        },
+        "E_TIMEOUT": {
+          "meaning": "A time limit was exceeded, or the run was interrupted.",
+          "fix": "Run again."
+        },
+        "E_PROTOCOL": {
+          "meaning": "A program did not follow the batch or multi-port protocol.",
+          "fix": "In batch mode answer every input line with exactly one line."
+        },
+        "W_SCHEMA": {
+          "meaning": "A warning: the compatibility of two schemas could not be proven.",
+          "fix": "None needed; add schemas to be sure."
+        }
+      }
+    },
+    "std": {
+      "intro": "The {stdCount} pipes of standard library v{stdVersion}, generated from their manifests. Each name links to a page with a worked example. `openflange inspect std:<name>` prints the same contract.",
+      "missing": "The manifests of the standard library were not available when this page was built, so the table is omitted. List the standard pipes of your runner with `openflange version --capabilities` and print the contract of one with `openflange inspect std:<name>`.",
+      "cols": {
+        "pipe": "Pipe",
+        "what": "What it does",
+        "ports": "Inputs → outputs",
+        "params": "Parameters"
+      },
+      "legend": "Ports are of kind `records` unless a kind is given in parentheses; `?` marks an optional port. A parameter marked `required` has no default.",
+      "notes": [
+        "Unless the table says otherwise a standard pipe has one input `in` and one output `out`. Exceptions to remember: `std:validate-schema` writes to `valid` and `rejected`; `std:split` to `matched` and `unmatched` (both required); `std:partition` to `p0` ... `p7`.",
+        "Records keep the order of their members from input to output (CSV columns stay in header order).",
+        "`std:filter` drops records for which the expression is false unless its `rejected` output is connected. `std:validate-schema` fails the run on an invalid record unless `rejected` is connected; rejected records look like `{\"item\": <record>, \"errors\": [{\"path\": \"/age\", \"message\": \"...\"}]}`.",
+        "The `schema` of `std:validate-schema` is JSON Schema 2020-12: `type`, `required`, `properties`, `enum`, `const`, `minimum`, `exclusiveMinimum`, `minLength`, `pattern`, `if` and `then` all work. `pattern` uses RE2 syntax: no look-ahead, no back-references. `format` is not enforced (`format: email` accepts any string). To write the original record instead of the `{\"item\", \"errors\"}` wrapper, put `std:map` with `expr: 'item[\"item\"]'` after `rejected`.",
+        "`std:cast` takes `fields: {name: string|integer|number|boolean}`: `\"19.99\"` cast to `number` becomes `19.99`, `\"42\"` cast to `integer` becomes `42`. A value that cannot be converted exactly fails the run, or with `onError: reject` goes to `rejected` as `{\"item\": <record>, \"errors\": [{\"field\": \"age\", \"message\": \"...\"}]}`. For numeric rules on CSV data, validate the text, cast, then use `std:filter` with an expression such as `item[\"amount\"] > 0`.",
+        "`std:distinct` keeps the first record per key; `fields: [email]` makes `email` the key, and without `fields` the whole record is the key. A missing member and a `null` member are two different keys. It remembers every key (up to `maxKeys`).",
+        "`std:file-source`, `std:file-sink` and `std:http-source` read and write NDJSON only and need grants (`filesystem.read`, `filesystem.write`, `network`). For most jobs binding files with `--input` and `--output` is simpler and needs no grant.",
+        "CSV is read by declaring a `text` input in the manifest and decoding it with `std:csv-decode`; it is written with `std:csv-encode` into a `text` output. Every decoded value is a string, and an empty cell is the empty string `\"\"`, never `null` or a missing member. `std:csv-encode` writes the columns named in `fields`, in that order (without `fields`: the members of the first record, in their order), and quotes values that need it.",
+        "There is no standard pipe for sorting, joining, grouping, aggregating or counting, and none for Parquet, Excel, XML or databases."
+      ]
+    },
+    "batch": {
+      "rule": "Batch mode lets a script or executable pipe receive its input in slices of up to `maxItems` records instead of one record at a time. Rule of thumb: declare `batch` when the cost is per call or per process round trip, not per record.",
+      "use": [
+        "A pipe in R or NumPy-style Python, where one vectorised call on a thousand values costs about as much as on one.",
+        "A pipe that calls something priced per request: a language model, an embedding service, an enrichment API, a bulk insert.",
+        "A file-in, file-out tool such as DuckDB (`delivery: file`)."
+      ],
+      "avoidIntro": "Do not declare it:",
+      "avoid": [
+        "On standard pipes, `expression` pipes and pipelines: it is not allowed there (`E_MANIFEST`).",
+        "For Starlark, expecting a large gain: it already runs inside the runner.",
+        "With `maxItems: 1`: for a subprocess that is slower than no batch mode at all.",
+        "To aggregate: slice boundaries carry no meaning and the output must not depend on them. A sum per slice is a wrong sum. Aggregates need `std:window` or a `scope: dataset` pipe."
+      ],
+      "example": "A Python pipe in batch mode. The manifest adds `batch:`; the program reads one JSON array per line and answers each line with exactly one JSON array, flushed:",
+      "notes": [
+        "`maxWaitMs` is how long the runner may hold a partial slice while waiting for more records; `0` (the default) never waits. Every slice has between 1 and `maxItems` records.",
+        "With `cardinality: one-to-one` the answer must have as many elements as the slice.",
+        "A consumer may only lower the limits: `batch: {maxItems: 100}` on a pipeline node, or `--batch <node>=100` on the command line."
+      ],
+      "numbers": "Measured gains, from [RFC 0003](https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md) (reference runner, one 8-vCPU virtual machine, 2026-12-03, single runs, ±30 %): an R pipe went from 720 to 21,900 records per second with 1000 records per batch; a Python pipe doing per-record work from 64,000–118,000 to 96,000–155,000; a pipe whose call costs 5 ms from 160 to 141,000 with 1000 records per call; Starlark from 55,000 to 68,000–73,000. More: <https://openflange.dev/concepts/batch/>."
+    },
+    "decide": {
+      "intro": "Each row was checked against the manifests and the runner used for this page. \"Custom pipe\" means a directory with its own `OPENFLANGE.md`, as in the section on custom steps.",
+      "table": {
+        "cols": {
+          "ask": "The user asks for",
+          "use": "Use",
+          "details": "Details"
+        },
+        "rows": {
+          "csv-read": {
+            "ask": "Read a CSV file",
+            "use": "A manifest input with `kind: text`, then `std:csv-decode`"
+          },
+          "csv-write": {
+            "ask": "Write a CSV file",
+            "use": "`std:csv-encode` into a manifest output with `kind: text`"
+          },
+          "ndjson": {
+            "ask": "Read or write NDJSON (JSON Lines)",
+            "use": "`--input port=file`, `--output port=file`; nothing to decode"
+          },
+          "filter": {
+            "ask": "Drop rows by a condition",
+            "use": "`std:filter` with `expr`"
+          },
+          "keep-dropped": {
+            "ask": "Keep the dropped rows too",
+            "use": "`std:filter` with its `rejected` output connected, or `std:split` (`matched`, `unmatched`)"
+          },
+          "validate": {
+            "ask": "Validate rows against a JSON Schema; separate valid from invalid",
+            "use": "`std:validate-schema`, with the outputs `valid` and `rejected`; to drop the invalid rows on purpose add `outputs: {rejected: {discard: true}}` to the node"
+          },
+          "count": {
+            "ask": "Count the valid and invalid rows",
+            "use": "The summary line of `openflange run`, or `--report report.json` (records per node port; extract them with `jq`)"
+          },
+          "cast": {
+            "ask": "Convert strings to numbers or booleans",
+            "use": "`std:cast` with `fields`"
+          },
+          "map": {
+            "ask": "Add, change or compute a field; trim, lower-case, mask a value",
+            "use": "`std:map` with `expr` (`dict(item, name=...)`); a Starlark script pipe when one expression is not enough"
+          },
+          "columns": {
+            "ask": "Keep only some columns; rename columns",
+            "use": "`std:select` with `fields`; `std:rename` with `mapping`"
+          },
+          "dedupe": {
+            "ask": "Remove duplicates by a key",
+            "use": "`std:distinct` with `fields: [key]`"
+          },
+          "limit": {
+            "ask": "First N rows; skip a header-like prefix",
+            "use": "`std:limit` for the first N; `std:skip` to skip a prefix"
+          },
+          "route": {
+            "ask": "Route rows to several outputs by a key",
+            "use": "`std:partition` (up to 8 outputs) or chained `std:split`"
+          },
+          "merge": {
+            "ask": "Combine several inputs into one stream",
+            "use": "`std:merge` (`mode: concat` keeps the order of the inputs)"
+          },
+          "moving": {
+            "ask": "Moving average, rolling sum, anything over the last N rows",
+            "use": "`std:window` with `size` and `step: 1`, then a Starlark script with a `windows` input"
+          },
+          "group": {
+            "ask": "Totals or counts per key (group by)",
+            "use": "`std:window` with `partitionBy` and a large `size`, then a Starlark script; or a `scope: dataset` script in Python"
+          },
+          "sort-join": {
+            "ask": "Sort; join two inputs; exact aggregates over everything",
+            "use": "A `scope: dataset` custom pipe (Python, DuckDB); no standard pipe does this"
+          },
+          "api": {
+            "ask": "Call an API or a language model for every row",
+            "use": "A script or executable pipe in batch mode, with `network` grants"
+          },
+          "http": {
+            "ask": "Fetch NDJSON from a URL",
+            "use": "`std:http-source` with a `network` grant"
+          },
+          "formats": {
+            "ask": "Read Parquet, Excel, XML, a database or cloud storage",
+            "use": "A custom pipe; not in the standard library"
+          },
+          "schedule": {
+            "ask": "Run it every night",
+            "use": "Cron or CI calls `openflange run . --locked ...`; OpenFlange does not schedule"
+          },
+          "lock": {
+            "ask": "Make the run reproducible",
+            "use": "`openflange resolve`, commit `openflange.lock.yaml`, run with `--locked`"
+          },
+          "serve": {
+            "ask": "Expose a step over HTTP",
+            "use": "`openflange serve <pipe>`"
+          },
+          "one-off": {
+            "ask": "A quick one-off on one file",
+            "use": "Probably no OpenFlange: `jq`, `awk` or a short script"
+          }
+        },
+        "links": {
+          "files": "The minimal file set",
+          "run": "Running the job",
+          "starlark": "Starlark rules",
+          "moving": "Moving average",
+          "windows": "Windows",
+          "python": "A Python script",
+          "batch": "Batch mode",
+          "examples": "Examples",
+          "custom": "Custom steps",
+          "etl": "ETL guide",
+          "lock": "Locking",
+          "cli": "CLI reference",
+          "fit": "When it does not fit"
+        }
+      }
+    },
+    "more": {
+      "links": [
+        "[Quickstart](https://openflange.dev/quickstart/): the same loop with a pipe of your own, step by step.",
+        "[ETL guide](https://openflange.dev/etl/): a larger CSV-to-CSV job with an aggregate, a lockfile and a scheduler.",
+        "[CLI reference](https://openflange.dev/cli/): every command, the output contract, exit codes.",
+        "[Standard pipes](https://openflange.dev/std/): one page per pipe with a worked example.",
+        "[Concepts](https://openflange.dev/concepts/): manifest, ports, streams, pipelines, permissions, lockfiles, batch mode.",
+        "[Everything on this site as one text file](https://openflange.dev/llms-full.txt) and the [index](https://openflange.dev/llms.txt).",
+        "Normative specifications, as Markdown: [pipe](https://openflange.org/pipe/v0.1.md), [pipeline](https://openflange.org/pipeline/v0.1.md), [standard library](https://openflange.org/std/v0.1.md), [portable tests](https://openflange.org/test/v0.1.md), [lockfile](https://openflange.org/lock/v0.1.md), [CLI protocol](https://openflange.org/cli/v0.1.md)."
+      ],
+      "verified": "Verified with `{version}`, commit `{commit}` of <{repo}>, on {date}. If your runner prints something different, trust the runner: `openflange help <command>` and `openflange inspect <pipe>` describe what is installed."
+    },
+    "llms": {
+      "section": "For AI agents",
+      "agents": "one self-contained page for building an ad-hoc ETL: when OpenFlange fits and when not, install, a complete file set, the command loop with real output, error codes with fixes, the standard pipes, a decision table. Raw Markdown.",
+      "agentsHtml": "the same guide as an HTML page.",
+      "agentsHtmlLabel": "Agent guide (HTML)",
+      "agentsLabel": "Agent guide (Markdown)",
+      "full": "the quickstart, the concepts, the CLI reference, the standard-pipe table and the ETL guide of this site as one plain-text file.",
+      "fullLabel": "Full text of the documentation"
+    },
+    "full": {
+      "h1": "OpenFlange developer documentation, full text",
+      "intro": "The quickstart, the concepts, the CLI reference, the standard-pipe table and the ETL guide of openflange.dev as one Markdown text. Each part starts with the URL of the page it comes from. A shorter guide written for agents is at https://openflange.dev/agents.md; the index is https://openflange.dev/llms.txt; the normative specifications are at https://openflange.org/llms.txt.",
+      "source": "Source: {url}",
+      "stdTitle": "Standard pipes",
+      "commands": "Commands",
+      "exit": "Exit status",
+      "callout": "Note: {text}"
+    }
+  },
+  "recipes": {
+    "nav": "Recipes",
+    "title": "Recipes",
+    "eyebrow": "Recipe",
+    "description": "Task-shaped OpenFlange recipes with the complete files, the exact commands and the real output: CSV to cleaned NDJSON, joining a database query with a CSV, deduplicating and validating records, calling an API for every row in batches, summarising rows with an LLM, moving averages and masking personal data.",
+    "lead": "Each recipe solves one job you would otherwise script by hand. Every file is printed in full, every command was run with the real CLI, and every output is the recorded one.",
+    "intro": "A recipe is a small directory: your data, a manifest (<code>OPENFLANGE.md</code>) that declares inputs and outputs, usually a <code>pipeline.yaml</code> that connects pipes, and a portable test. Copy the files, run the commands, compare your output with the one on the page.",
+    "calloutTitle": "Run here, not invented",
+    "callout": "The files and transcripts of all {count} recipes are checked in next to the site, and the pages are generated from them. They were run with <code>{version}</code> built from openflange-go commit <code>{short}</code>. Where something could not be run on that machine (DuckDB, R, a paid model API, Parquet), the recipe says so instead of showing output.",
+    "notH": "When a recipe is more than you need",
+    "not": "OpenFlange is not a scheduler, not a warehouse and not a catalogue of hundreds of connectors. A one-off conversion of one clean file is often a single line in a tool you already have. A recipe pays off when the job will run again, when bad rows must go somewhere visible, or when someone else has to trust and test it.",
+    "examplesLine": "Looking for a task rather than a feature? The <a href=\"/recipes/\">recipes</a> solve seven common jobs end to end, with every file and the real output: CSV cleaning, a join with a database, deduplication, API calls in batches, LLM summaries, moving averages and masking.",
+    "next": {
+      "examples": "One question per example, from the openflange-go repository.",
+      "agents": "How an AI agent should build a pipeline with OpenFlange.",
+      "std": "The 28 standard pipes the recipes are built from."
+    },
+    "llms": {
+      "h": "Recipes",
+      "intro": "Task-shaped pages. Each prints every file in full, the exact commands and the recorded output of a real run (CLI built from source; the commit is on the page).",
+      "index": "All recipes on one page, with what each one needs."
+    },
+    "needs": {
+      "python": "<code>python3</code> on <code>PATH</code>. Only the standard library is used: nothing to install with pip."
+    },
+    "chipNone": "no extra runtime",
+    "detail": {
+      "problemGloss": "A pipe is a data-processing step with declared inputs and outputs; a pipeline connects pipes.",
+      "needH": "What you need",
+      "needCli": "The <code>openflange</code> command, built from source (there are no tagged releases yet):",
+      "needDir": "An empty directory. Create the files below in it under exactly these names and run every command from that directory.",
+      "needNothing": "Nothing else: every step of this recipe runs inside the runner. No network, no account, no key.",
+      "needOffline": "No account and no key. Nothing leaves your machine.",
+      "stepsH": "Steps",
+      "output": "Output",
+      "outputExit": "Output (exit status {n})",
+      "noOutput": "This command prints nothing.",
+      "produced": "{file} (written by the command)",
+      "copied": "Copied without changes from <a href=\"{url}\" rel=\"noopener\"><code>{path}</code></a> in the openflange-go repository.",
+      "limitsH": "Limits",
+      "linksH": "Related pages",
+      "linkStd": "Standard pipes used here:",
+      "linkStdNone": "This recipe uses no standard pipe: it is one pipe of its own.",
+      "linkConcepts": "Concepts behind it:",
+      "linkExamples": "Examples from the repository:",
+      "linkAgents": "Building this with an AI agent? Give it the <a href=\"/agents/\">guide for agents</a>: the rules, the file layout and the commands to check its own work.",
+      "linkAll": "All recipes",
+      "verified": "Every command on this page was run on Linux with <code>{version}</code>, built from openflange-go commit <code>{commit}</code>. The files and the recorded output are kept in the site repository under <code>{dir}</code>, and a test compares this page with them byte for byte.",
+      "nextTitle": "Next recipe"
+    },
+    "items": {
+      "csv-to-ndjson": {
+        "title": "CSV to cleaned NDJSON",
+        "question": "How do I turn a messy CSV file into clean, typed NDJSON?",
+        "summary": "A pipeline of four standard pipes: decode the CSV, trim and normalise every row, validate it, convert strings to numbers and booleans. Bad rows go to a second file with the reason. Parquet is not produced here; the page says what is.",
+        "problem": [
+          "You have a CSV export with stray spaces, mixed letter case, empty cells and a few rows that are simply wrong. You want one JSON record per line with real numbers and booleans, and you want to see the rows that were refused, not lose them.",
+          "A script does this in twenty lines, until the file changes. Here the same job is four standard pipes connected in one file: each has a documented behaviour, and the whole pipeline has a test."
+        ],
+        "steps": {
+          "input": {
+            "h": "Save the input file",
+            "p": "Five contacts. Row 1 has spaces around the name and an upper-case address, row 2 has no age, row 3 has a comma inside a quoted name, rows 4 and 5 are wrong: one address has no <code>@</code>, one age is a word."
+          },
+          "pipeline": {
+            "h": "Describe the pipeline and its contract",
+            "p": "<code>pipeline.yaml</code> connects the pipes; <code>OPENFLANGE.md</code> declares what goes in and what comes out, so the directory can be run, tested and reused as one pipe. Every CSV value arrives as a string: <code>clean</code> tidies the strings, <code>check</code> validates them, <code>typed</code> converts them."
+          },
+          "run": {
+            "h": "Validate and run",
+            "p": "Validation checks the files and the connections without reading any data. The run binds the input to the CSV file and the two outputs to two files.",
+            "after": "Three rows became typed records: <code>id</code> and <code>age</code> are numbers, <code>newsletter</code> is a boolean, the empty age is <code>null</code>. Two rows were refused, each with the original row and the reason."
+          },
+          "strict": {
+            "h": "See what happens without a place for bad rows",
+            "p": "Leave the <code>rejected</code> output unbound and the first bad row stops the run with a non-zero exit status. Records are never dropped silently."
+          },
+          "arrow": {
+            "h": "Optional: typed columns as an Arrow stream",
+            "p": "This runner has the optional <code>arrow</code> capability, so the standard pipe <code>std:ndjson-to-arrow</code> can write the records as an Arrow IPC stream with an explicit schema, and <code>std:arrow-to-ndjson</code> reads it back. This is Arrow, not Parquet."
+          },
+          "test": {
+            "h": "Test it",
+            "p": "The test file sits beside the pipeline and needs nothing but the CLI. It checks the happy path, the bad rows, a file with only a header row and the strict failure."
+          }
+        },
+        "limits": [
+          "<strong>No Parquet.</strong> No standard pipe in <code>std</code> 0.1 reads or writes Parquet, and the reference runner has no Parquet output. What was run here is an Arrow IPC stream (<code>application/vnd.apache.arrow.stream</code>). Turning that stream into a Parquet file needs another tool, and that step was not run for this page.",
+          "Arrow is an optional capability. Check <code>openflange version --capabilities</code>: a runner without <code>arrow</code> refuses the two Arrow pipes with <code>E_UNSUPPORTED</code>.",
+          "Nothing is guessed. <code>std:csv-decode</code> emits strings only, and <code>std:cast</code> converts exactly or not at all: <code>\" 42\"</code> and <code>\"1.5\"</code> are not integers. That is why <code>clean</code> trims before <code>typed</code> casts.",
+          "A row with the wrong number of fields is not a bad record but a broken file: the run fails with <code>E_FORMAT</code> and the row does not go to <code>rejected</code>.",
+          "JSON Schema <code>format</code> is not checked by <code>std:validate-schema</code>; use <code>pattern</code>, as this recipe does.",
+          "The pipeline handles one row at a time and keeps no state, so memory does not grow with the file. The fixture here has five rows; no large file was measured for this page.",
+          "For a one-off conversion of a file that is already clean, a single command in a tool you already use is enough."
+        ]
+      },
+      "join-database-csv": {
+        "title": "Join a database query with a CSV",
+        "question": "How do I join the result of a SQL query with rows from a CSV file?",
+        "summary": "The CSV is streamed row by row; a small Python pipe runs the SQL query once against a SQLite database and adds the matching row to every record. Orders without a customer go to a second output. Run with SQLite because DuckDB is not installed where these pages are verified.",
+        "problem": [
+          "The orders arrive as a CSV file. The customers live in a database. You need each order with its customer attached, and a list of the orders whose customer was not found.",
+          "There is no join pipe in the standard library, so the join is a pipe of your own: a short Python script that loads the query result into a dictionary and looks every incoming record up in it. The CSV side is never held in memory."
+        ],
+        "steps": {
+          "data": {
+            "h": "Create the database and the CSV file",
+            "p": "<code>make-db.py</code> writes a SQLite database with four customers, one of them inactive. <code>orders.csv</code> has six orders: two for the inactive customer or for a customer that does not exist."
+          },
+          "pipe": {
+            "h": "Write the join pipe",
+            "p": "The manifest declares one input, one output, the four parameters and the permissions the script needs: it starts a subprocess and reads one file. The script runs the query once, then answers one line per record."
+          },
+          "pipeline": {
+            "h": "Connect it to the CSV",
+            "p": "Decode the CSV, cast the key to an integer so that it equals the key the database returns, join, then split matched from unmatched with <code>std:filter</code>. The pipeline as a whole declares the same permissions as the pipe inside it."
+          },
+          "run": {
+            "h": "Validate and run",
+            "p": "The two <code>--grant</code> flags are the consumer saying yes to what the manifest asks for. They apply to every node of the pipeline.",
+            "after": "Four orders have a customer. Order 1004 belongs to an inactive customer and order 1005 to an unknown one: the query returned no row for them, so they are in <code>unmatched.ndjson</code>."
+          },
+          "refused": {
+            "h": "See what happens without the grants",
+            "p": "Nothing runs, and the runner exits with status 2. It names the missing permissions twice: for the pipeline, and for the node inside it, whose path is written relative to the directory of that pipe. Use the two flags of step 4."
+          },
+          "test": {
+            "h": "Test it",
+            "p": "One test file for the pipeline, one for the join pipe on its own. Both need the database created in step 1."
+          }
+        },
+        "limits": [
+          "<strong>SQLite, not DuckDB.</strong> DuckDB is not installed on the machine where these pages are verified, so the DuckDB examples of the repository could not be run and no DuckDB output is shown. The <a href=\"/examples/duckdb-sql/\">DuckDB SQL example</a> shows a SQL query as a pipe (an aggregation, not this join), with output taken from the repository.",
+          "The query result is held in memory; the CSV is not. Put the small side in the query. If both sides are large, do the join inside the database.",
+          "It is an equality join on one key. The first column of the query is the key, the last row wins when a key repeats, and <code>1</code> does not equal <code>\"1\"</code>: cast first.",
+          "A database server (PostgreSQL, MySQL) needs a driver and a <code>network</code> permission instead of <code>filesystem.read</code>. That variant is not shown and was not run.",
+          "A manifest can only name paths inside its own package, which is why <code>crm.db</code> sits in the directory of the pipe.",
+          "A subprocess is not sandboxed by this runner: the grants are checked before the run, they do not confine the Python process.",
+          "The script exchanges one line per record with the runner. For millions of rows declare <a href=\"/concepts/batch/\">batch mode</a> so that it receives many records per line."
+        ]
+      },
+      "deduplicate-validate": {
+        "title": "Deduplicate and validate records",
+        "question": "How do I remove duplicate records and reject the invalid ones?",
+        "summary": "Three standard pipes: normalise the key, keep the first record per key with std:distinct, route every record by a JSON Schema with std:validate-schema. Invalid records come out on their own output with the reasons.",
+        "problem": [
+          "A sign-up list has the same person twice under different letter case, a plan that does not exist and a record with a missing field. You want one record per address, and the invalid ones in a separate file with the reason, not silently gone.",
+          "Both jobs are standard pipes. The only decision that is yours is the key and the schema."
+        ],
+        "steps": {
+          "input": {
+            "h": "Save the input file",
+            "p": "Seven sign-ups. Records 1 and 3 are the same address in different case, record 5 repeats record 2 exactly, record 4 has an unknown plan and zero seats, record 6 has no <code>seats</code>."
+          },
+          "pipeline": {
+            "h": "Describe the pipeline and its contract",
+            "p": "<code>normalise</code> makes the key comparable, <code>dedupe</code> keeps the first record for every address, <code>check</code> routes by the schema. The upper bound on remembered keys is exposed as the parameter <code>maxKeys</code>."
+          },
+          "run": {
+            "h": "Validate and run",
+            "p": "The input comes from a file and the two outputs go to two files.",
+            "after": "Three records are valid and unique. Two were refused with the reason. The two duplicates were consumed by <code>std:distinct</code>: removing them is what that pipe is for."
+          },
+          "bound": {
+            "h": "See the memory bound",
+            "p": "The keys seen so far are the only state. With <code>maxKeys=3</code> the fourth distinct address stops the run: keys are never forgotten to make room."
+          },
+          "test": {
+            "h": "Test it",
+            "p": "The tests cover the duplicate in another case, the invalid records, the bound and an empty input."
+          }
+        },
+        "limits": [
+          "The first record wins. There is no \"keep the latest\" and no merging of duplicates; <code>std</code> 0.1 has no sorting pipe, so order the input before it reaches the pipeline if the newest must win.",
+          "Keys are compared exactly, as JSON values, after your own normalisation. There is no fuzzy matching and no Unicode normalisation.",
+          "Memory grows with the number of distinct keys, up to <code>maxKeys</code> (default 1,000,000; keys longer than 32 bytes are kept as SHA-256 digests). One key more fails the run with <code>E_RESOURCE</code>.",
+          "Duplicates are found within one run. Nothing is remembered between runs.",
+          "The order of the nodes matters: here an invalid first record hides a valid later duplicate. Put <code>check</code> before <code>dedupe</code> if the first <em>valid</em> record should win.",
+          "JSON Schema <code>format</code> is not checked and external <code>$ref</code>s are refused: the schema must be self-contained."
+        ]
+      },
+      "api-per-row-batch": {
+        "title": "Call an API for every row, in batches",
+        "question": "How do I call an API for every row without making one request per row?",
+        "summary": "A Python pipe in batch mode: the runner hands it up to 100 records at a time and it makes one HTTP request per batch. The API here is a local stand-in script, so the recipe runs offline; eight rows cost one request, or three with a batch size of three.",
+        "problem": [
+          "Every order has a country code and you need the country name and currency from a lookup API. One request per row is slow and hits rate limits. The API accepts up to 100 codes in one request, so the rows should travel in groups.",
+          "Grouping is not something your script has to do. A pipe that declares <strong>batch mode</strong> receives an array of records per line, and the runner decides where to cut."
+        ],
+        "steps": {
+          "api": {
+            "h": "Start the stand-in API and save the input",
+            "p": "<code>fake-api.py</code> is <strong>not a real service</strong>: it is a local stand-in on <code>127.0.0.1:18089</code> that answers from a table of six countries and writes one line per request to <code>api.log</code>. It lets you run the recipe without a network. The first command starts it in the background."
+          },
+          "pipe": {
+            "h": "Write the pipe",
+            "p": "The <code>batch</code> block of the manifest is the whole switch: at most 100 records per batch, and no record waits longer than 200 ms. The permissions say that the script starts a subprocess and sends data to one address."
+          },
+          "run": {
+            "h": "Run it",
+            "p": "Three grants, one for each permission the manifest asks for. Then look at the log of the stand-in.",
+            "after": "Eight records, one request."
+          },
+          "batch": {
+            "h": "Make the batches smaller",
+            "p": "<code>--batch 3</code> lowers the batch size for this run: three requests of 3, 3 and 2 codes, appended to the same log. The output is the same eight records."
+          },
+          "test": {
+            "h": "Test it, then stop the stand-in",
+            "p": "The tests need the stand-in running. One of them pins the batch size to one record and expects the same output: a pipe in batch mode must not depend on where its input is cut."
+          }
+        },
+        "limits": [
+          "<strong>The API is a stand-in.</strong> No real service was called. For a real one change <code>url</code> and both permissions (<code>network</code>, <code>remoteData</code>), and the data of every record leaves your machine.",
+          "No retries, no back-off, no rate limiting, no authentication. A request that fails or times out fails the run. An API key would be a declared secret (<code>permissions.secrets</code>), never a parameter; that is not shown here.",
+          "Requests are sequential: one batch at a time.",
+          "A batch is a transport unit, not a group with meaning. The runner cuts by <code>maxItems</code> and <code>maxWaitMs</code>; <code>--batch</code> can only lower the declared values.",
+          "The pipe is one-to-one: every answer must have exactly as many elements as its batch.",
+          "A subprocess is not sandboxed by this runner: the <code>network</code> grant is checked before the run, it does not confine the Python process.",
+          "Batch mode is specified in <a href=\"https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md\" rel=\"noopener\">RFC 0003</a> and explained in <a href=\"/concepts/batch/\">Batch mode</a>."
+        ]
+      },
+      "summarise-with-llm": {
+        "title": "Summarise rows with an LLM",
+        "question": "How do I summarise rows of text with an LLM in a pipeline?",
+        "summary": "A model call is a pipe like any other: records in, text out, permissions, tests. The transcript on this page uses the deterministic mock provider from the openflange-go repository: no network, no key, no cost. The real-provider variant is quoted and marked as not run.",
+        "problem": [
+          "You have customer feedback, one record per line, and you want a short summary. You do not want to adopt a separate \"AI workflow\" product for one model call, and you want the step to be testable.",
+          "The pipe below takes records and writes plain text. Its provider is a <strong>mock</strong>: it counts words and is not a language model. It is here so that the recipe is repeatable and free; it says nothing about the quality of any model."
+        ],
+        "steps": {
+          "input": {
+            "h": "Save the input file",
+            "p": "Six feedback records with an <code>id</code> and a <code>text</code>."
+          },
+          "pipe": {
+            "h": "Add the summariser pipe",
+            "p": "The output port has <code>kind: text</code>: the pipe writes UTF-8 text piece by piece instead of records. The manifest asks for one permission, <code>subprocess</code>, because it starts <code>python3</code>."
+          },
+          "run": {
+            "h": "Run it",
+            "p": "Records on standard input, the summary on standard output.",
+            "after": "The last sentence is printed by the mock itself: no model was called."
+          },
+          "subset": {
+            "h": "Summarise only some rows",
+            "p": "Pipes compose in the shell too: <code>std:filter</code> keeps the two records that mention a refund or a delay, and the summariser reads its output."
+          },
+          "refused": {
+            "h": "See what happens without the grant",
+            "p": "Nothing runs, and the runner says which flag is missing. A model pipe that needs the network and a key is refused the same way until you grant each of them."
+          },
+          "test": {
+            "h": "Test it",
+            "p": "Exact text can be asserted only because the mock is deterministic. The second test shows what a test of a real model can assert: length and shape, not wording."
+          }
+        },
+        "notRun": {
+          "title": "A real model: not run for this page",
+          "p1": "The repository has a variant with the same ports backed by the Anthropic Messages API, <a href=\"https://github.com/openflange/openflange-go/tree/main/examples/llm/llm-summarise-anthropic\" rel=\"noopener\"><code>examples/llm/llm-summarise-anthropic</code></a>, and one for a local model under Ollama. <strong>Neither was run for this page</strong>: no paid API was called and no key was used, so no output is shown. The repository states the same about its own build.",
+          "p2": "The command below is quoted from that README. It sends the text of every record to the provider, costs money, and needs four grants, one of them for the secret that holds the key:",
+          "p3": "Swapping the mock for it is a change of one pipe reference: the ports are the same, only the permissions differ."
+        },
+        "limits": [
+          "The mock is not a model. Its output is a word count, and nothing here measures the quality of a summary.",
+          "The pipe has dataset scope: it reads every record before the first word comes out, and sends them in one request. Input that exceeds the context window of a model is not split; there is no map-reduce summarisation here.",
+          "With a real provider, record text leaves your machine and every run is billed. Read the <code>remoteData</code> and <code>secrets</code> permissions of the pipe before granting them.",
+          "A real model is not deterministic. Tests can assert structure (length, a pattern, a schema), not the text.",
+          "To check structured output of a model, put <code>std:validate-schema</code> behind it and route what does not match to <code>rejected</code>."
+        ]
+      },
+      "moving-average": {
+        "title": "Moving averages and windows",
+        "question": "How do I compute a moving average over a stream of records?",
+        "summary": "std:window groups the readings of each sensor into sliding windows of three records, and a short Starlark pipe turns every window into its mean. Runs inside the runner with no extra runtime; the R version is linked.",
+        "problem": [
+          "Sensor readings arrive in time order, several sensors interleaved. You want the mean of the last three readings of each sensor, updated with every new reading.",
+          "A moving average is two separate jobs: deciding which records belong together, and aggregating each group. The first is the standard pipe <code>std:window</code>. The second is yours, and here it is written in Starlark, which runs inside the runner."
+        ],
+        "steps": {
+          "input": {
+            "h": "Save the input file",
+            "p": "Eight readings from two sensors, <code>a</code> and <code>b</code>, interleaved as they arrived."
+          },
+          "pipeline": {
+            "h": "Describe the pipeline and its contract",
+            "p": "<code>size</code> is the length of the window, <code>step: 1</code> slides it by one record, <code>partitionBy</code> keeps one window per sensor, and <code>emitPartial: false</code> drops the windows that never filled."
+          },
+          "pipe": {
+            "h": "Write the aggregate",
+            "p": "The input port has <code>kind: windows</code>: each item is one frame with its position and its records. The function returns one record per frame."
+          },
+          "run": {
+            "h": "Validate and run",
+            "p": "The readings on standard input, the means on standard output.",
+            "after": "Sensor <code>a</code> has five readings, so three full windows; sensor <code>b</code> has three, so one. A window is emitted as soon as its last reading arrives, which is why the lines of the two sensors interleave."
+          },
+          "frames": {
+            "h": "Look at the window frames",
+            "p": "Run <code>std:window</code> on its own to see what the aggregate receives: one line per window, with the partition, the position and the items."
+          },
+          "size": {
+            "h": "Change the window size",
+            "p": "The size is a parameter of the pipeline, so a different window needs no edit."
+          },
+          "test": {
+            "h": "Test it",
+            "p": "One test file for the pipeline and one for the aggregate on a hand-written frame. Means are compared with a tolerance because they are floating-point numbers."
+          }
+        },
+        "limits": [
+          "Windows are counted in records, not in time: this is \"the last three readings\", not \"the last three minutes\". <code>std</code> 0.1 also has <code>std:window-processing-time</code>, a draft pipe that groups by arrival time and is not deterministic; it has no window by a timestamp inside the record.",
+          "The input must already be in order. Nothing here sorts.",
+          "With <code>emitPartial: false</code> the first <code>size − 1</code> readings of every sensor produce no output.",
+          "Memory is bounded: at most <code>size</code> records per partition, and at most <code>maxPartitions</code> partitions (default 10,000). One partition more fails the run with <code>E_RESOURCE</code>.",
+          "The mean is a 64-bit float. For exact sums, add integers.",
+          "The window framing is marked \"proposed\" in v0.1 and may change.",
+          "<strong>The R version was not run here</strong> (R is not installed on the machine where these pages are verified). The same pipeline with an R aggregate is the <a href=\"/examples/r-moving-window/\">R moving window example</a>, with output taken from the repository."
+        ]
+      },
+      "mask-personal-data": {
+        "title": "Mask personal data before export",
+        "question": "How do I mask e-mail addresses before I export or share data?",
+        "summary": "Read a customers CSV and export only the addresses, lower-cased and with the middle of the name masked. Uses the lowercase and mask-email pipes of the openflange-go repository unchanged. Values that are not addresses are routed to a second output, never masked and never dropped.",
+        "problem": [
+          "Someone needs the list of customer addresses for a test or a report, and must not get the real ones. You want <code>a***e@example.com</code> instead of <code>alice@example.com</code>, and you do not want the other columns to leave the file at all.",
+          "Masking is a small function, and its edge cases are what leak data: short names, upper case, values that are not addresses. The two pipes used here handle those cases and bring their own tests."
+        ],
+        "steps": {
+          "input": {
+            "h": "Save the input file",
+            "p": "Four customers. One address is in mixed case, one has a two-letter name, one is not an address."
+          },
+          "pipes": {
+            "h": "Add the two pipes",
+            "p": "<code>lowercase</code> is one Starlark expression inside its manifest. <code>mask-email</code> is a manifest and a Starlark script. Both are copied unchanged from the repository."
+          },
+          "pipeline": {
+            "h": "Describe the pipeline and its contract",
+            "p": "<code>pick</code> takes only the <code>email</code> column out of each row, so nothing else can reach the output. The three masking parameters are passed through to the pipeline."
+          },
+          "run": {
+            "h": "Validate and run",
+            "p": "The masked addresses go to one file and the values that are not addresses to another.",
+            "after": "A two-letter name is masked entirely. The value without <code>@</code> was not masked and not dropped: it is in <code>rejected.ndjson</code> with the reason."
+          },
+          "params": {
+            "h": "Mask more",
+            "p": "Keep no characters of the name and use another masking character."
+          },
+          "strict": {
+            "h": "See what happens without a place for bad values",
+            "p": "With <code>rejected</code> unbound, the first value that is not an address stops the run."
+          },
+          "test": {
+            "h": "Test it",
+            "p": "Four tests for the pipeline, and the eighteen tests the two pipes bring with them."
+          }
+        },
+        "limits": [
+          "<strong>Masking is not anonymisation.</strong> The domain and the edge characters are kept and can identify a person, especially in a small domain. Treat masked addresses as personal data.",
+          "Only the address is exported. These two pipes work on a stream of strings, so the other columns do not travel with them. Masking one member of a record while keeping the others needs a pipe that works on records; that is not shown here.",
+          "Only e-mail addresses are handled: no names, phone numbers or free text.",
+          "An address is valid here when it has exactly one <code>@</code>, a non-empty name and domain, and no whitespace. That is a sanity check, not full address validation.",
+          "The mask is deterministic and not reversible. Two different addresses can give the same masked value, so it cannot serve as a key.",
+          "No permissions are needed: every node runs inside the runner."
+        ]
+      }
+    }
+  },
+  "faq": {
+    "nav": "FAQ",
+    "title": "Developer questions",
+    "description": "Direct answers for developers: installing the openflange CLI, which languages a pipe can be written in, testing pipes, performance and batch mode, scheduling, platforms, licences and use by AI agents.",
+    "lead": "Short, direct answers. Each one links to the page that says more.",
+    "q": {
+      "what": "What is OpenFlange?",
+      "install": "How do I install the CLI?",
+      "languages": "Which languages can a pipe be written in?",
+      "test": "How do I test a pipe?",
+      "scheduler": "Is OpenFlange a scheduler or an orchestrator?",
+      "speed": "Is it fast enough for real data?",
+      "platforms": "Which operating systems are supported?",
+      "licence": "What licences apply?",
+      "agents": "Can an AI agent build pipelines with it?"
+    },
+    "a": {
+      "install": "From source, with Go {go} or later: <code>{install}</code>. There are no tagged releases, binaries or package-manager installs yet. The <a href=\"{quickstart}\">quickstart</a> takes you from install to a running pipeline.",
+      "languages": "Any. An <code>executable</code> pipe runs any program that reads and writes JSON lines; a <code>script</code> pipe runs a file in Starlark (in-process), R, Python or Node; an <code>http</code> pipe calls a service; an <code>expression</code> pipe is one Starlark expression; and a <code>pipeline</code> pipe is made of other pipes. See <a href=\"{manifest}\">The manifest</a>.",
+      "test": "Put portable test files in <code>tests/*.test.yaml</code> next to the pipe: inputs, parameters and expected outputs, as data. <code>openflange test</code> runs them, and any conformant runner can run the same files. Every recipe on this site ends with one.",
+      "scheduler": "No. OpenFlange describes and runs data-processing steps; it does not schedule them, retry them on a timetable or keep run history. Run <code>openflange run</code> from cron, CI or the orchestrator you already have. The <a href=\"{etl}\">ETL guide</a> shows a cron line and a GitHub Actions job.",
+      "speed": "Records stream between pipes, and built-in and Starlark pipes run in-process. For pipes that start a subprocess or call an expensive API, <a href=\"{batch}\">batch mode</a> hands the program many records per call instead of one. Measure your own pipeline: performance depends on the program inside the pipe.",
+      "platforms": "The reference CLI is tested on Linux. Its process-group handling is Unix-only, and other operating systems are untested.",
+      "licence": "The specifications are under CC BY 4.0; schemas, the reference implementation and the examples are under Apache-2.0. Each pipe keeps the licence its author chose and declares it in its manifest.",
+      "agents": "Yes. <a href=\"{agents}\">For AI agents</a> is one self-contained page, also served as raw Markdown at <a href=\"/agents.md\">/agents.md</a>, and <a href=\"/llms.txt\">llms.txt</a> indexes the site. The CLI tells an agent what is wrong with exact error codes, file positions and hints."
+    },
+    "next": {
+      "quickstart": "Quickstart",
+      "recipes": "Recipes",
+      "agents": "For AI agents"
     }
   }
 }

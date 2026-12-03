@@ -1,0 +1,2 @@
+$ printf '%s\n' '{"type":"SCHEMA","stream":"users","schema":{"type":"object"},"key_properties":["id"]}' '{"type":"RECORD","stream":"users","record":{"id":1,"name":"Ada"}}' '{"type":"STATE","value":{"users":1}}' | openflange run std:filter --param 'expr=item["type"] == "RECORD"' | openflange run std:map --param 'expr=item["record"]'
+{"id":1,"name":"Ada"}

@@ -1,0 +1,32 @@
+# records ─▶ normalise ─▶ dedupe ─▶ check ─┬─▶ valid
+#                                          └─▶ rejected
+spec: openflange.org/pipeline/v0.1
+nodes:
+  normalise:
+    pipe: std:map                 # the key must be comparable: lower-case the e-mail first
+    inputs:
+      in: {from: inputs.records}
+    parameters:
+      expr: 'dict(item, email=item["email"].strip().lower())'
+  dedupe:
+    pipe: std:distinct            # the first record for every e-mail wins
+    inputs:
+      in: {from: normalise.outputs.out}
+    parameters:
+      fields: [email]
+      maxKeys: {$param: maxKeys}
+  check:
+    pipe: std:validate-schema     # invalid records go to `rejected`, with the reasons
+    inputs:
+      in: {from: dedupe.outputs.out}
+    parameters:
+      schema:
+        type: object
+        required: [email, plan, seats]
+        properties:
+          email: {type: string, pattern: "^[^@ ]+@[^@ ]+$"}
+          plan: {enum: [free, team, pro]}
+          seats: {type: integer, minimum: 1}
+outputs:
+  valid: {from: check.outputs.valid}
+  rejected: {from: check.outputs.rejected}

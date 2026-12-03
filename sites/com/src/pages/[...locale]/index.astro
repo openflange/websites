@@ -14,6 +14,11 @@ import { statusOf } from '@openflange/ui/lib/availability.mjs';
 import availability from '../../../../dev/src/data/availability.json';
 
 const { locale, t, l } = useSite(Astro);
+import { stdUrl } from '../../lib/nav.mjs';
+import { loadEtl } from '../../lib/etl.mjs';
+import AgentsSection from '@openflange/ui/components/AgentsSection.astro';
+const etlStages = loadEtl().stages;
+const etlCount = (s) => etlStages[s].std.length + etlStages[s].registry.length;
 const registry = loadRegistry();
 const { pipes, facets } = registry;
 const has = pipes.length > 0;
@@ -128,6 +133,18 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
     </div>
   </section>
 
+  <section class="section" aria-labelledby="etl-h" data-home-etl>
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">{t('home.etl.eyebrow')}</p>
+        <h2 id="etl-h">{t('home.etl.title')}</h2>
+        <p>{t('home.etl.lead')}</p>
+      </div>
+      <p>{t('home.etl.counts', { extract: etlCount('extract'), transform: etlCount('transform'), load: etlCount('load') })}</p>
+      <p><a class="button" href={l('/etl/')}>{t('home.etl.cta')}</a></p>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="how-h">
     <div class="container">
       <div class="section-head">
@@ -141,7 +158,9 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
         <div class="pain"><h3>{t('home.how.c2Title')}</h3><p><Fragment set:html={t('home.how.c2Text')} />{has && <> <a href="/index.json">{t('home.how.openIndex')}</a>.</>}</p></div>
         <div class="pain"><h3>{t('home.how.c3Title')}</h3><p><Pill kind="availability" status={regStatus} /> <Fragment set:html={t('home.how.c3Text')} /></p></div>
       </div>
+      <p class="std-note" style="margin-top:1.5rem" set:html={t('home.how.std', { href: stdUrl(locale) })} />
     </div>
   </section>
+  <AgentsSection soft skillsStatus={statusOf(availability, 'tools', 'agent-skills')} />
 </Page>
 {has && <script>import '../../scripts/directory.js';</script>}

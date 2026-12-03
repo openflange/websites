@@ -15,7 +15,7 @@ const ui = useUi(Astro);
 const concepts = CONCEPTS.map((c) => localizeConcept(c, t));
 const concept = concepts[index];
 const linkTo = ui.t('docs.linkTo');
-const sections = await renderConcept(concept, t, { linkTo, table: ui.t('docs.table') });
+const sections = await renderConcept(concept, t, { linkTo, table: ui.t('docs.table'), copy: ui.t('code.copy') });
 const toc = sections.map((s) => ({ depth: 2, id: s.id, text: s.title }));
 const prev = concepts[index - 1];
 const nextC = concepts[index + 1];

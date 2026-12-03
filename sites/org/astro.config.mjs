@@ -4,7 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import { i18nConfig, sitemapI18n, i18nBuildFixes } from '@openflange/ui/lib/integration.mjs';
 import { specSiteFiles } from './src/lib/integrations.mjs';
 
-// https://openflange.org — the standard. Static output for Cloudflare Pages.
+// https://openflange.org — the standard. Static output, served as Cloudflare Workers static assets.
 export default defineConfig({
   site: 'https://openflange.org',
   trailingSlash: 'always',

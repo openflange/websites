@@ -4,7 +4,10 @@
     "registryData": "Registry as data",
     "contribute": "Add a pipe",
     "private": "Private registries",
-    "search": "Search pipes"
+    "search": "Search pipes",
+    "pipes": "Standard pipes",
+    "etl": "ETL",
+    "faq": "FAQ"
   },
   "sample": {
     "title": "Synthetic sample data.",
@@ -77,7 +80,15 @@
       "c2Text": "<code>index.json</code> and <code>index.ndjson</code> are plain static files, served with CORS so the CLI and other tools can read them. The registry itself is a database you can query: <a href=\"/registry-data/\">the registry as data</a>.",
       "openIndex": "Open index.json",
       "c3Title": "Status",
-      "c3Text": "The registry repository is public and experimental (v0.1); automatic publishing from it to this site is not configured yet. Hosted private registries are <a href=\"/private-registries/\">planned</a>."
+      "c3Text": "The registry repository is public and experimental (v0.1). Publishing from it to this site is a manual step today: maintainers rebuild the index and deploy. Hosted private registries are <a href=\"/private-registries/\">planned</a>.",
+      "std": "Looking for <code>filter</code>, <code>map</code>, <code>merge</code> or <code>window</code>? Standard-library pipes are not registry entries: they ship with every conformant runner. <a href=\"{href}\">Browse the standard library</a>."
+    },
+    "etl": {
+      "eyebrow": "Use case: ETL",
+      "title": "Building an ETL job? Start from blocks.",
+      "lead": "ETL steps are usually locked inside one tool. Here the same directory is sorted into extract, transform and load, together with the standard pipes that ship with every runner.",
+      "counts": "{extract} sources, {transform} transforms and {load} sinks in this build.",
+      "cta": "See the ETL building blocks"
     },
     "next": {
       "contribute": "Add a pipe",
@@ -197,7 +208,7 @@
     "description": "List your pipe in the OpenFlange registry with one YAML record in a GitHub pull request. No account to create; your GitHub login is your namespace.",
     "lead": "Listing a pipe is one YAML record in a GitHub pull request. There is no account to create here: your GitHub login is your namespace.",
     "closedTitle": "The registry is experimental (v0.1)",
-    "closedText": "The registry repository is public at <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>, and entries are added there by pull request as described below. Two things are not live yet: the pull-request validation workflow has not run on GitHub, and the pipeline that publishes merged entries to openflange.com is not configured — so a merged entry does not appear in this directory automatically today.",
+    "closedText": "The registry repository is public at <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a>, and entries are added there by pull request as described below. Two things are not automatic yet: the pull-request validation workflow has not been exercised by an outside contribution, and the workflow that republishes this directory after a merge is not working — maintainers rebuild the index and deploy by hand, so a merged entry appears here after the next manual deploy.",
     "toc": {
       "before": "Before you start",
       "entry": "1. Write the record",
@@ -305,6 +316,124 @@
       "addDesc": "One YAML record in a pull request.",
       "format": "Registry format",
       "formatDesc": "The specification on openflange.org."
+    }
+  },
+  "etl": {
+    "title": "Building blocks for your ETL",
+    "description": "ETL steps are usually locked inside one tool. Here they are pipes with declared inputs, outputs and licence: the OpenFlange directory sorted into extract, transform and load, built from the registry index and the standard library.",
+    "problem": "ETL steps are usually locked inside the tool they were written for.",
+    "lead": "Here each step is a pipe: a block that declares what it takes, what it gives and how it is licensed, and that any OpenFlange runner can execute. This page is the directory sorted the way an ETL job is built: extract, transform, load.",
+    "counts": "Blocks in this build: <strong>{total}</strong>. Standard pipes that ship with every runner: {std}. Entries from the registry: {registry}.",
+    "rule": "How a block gets its stage: no inputs means a source (Extract), no outputs means a sink (Load), everything else is a Transform.",
+    "ruleNoPorts": "The registry index carries no port list for {n} of its {m} entries; those are placed by their keywords and, when no keyword says source or sink, listed under Transform. Their manifests remain the authority.",
+    "ruleOverrides": "Corrected by hand in this build: {n}.",
+    "diagram": {
+      "title": "Extract, transform, load: how many blocks each stage has",
+      "caption": "Counted from the registry index and the standard library when this page was built.",
+      "sub": "{std} standard · {registry} registry"
+    },
+    "stages": {
+      "extract": {
+        "title": "Extract",
+        "kicker": "Sources",
+        "text": "Blocks with no inputs: they bring records into a pipeline.",
+        "gap": "No registry source is published yet."
+      },
+      "transform": {
+        "title": "Transform",
+        "kicker": "Steps in the middle",
+        "text": "Blocks that take records in and give records out: clean, mask, cast, filter, aggregate, validate.",
+        "gap": "No registry transform is published yet."
+      },
+      "load": {
+        "title": "Load",
+        "kicker": "Sinks",
+        "text": "Blocks with no outputs: they deliver records somewhere and end the flow.",
+        "gap": "No registry sink is published yet."
+      }
+    },
+    "gapCta": "Add one",
+    "stdGroup": "Standard",
+    "stdNote": "ships with every conformant runner, not a registry entry",
+    "registryGroup": "From the registry",
+    "registryNote": "published by their authors; each links to its page in this directory",
+    "chipStd": "standard",
+    "chipRegistry": "registry",
+    "blocksIn": "{stage}: {group}",
+    "noStd": "The standard library was not available when this page was built, so only registry blocks are shown. Its catalogue lives on <a href=\"{href}\">openflange.dev</a>.",
+    "noRegistry": "This build contains no registry data, so only standard blocks are shown.",
+    "asPublished": "Titles and descriptions of blocks are shown as their authors wrote them.",
+    "missing": {
+      "title": "What is not here yet",
+      "lead": "Checked against the text of all {total} blocks in this build. Nothing mentions:",
+      "none": "Every everyday target this page checks for is mentioned by at least one block in this build.",
+      "targets": {
+        "sqlDatabase": "PostgreSQL, MySQL and other SQL database servers",
+        "objectStorage": "S3 and other object storage",
+        "warehouse": "data warehouses such as BigQuery, Snowflake, Redshift or ClickHouse",
+        "queue": "Kafka and other message queues"
+      },
+      "text": "If you have written one of these as a pipe, list it: one YAML record in a pull request, and it appears on this page at the next build.",
+      "cta": "Add a pipe",
+      "ctaStd": "Browse the standard library"
+    },
+    "use": {
+      "title": "Use a block",
+      "text": "A block is one <code>pipe:</code> line in a pipeline file. A standard block is written <code>std:&lt;name&gt;</code>; a registry block is written <code>&lt;publisher&gt;/&lt;name&gt;@&lt;version range&gt;</code>. Connections are written once, on the step that consumes the data.",
+      "stdText": "Extract, transform and load with three standard blocks:",
+      "runText": "The file source and the file sink touch the disk, so the run has to grant them the two directories:",
+      "terminal": "terminal",
+      "cli": "The <code>openflange</code> CLI is installed from source; there is no tagged release yet.",
+      "registryText": "A registry block is referenced the same way. For example, <a href=\"{href}\"><code>{id}</code></a>:",
+      "registryNote": "Port names are part of each block’s contract. Read them on the block’s page before you wire it, and let the lockfile pin the version you got.",
+      "more": "The contract every block follows is <a href=\"{org}\">the standard, seen through ETL</a>. Building, testing and locking a pipeline from the command line is covered in <a href=\"{dev}\">the platform’s ETL guide</a>."
+    },
+    "not": {
+      "title": "What this is not",
+      "items": [
+        "<strong>Not a scheduler.</strong> Nothing here runs on a timer. A pipeline runs when you, your cron job or your orchestrator starts it.",
+        "<strong>Not a warehouse.</strong> Blocks move and reshape records; they do not store them. Where the data lands is decided by the sink you choose.",
+        "<strong>Not a catalogue of hundreds of connectors.</strong> This build lists {total} blocks: {std} standard and {registry} from the registry. The lists above are all of them."
+      ]
+    },
+    "next": {
+      "contribute": "Add a pipe",
+      "contributeDesc": "One YAML record in a GitHub pull request.",
+      "directory": "Search the whole directory",
+      "directoryDesc": "Every registry pipe, with filters.",
+      "std": "Standard library",
+      "stdDesc": "One page per standard pipe on openflange.dev."
+    }
+  },
+  "faq": {
+    "title": "Questions about the registry",
+    "description": "Direct answers about the OpenFlange registry: what it is, whether you need it, how to add a pipe, where standard pipes live, how to read it as data, private registries, licensing and use by AI agents.",
+    "lead": "Short, direct answers. Each one links to the page that says more.",
+    "q": {
+      "what": "What is OpenFlange?",
+      "directory": "What is this directory?",
+      "need": "Do I need this registry to use a pipe?",
+      "add": "How do I add a pipe?",
+      "std": "Are standard pipes listed here?",
+      "data": "Can I query the registry as data?",
+      "private": "Is there a private registry?",
+      "licence": "What licence is the metadata under?",
+      "agents": "Can an AI agent use it?"
+    },
+    "a": {
+      "directory": "openflange.com is the public directory of OpenFlange pipes: reusable data-processing steps that each declare their inputs, outputs, licence and where their code lives. It is generated from a Git repository and published as static files. There is no search server and no account system, and the registry never copies anyone’s code: it points at it.",
+      "need": "No. A pipe can be referenced by path, Git URL, npm package or HTTPS URL without ever being listed here. The registry adds a short reference, <code>&lt;publisher&gt;/&lt;name&gt;@&lt;range&gt;</code>, that is resolved through an index file; a lockfile then pins exactly what you got.",
+      "add": "With one YAML record in a GitHub pull request to the registry repository. There is no account to create here: your GitHub login is your namespace. The steps are on <a href=\"/contribute/\">Add a pipe</a>.",
+      "std": "No. Standard-library pipes such as <code>filter</code>, <code>map</code>, <code>merge</code> or <code>window</code> are not registry entries: they ship with every conformant runner. Their catalogue is <a href=\"{std}\">the standard library on openflange.dev</a>. The <a href=\"/etl/\">ETL building blocks</a> page shows both kinds side by side.",
+      "data": "Yes. The registry is plain YAML files in Git, an inGitDB database. You can read the files, fetch <code>index.json</code> or <code>index.ndjson</code>, or query a checkout with the inGitDB CLI. Access through OpenVaultDB is prepared and not yet live. See <a href=\"/registry-data/\">The registry is a database</a>.",
+      "private": "Not as a service. Hosted private registries are planned and do not exist, and no date is promised. The open registry format already works privately from your own Git repository or file path. See <a href=\"/private-registries/\">Private registries</a>.",
+      "licence": "The metadata contributed to the registry is released under CC0-1.0, so that anyone can copy the index. Each pipe keeps whatever licence its publisher chose, and that licence is shown on its page.",
+      "agents": "Yes. Everything here is a static, machine-readable file: <a href=\"/index.json\">index.json</a> holds every entry and is served with CORS, <a href=\"/llms.txt\">llms.txt</a> describes the site, and every version links to an immutable manifest. Guidance for agents is on <a href=\"{agents}\">openflange.dev</a>."
+    },
+    "next": {
+      "browse": "Browse the directory",
+      "add": "Add a pipe",
+      "data": "The registry as data"
     }
   }
 }

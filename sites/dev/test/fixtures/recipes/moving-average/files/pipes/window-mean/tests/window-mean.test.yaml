@@ -1,0 +1,23 @@
+spec: openflange.org/test/v0.1
+tests:
+  - name: the mean of one window frame
+    inputs:
+      windows:
+        values:
+          - window: {index: 0, partition: a, start: 0, end: 2, final: false, partial: false}
+            items: [{t: "10:00", value: 1}, {t: "10:01", value: 2.5}, {t: "10:02", value: 4}]
+    expect:
+      outputs:
+        means:
+          values: [{sensor: a, from: "10:00", to: "10:02", count: 3, mean: 2.5}]
+          tolerance: 1e-9
+
+  - name: a value that is not a number fails the run
+    inputs:
+      windows:
+        values:
+          - window: {index: 0, partition: a, start: 0, end: 0, final: false, partial: false}
+            items: [{t: "10:00", value: "n/a"}]
+    expect:
+      status: failed
+      error: {code: E_RUNTIME}

@@ -80,7 +80,7 @@ export async function renderMarkdown(source, options = {}) {
         return `<h${depth} id="${id}">${inner} <a class="anchor" href="#${id}" data-copy-link aria-label="${escapeHtml(labels.linkTo.replace('{title}', text))}">#</a></h${depth}>\n`;
       },
       code({ text, lang }) {
-        return codeFigureSync(highlighter, text, (lang || 'text').split(/\s+/)[0]);
+        return codeFigureSync(highlighter, text, (lang || 'text').split(/\s+/)[0], undefined, labels.copy ?? 'Copy');
       },
     },
   });

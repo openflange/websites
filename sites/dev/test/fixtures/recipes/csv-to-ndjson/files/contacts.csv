@@ -1,0 +1,6 @@
+id,name,email,age,newsletter
+1,  Ada Lovelace ,ADA@Example.com,36,true
+2,Grace Hopper,grace@example.org,,false
+3,"Turing, Alan",Alan@Example.COM,41,true
+4,Linus,linus-at-example.net,55,true
+5,Margaret Hamilton,margaret@example.com,thirty,false

@@ -2,7 +2,8 @@
   "brand": {
     "tagline": "Different pipes. One standard.",
     "taglineSub": "Different pipes. One standard.",
-    "summary": "An open standard for describing, connecting and running data-processing steps. Draft v0.1 — experimental."
+    "summary": "An open standard for describing, connecting and running data-processing steps. Draft v0.1 — experimental.",
+    "definition": "OpenFlange is an open standard for describing, connecting and running data-processing steps, called pipes: each pipe declares its inputs, outputs and parameters, so the same step runs from a terminal, over HTTP, inside a query or on a visual canvas."
   },
   "sites": {
     "org": {
@@ -71,7 +72,7 @@
   "footer": {
     "related": "Related projects",
     "datatug": "Visual pipelines over your databases. The first visual tool built on OpenFlange; the standard does not depend on it.",
-    "tugql": "A portable query language. OpenFlange pipes are proposed as its extension mechanism.",
+    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (table form available in the tugql Go package).",
     "thisSite": "This site",
     "sites": "OpenFlange sites (footer)",
     "project": "Project",
@@ -237,7 +238,7 @@
     },
     "tugql-pipes": {
       "name": "Pipes inside TugQL queries",
-      "note": "Proposed in RFC 0002 (draft pull request); the query syntax is illustrative and not final."
+      "note": "Table form: available in the tugql Go package (dal-go/dalgo, merged to main, not yet tagged). Scalar form: proposed (RFC 0002). Docs: tugql.org/docs/pipes."
     },
     "playground": {
       "name": "Browser playground",
@@ -280,12 +281,51 @@
       "note": "Pipes with several named inputs and outputs, in any language."
     },
     "batch-mode": {
-      "name": "Batch mode for subprocess and Starlark pipes",
-      "note": "Proposed in RFC 0003."
+      "name": "Batch mode for executable and Starlark pipes",
+      "note": "RFC 0003: the runner hands a pipe several records at once (lines or file delivery)."
     },
     "releases": {
       "name": "Tagged binary releases and Homebrew",
       "note": "Today the CLI is installed from source with go install."
+    },
+    "agent-skills": {
+      "name": "Agent skills repository",
+      "note": "Packaged instructions for coding agents; not published yet."
     }
+  },
+  "etl": {
+    "eyebrow": "One problem, four entry points",
+    "title": "ETL across OpenFlange",
+    "here": "You are here",
+    "org": {
+      "kicker": "openflange.org",
+      "title": "The standard",
+      "text": "An open standard for your own ETL blocks: each step is a pipe with a declared contract."
+    },
+    "com": {
+      "kicker": "openflange.com",
+      "title": "The blocks",
+      "text": "Building blocks for your ETL: extract, transform and load steps you can read before you run."
+    },
+    "dev": {
+      "kicker": "openflange.dev",
+      "title": "The platform",
+      "text": "A platform for your ETL: build, test and lock a pipeline from the command line."
+    },
+    "datatug": {
+      "kicker": "datatug.app",
+      "title": "DataTug",
+      "text": "Visual builder and out-of-the-box runner for ETL. Pipelines in DataTug are in development."
+    }
+  },
+  "agents": {
+    "eyebrow": "AI agents",
+    "title": "Use with your AI agent",
+    "text": "Asking an assistant to build an ad-hoc ETL? Point it at one page. The agent guide is self-contained: when OpenFlange fits and when it does not, the minimal file set, the command loop, error codes and a standard-pipes cheat-sheet — every command checked against the real CLI.",
+    "guide": "Agent guide",
+    "markdown": "The same guide as Markdown",
+    "llms": "llms.txt index",
+    "skills": "Agent skills repository",
+    "skillsPending": "An agent skills repository is in preparation and is not published yet."
   }
 }
