@@ -6,19 +6,19 @@
     },
     "cli": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "go-sdk": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "http-serve": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "std": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "conformance": {
       "status": "in-development"
@@ -58,23 +58,23 @@
     },
     "starlark": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "lockfile": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "portable-tests": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "multi-port": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "batch-mode": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "releases": {
       "status": "planned"
@@ -86,78 +86,78 @@
   "examples": {
     "email-masking": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "email-branching": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "r-summary": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "r-moving-window": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "multi-output": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "http-session": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "tugql-query": {
       "status": "in-development"
     },
     "llm-routing": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "lockfile": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "starlark": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "npm-package": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "npm-wrapper": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "duckdb-sql": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "go-multiport": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "python-http": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "batch-python": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "batch-r": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "batch-starlark": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     },
     "batch-file-duckdb": {
       "status": "available",
-      "label": "release-v001"
+      "label": "release-v002"
     }
   }
 }

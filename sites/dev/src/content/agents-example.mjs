@@ -6,7 +6,7 @@
 // record; test/agents.test.mjs compares page, Markdown and record byte for byte and re-runs everything when
 // OPENFLANGE_BIN is set.
 
-export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1';
+export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2';
 export const PROJECT = 'signups-etl';
 /** The working directory is printed under this name wherever the CLI prints an absolute path. */
 export const WORKDIR = `/work/${PROJECT}`;

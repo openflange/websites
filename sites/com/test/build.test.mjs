@@ -443,13 +443,13 @@ test('OpenVaultDB discovery document: published only with PUBLISH_OVDB_DISCOVERY
 test('current facts: CLI pill comes from the availability file; the registry repository is linked plainly', () => {
   const availability = JSON.parse(fs.readFileSync(path.join(site, '../dev/src/data/availability.json'), 'utf8'));
   const cli = availability.tools.cli;
-  for (const [pre, label] of [['', 'Available — v0.0.1 (experimental)'], ['ru/', 'Доступно — v0.0.1 (экспериментальный)']]) {
+  for (const [pre, label] of [['', 'Available — v0.0.2 (experimental)'], ['ru/', 'Доступно — v0.0.2 (экспериментальный)']]) {
     const page = read(sample.out, `${pre}pipes/sample-publisher/sample-lowercase/index.html`);
     const m = /<p class="cluster" data-tool="cli"><span class="pill pill--[a-z-]+"[^>]*data-status="([a-z-]+)"[^>]*>([\s\S]*?)<\/span>/.exec(page);
     assert.ok(m, `${pre}: CLI pill`);
     assert.equal(m[1], cli.status);
-    if (cli.label === 'release-v001') assert.equal(m[2].replace(/<[^>]+>/g, '').trim(), label);
-    assert.ok(page.replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'), `${pre}: install command`);
+    if (cli.label === 'release-v002') assert.equal(m[2].replace(/<[^>]+>/g, '').trim(), label);
+    assert.ok(page.replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2'), `${pre}: install command`);
     for (const rel of htmlFiles(sample.out).filter((f) => isRu(f) === Boolean(pre))) {
       const html = read(sample.out, rel);
       assert.doesNotMatch(html, /CLI: in development|CLI itself is still in development|may not resolve|intended home|CLI: в разработке|CLI ещё в разработке|может ещё не открываться|предполагаемый/i, rel);

@@ -119,7 +119,7 @@
       "proposed-in-development": "Proposed · in development",
       "prepared-not-yet-live": "Prepared — not yet live",
       "available-from-source": "Available from source",
-      "release-v001": "Available — v0.0.1 (experimental)",
+      "release-v002": "Available — v0.0.2 (experimental)",
       "listed-draft-not-served": "Listed as a draft · not yet served",
       "release-datatug-v0162": "Available — DataTug CLI v0.162.0",
       "library-dalgo-v0105": "Library: dalgo v0.105.0 · DataTug doesn’t run it yet"
@@ -214,19 +214,19 @@
     },
     "cli": {
       "name": "openflange CLI",
-      "note": "Release v0.0.1 (experimental), installed with go install; no prebuilt binaries yet."
+      "note": "Release v0.0.2 (experimental), installed with go install; no prebuilt binaries yet."
     },
     "go-sdk": {
       "name": "Go SDK and reference runner",
-      "note": "Release v0.0.1 (experimental) of openflange-go."
+      "note": "Release v0.0.2 (experimental) of openflange-go."
     },
     "http-serve": {
       "name": "HTTP Pipe Protocol server and client (openflange serve)",
-      "note": "Server and client, in release v0.0.1 (experimental)."
+      "note": "Server and client, in release v0.0.2 (experimental)."
     },
     "std": {
       "name": "Standard library (std: pipes)",
-      "note": "28 pipes, in release v0.0.1 (experimental)."
+      "note": "28 pipes, in release v0.0.2 (experimental)."
     },
     "conformance": {
       "name": "Portable conformance suite",
@@ -294,7 +294,7 @@
     },
     "releases": {
       "name": "Tagged binary releases and Homebrew",
-      "note": "v0.0.1 is installed with go install; prebuilt binaries and package-manager installs are planned."
+      "note": "v0.0.2 is installed with go install; prebuilt binaries and package-manager installs are planned."
     },
     "agent-skills": {
       "name": "Agent skills repository",
@@ -341,8 +341,8 @@
   },
   "verified": {
     "yes": {
-      "label": "Verified with openflange v0.0.1",
-      "hint": "The commands were re-run with the openflange v0.0.1 CLI and the output matched."
+      "label": "Verified with openflange v0.0.2",
+      "hint": "The commands were re-run with the openflange v0.0.2 CLI and the output matched."
     },
     "no": {
       "label": "Not verified",

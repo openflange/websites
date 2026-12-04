@@ -69,7 +69,7 @@ const toc = ['commands', 'example', 'output', 'exit', 'registry', 'grants', 'pro
       <ul>
         {t.get('cli.output.items').map((x) => <li set:html={x} />)}
       </ul>
-      <CodeBlock code={`E_PARAM: unknown parameter "charcter" (pipeline.yaml:13:7, at nodes.mask.parameters.charcter)`} lang="text" />
+      <CodeBlock code={`E_PARAM: pipe mask-email has no parameter "charcter" (pipeline.yaml:12:7, at nodes.mask.parameters.charcter)`} lang="text" />
 
       <h2 id="exit">{h('exit')}</h2>
       <div class="table-wrap"><table>

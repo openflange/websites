@@ -94,7 +94,7 @@ import Ticks from '../../../../components/Ticks.astro';
           <CodeBlock code={`openflange inspect ${pipe.id}\nopenflange resolve`} lang="bash" title={t('pipePage.terminal')} />
           {ref.direct && (<><p class="muted">{t('pipePage.directText')}</p><CodeBlock code={`pipe: ${ref.direct}`} lang="yaml" title={t('pipePage.directTitle')} /></>)}
           <p class="cluster" data-tool="cli"><Pill kind="availability" status={cli} label={labelOf2(availability, 'tools', 'cli')} /> <span class="muted" style="font-size:var(--fs-sm)" set:html={t('pipePage.cliInstall')} /></p>
-          <CodeBlock code="go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1" lang="bash" title={t('pipePage.terminal')} />
+          <CodeBlock code="go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2" lang="bash" title={t('pipePage.terminal')} />
         </section>
         <aside class="callout" aria-labelledby="dt-h" data-pagefind-ignore style="--tone:var(--border-strong);--tone-soft:var(--surface-2)">
           <h2 id="dt-h" style="font-size:1.05rem;margin-bottom:0.4rem">{t('pipePage.datatugTitle')}</h2>

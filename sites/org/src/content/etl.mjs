@@ -50,7 +50,7 @@ export const manifestPath = (name) => `std/0.1/${name}/OPENFLANGE.md`;
 
 // An illustration written for the page (there is no published example with this shape). It uses standard
 // pipes only and follows the pipeline specification v0.1: consumer-side `from` mappings, per-node grants,
-// an optional output exposed as a pipeline output. Checked with the reference runner from source:
+// an optional output exposed as a pipeline output. Checked with openflange v0.0.2:
 // `openflange validate ./pipeline.yaml` -> "valid: ./pipeline.yaml (4 nodes, 4 edges)".
 export const ETL_PIPELINE = `spec: openflange.org/pipeline/v0.1
 nodes:
