@@ -8,6 +8,7 @@ const { locale, t, l } = useSite(Astro);
 // Registry metadata is shown as published (English) in every language.
 const dataLang = locale === 'en' ? undefined : 'en';
 const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+import Ticks from './Ticks.astro';
 ---
 <li class:list={['pipe-card', pipe.deprecated && 'pipe-card--deprecated', pipe.unpublished && 'pipe-card--unpublished']}>
   <div class="pipe-card-head">
@@ -16,7 +17,7 @@ const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, 
   </div>
   <p class="pipe-id"><span>{pipe.id}</span>{pipe.latestVersion && <span class="ver">v{pipe.latestVersion}</span>}</p>
   {pipe.unpublished && <p class="pipe-flags"><Pill variant="planned" label={t('pipe.unpublished')} /></p>}
-  <p class="pipe-desc" lang={dataLang}>{pipe.description}</p>
+  <p class="pipe-desc" lang={dataLang}><Ticks text={pipe.description} /></p>
   <div class="card-meta">
     {pipe.languages.map((x) => <span class={cls(x)}>{labelOf(x)}</span>)}
     <DistChip type={pipe.distributionType} />

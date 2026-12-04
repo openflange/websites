@@ -53,6 +53,7 @@ const reg = etl.registrySnippet;
       {decided.keywords + decided.default > 0 && <> {t('etl.ruleNoPorts', { n: decided.keywords + decided.default, m: counts.registry })}</>}
       {decided.override > 0 && <> {t('etl.ruleOverrides', { n: decided.override })}</>}
     </p>
+    {locale !== 'en' && <p class="source-lang-note" data-source-english>{t('sourceEnglish.list')}</p>}
     {!std.available && <Callout variant="warning"><p data-etl-no-std set:html={t('etl.noStd', { href: stdUrl(locale) })} /></Callout>}
     {registry.state === 'empty' && <Callout variant="warning"><p data-etl-no-registry>{t('etl.noRegistry')}</p></Callout>}
 
@@ -110,8 +111,8 @@ const reg = etl.registrySnippet;
         <div data-etl-std-snippet>
           <p>{t('etl.use.stdText')}</p>
           <CodeBlock code={etl.stdSnippet} lang="yaml" title="pipeline.yaml" />
-          <p>{t('etl.use.runText')}</p>
-          <CodeBlock code="openflange run pipeline.yaml --grant filesystem.read=./data --grant filesystem.write=./out" lang="bash" title={t('etl.use.terminal')} />
+          <p set:html={t('etl.use.runText')} />
+          <CodeBlock code={"mkdir -p out\nopenflange run pipeline.yaml --grant filesystem.read=./data --grant filesystem.write=./out"} lang="bash" title={t('etl.use.terminal')} />
           <p class="cluster" data-tool="cli"><Pill kind="availability" status={cli} label={labelOf(availability, 'tools', 'cli')} /> <span class="muted" style="font-size:var(--fs-sm)" set:html={t('etl.use.cli')} /></p>
         </div>
       )}

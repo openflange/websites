@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Generates the committed brand assets for each site: public/favicon.svg, public/apple-touch-icon.png (180px)
-// and public/og.png (1200x630). Re-run after changing the mark, the accents or the headlines:
+// and public/og.png (1200x630). public/favicon.ico (16, 32 and 48 px PNG entries, for clients that ask for /favicon.ico)
+// is rendered from favicon.svg separately; redo it when the mark changes. Re-run after changing the mark, the accents or the headlines:
 //   node scripts/make-brand-assets.mjs        (needs Playwright Chromium; see scripts/browser-env.sh)
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';

@@ -1,0 +1,6 @@
+---
+// Registry text as published: `backticked` spans become <code>, everything else stays plain (escaped) text.
+const { text = '' } = Astro.props;
+const parts = String(text).split(/`([^`]+)`/);
+---
+{parts.map((p, i) => (i % 2 ? <code>{p}</code> : p))}

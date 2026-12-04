@@ -1,0 +1,47 @@
+---
+// https://openflange.com/ovdb/dbs/registry — the canonical identity of the registry as an OpenVaultDB database
+// (`url` in the registry's ovdb.yaml). A static, human page only: the machine documents (ovdb-database.json,
+// /.well-known/openvaultdb) are NOT published until the OpenVaultDB deployment they point at is live.
+import { localePaths } from '@openflange/ui/lib/i18n.mjs';
+export const getStaticPaths = localePaths;
+import Page from '../../../../layouts/Page.astro';
+import PageHead from '@openflange/ui/components/PageHead.astro';
+import Pill from '@openflange/ui/components/Pill.astro';
+import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
+import DocLayout from '@openflange/ui/components/DocLayout.astro';
+import { useSite } from '../../../../lib/i18n.mjs';
+import { statusOf, labelOf } from '@openflange/ui/lib/availability.mjs';
+import availability from '../../../../../../dev/src/data/availability.json';
+const { t, l } = useSite(Astro);
+const ovdb = statusOf(availability, 'tools', 'ovdb-directory');
+const k = (key) => `ovdbPage.${key}`;
+const toc = ['what', 'directory', 'query', 'meanwhile'].map((id) => ({ depth: 2, id, text: t(k(`toc.${id}`)) }));
+// The same literal commands as /registry-data/ and the registry README.
+const fetchIndex = 'curl https://openflange.com/index.json';
+const clone = 'git clone https://github.com/openflange/registry';
+const query = `cd registry\ningitdb select --path . --from pipes --where 'publisher==openflange' --fields '$id,title,license'`;
+---
+<Page title={t(k('title'))} description={t(k('description'))}
+  next={[{ href: l('/registry-data/'), label: t(k('next.data')), desc: t(k('next.dataDesc')) }, { href: l('/'), label: t(k('next.browse')), desc: t(k('next.browseDesc')) }, { href: l('https://openflange.org/registry/v0.1/'), label: t(k('next.format')), desc: t(k('next.formatDesc')) }]}>
+  <PageHead title={t(k('title'))} lead={t(k('lead'))} crumbs={[{ href: l('/registry-data/'), label: t('nav.registryData') }, { label: 'OpenVaultDB' }]}>
+    <Fragment slot="pills"><span data-tool="ovdb-directory"><Pill kind="availability" status={ovdb} label={labelOf(availability, 'tools', 'ovdb-directory')} /></span></Fragment>
+  </PageHead>
+  <DocLayout toc={toc}>
+    <article class="prose" data-ovdb-page>
+      <h2 id="what">{t(k('toc.what'))}</h2>
+      <p set:html={t(k('whatP1'))} />
+      <p set:html={t(k('whatP2'))} />
+      <h2 id="directory">{t(k('toc.directory'))}</h2>
+      <p set:html={t(k('directoryP1'))} />
+      <h2 id="query">{t(k('toc.query'))}</h2>
+      <p set:html={t(k('queryP1'))} />
+      <h2 id="meanwhile">{t(k('toc.meanwhile'))}</h2>
+      <p set:html={t(k('meanwhileIndex'))} />
+      <CodeBlock code={fetchIndex} lang="bash" title={t('registryData.terminal')} />
+      <p set:html={t(k('meanwhileGit'))} />
+      <CodeBlock code={clone} lang="bash" title={t('registryData.terminal')} />
+      <p set:html={t(k('meanwhileCli'))} />
+      <CodeBlock code={query} lang="bash" title={t('registryData.terminal')} />
+    </article>
+  </DocLayout>
+</Page>

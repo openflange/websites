@@ -13,10 +13,12 @@ import * as ex from '@openflange/ui/lib/examples.mjs';
 import { useUi } from '@openflange/ui/lib/ui-i18n.mjs';
 import { useSite } from '../../lib/i18n.mjs';
 import { tool, toolLabel } from '../../lib/status.mjs';
-import { INSTALL, CLONE } from '../../content/examples.mjs';
+import { INSTALL } from '../../content/examples.mjs';
 const { t, l } = useSite(Astro);
 const ui = useUi(Astro);
-// Every command and output on this page was run with a build of the main branch of openflange-go, in a directory laid out exactly as the steps describe.
+// Every command and output on this page was run with openflange v0.0.1, in a directory laid out exactly as the steps describe:
+// a clone of openflange-go v0.0.1 and, next to it, the project directory my-first-pipeline (see the quickstart check in
+// the of-launch-fixes PR; the clone must not contain the project, or `openflange resolve` picks up the clone's own pipes).
 const cli = tool('cli');
 const toc = ['install', 'write', 'validate', 'run', 'connect', 'test', 'lock', 'visual'].map((id) => ({ depth: 2, id, text: t(`quickstart.toc.${id}`) }));
 const h = (id) => t(`quickstart.toc.${id}`);
@@ -69,10 +71,12 @@ tests:
       <p set:html={t('quickstart.install.p2')} />
       <CodeBlock code={`openflange version\n# openflange 0.0.1 (go1.27.1 linux/amd64)`} lang="bash" />
       <p set:html={t('quickstart.install.p3')} />
-      <CodeBlock code={`# or, from a clone (git checkout v0.0.1 for the release):\n${CLONE}\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"`} lang="bash" />
+      <CodeBlock code={`# or, from a clone of the release:\ngit clone --branch v0.0.1 https://github.com/openflange/openflange-go\ncd openflange-go\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"\ncd ..`} lang="bash" />
       <p>{t('quickstart.install.p4')}</p>
 
       <h2 id="write">{h('write')}</h2>
+      <p set:html={t('quickstart.write.p0')} />
+      <CodeBlock code={`mkdir my-first-pipeline && cd my-first-pipeline\nmkdir -p pipes/lowercase`} lang="bash" />
       <p set:html={t('quickstart.write.p1')} />
       <CodeBlock code={ex.LOWERCASE_MANIFEST} lang="markdown" title="pipes/lowercase/OPENFLANGE.md" />
       <p set:html={t('quickstart.write.p2')} />
@@ -94,7 +98,7 @@ tests:
 
       <h2 id="connect">{h('connect')}</h2>
       <p set:html={t('quickstart.connect.p1')} />
-      <CodeBlock code="cp -r openflange-go/examples/email/pipes/mask-email pipes/" lang="bash" />
+      <CodeBlock code="cp -r ../openflange-go/examples/email/pipes/mask-email pipes/" lang="bash" />
       <p>{t('quickstart.connect.p1b')}</p>
       <DiagramEmail variant="linear" bare />
       <CodeBlock code={ex.PIPELINE_YAML} lang="yaml" title="pipeline.yaml" />

@@ -164,7 +164,7 @@ const designer = tool('datatug-designer');
       <div class="section-head">
         <p class="eyebrow">{t('home.status.eyebrow')}</p>
         <h2 id="st-h">{t('home.status.h')}</h2>
-        <p>{t('home.status.p')}</p>
+        <p set:html={t('home.status.p')} />
       </div>
       <p class="muted" style="max-width:var(--measure)" set:html={t('home.perf')} />
       <StatusStrip groups={strip(['cli', 'go-sdk', 'starlark', 'std', 'lockfile', 'portable-tests', 'multi-port', 'http-serve', 'batch-mode', 'datatug-designer', 'tugql-pipes', 'releases', 'playground', 'installers', 'wasm'], ui.t)} />

@@ -9,5 +9,5 @@ export const nav = (t, l) => [
   { href: l('/etl/'), label: t('etl.nav') },
   { href: l('/cli/'), label: t('nav.cli') },
   { href: l('/sdk/go/'), label: t('nav.goSdk') },
-  { href: l('/playground/'), label: t('nav.playground') },
+  // The playground page stays (planned, noindex-free explainer) but is not in the navigation until it runs code.
 ];

@@ -36,8 +36,6 @@ const serve = statusOf(availability, 'tools', 'http-serve');
 const tugql = statusOf(availability, 'tools', 'tugql-pipes');
 const hasRfc2 = listRfcs().some((r) => r.slug === '0002-pipes-as-query-functions');
 const http = specs.find((s) => s.name === 'http');
-// The brand line stays English in every language; other languages add their own subtitle under it.
-const subtitle = locale === 'en' ? null : ui.t('brand.taglineSub');
 // The one-sentence definition, verbatim from the shared dictionary, and who publishes this site (JSON-LD).
 const definition = ui.t('brand.definition');
 const ORG_ID = 'https://openflange.org/#organization';
@@ -80,8 +78,7 @@ const jsonLd = {
     <div class="container hero-grid">
       <div>
         <p class="hero-problem">{t('home.problem')}</p>
-        <h1 lang={subtitle ? 'en' : undefined}>Different pipes. <em>One standard.</em></h1>
-        {subtitle && <p class="hero-sub" data-tagline-sub>{subtitle}</p>}
+        <h1>{t('home.h1a')} <em>{t('home.h1b')}</em></h1>
         <p class="lead">{t('home.lead')}</p>
         <div class="cluster" style="margin-bottom:1.25rem">
           <a class="button" href={l('/specs/')}>{t('home.ctaSpecs')} <Icon name="arrow-right" /></a>

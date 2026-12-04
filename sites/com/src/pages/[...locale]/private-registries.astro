@@ -30,7 +30,7 @@ const st = statusOf(availability, 'tools', 'private-registries');
     </div>
     <div style="max-width:var(--measure)"><CodeBlock code={`openflange search email --registry ./our-registry/dist/index.json\n# or, for every command in this shell:\nexport OPENFLANGE_REGISTRY=https://pipes.internal.example/index.json`} lang="bash" /></div>
     <div class="prose">
-      <p>{t('private.cliNote')}</p>
+      <p set:html={t('private.cliNote')} />
       <h2>{t('private.consideredTitle')}</h2>
       <ul>{t.get('private.considered').map((s) => <li>{s}</li>)}</ul>
       <p>{t('private.consideredNote')}</p>

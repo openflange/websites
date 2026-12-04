@@ -3,6 +3,7 @@ import { withLocales, localizeHtml } from '@openflange/ui/lib/i18n.mjs';
 import Page from '../../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import Verified from '@openflange/ui/components/Verified.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
 import IO from '@openflange/ui/components/IO.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
@@ -30,6 +31,7 @@ const d = (k) => t(`examplesPage.detail.${k}`);
   <PageHead title={ex.title} lead={ex.summary} eyebrow={ex.question} crumbs={[{ href: l('/examples/'), label: t('common.examples') }, { label: ex.title }]}>
     <Fragment slot="pills">
       <Pill kind="availability" status={status} label={exampleLabel(ex.slug)} />
+      {typeof ex.verified === 'boolean' && <Verified verified={ex.verified} />}
       {ex.tags.map((tag) => <span class={`chip chip--${tag}`}>{tag}</span>)}
     </Fragment>
   </PageHead>

@@ -33,8 +33,9 @@ const snippet = `nodes:\n  ${pipe.name.replace(/[^a-z0-9_-]/g, '-')}:\n    pipe:
 const cli = statusOf(availability, 'tools', 'cli');
 const datatug = statusOf(availability, 'tools', 'datatug-designer');
 const short = (s) => (s && s.length > 16 ? `${s.slice(0, 12)}…` : s);
-const desc = `${pipe.title} (${pipe.id}): ${pipe.description || t('pipePage.fallbackDesc')}`.slice(0, 300);
+const desc = t('pipePage.metaDesc', { title: pipe.title, id: pipe.id, description: pipe.description?.replace(/`/g, '') || t('pipePage.fallbackDesc') });
 const described = pipe.ports ? [...pipe.ports.inputs, ...pipe.ports.outputs].filter((p) => p.description) : [];
+import Ticks from '../../../../components/Ticks.astro';
 ---
 <Page title={`${pipe.title} — ${pipe.id}`} description={desc} ogType="article"
   next={[
@@ -55,7 +56,8 @@ const described = pipe.ports ? [...pipe.ports.inputs, ...pipe.ports.outputs].fil
         </div>
         <h1 lang={dataLang}>{pipe.title}</h1>
         <p class="pipe-id" style="font-size:var(--fs-sm);margin-bottom:0.75rem"><span data-pagefind-meta="id">{pipe.id}</span>{pipe.latestVersion && <span class="ver">v<span data-pagefind-meta="version">{pipe.latestVersion}</span></span>}</p>
-        {pipe.description && <p class="lead" lang={dataLang} data-pagefind-meta="description">{pipe.description}</p>}
+        {pipe.description && <p class="lead" lang={dataLang} data-desc={pipe.description} data-pagefind-meta="description[data-desc]"><Ticks text={pipe.description} /></p>}
+        {locale !== 'en' && <p class="source-lang-note" data-source-english data-pagefind-ignore>{t('sourceEnglish.pipe')}</p>}
         <div class="cluster" style="margin-top:1rem">
           {pipe.languages.map((x) => <span class={cls(x)}><span class="visually-hidden">{t('pipePage.languagePrefix')}</span>{labelOf(x)}<span hidden data-pagefind-filter="language">{x}</span></span>)}
           <DistChip type={pipe.distributionType} /><span hidden data-pagefind-filter="distribution">{pipe.distributionType}</span>

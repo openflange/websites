@@ -139,7 +139,13 @@ function init(root) {
     if (m.version) { const v = document.createElement('span'); v.className = 'ver'; v.textContent = `v${m.version}`; id.append(v); }
     const desc = document.createElement('p');
     desc.className = 'pipe-desc';
-    desc.textContent = m.description ?? '';
+    // backticked spans of the published description become <code> (as on the server-rendered cards)
+    String(m.description ?? '').split(/\x60([^\x60]+)\x60/).forEach((part, i) => {
+      if (!(i % 2)) { if (part) desc.append(part); return; }
+      const c = document.createElement('code');
+      c.textContent = part;
+      desc.append(c);
+    });
     if (dataLang) desc.lang = dataLang;
     let flags = '';
     if (m.unpublished) {

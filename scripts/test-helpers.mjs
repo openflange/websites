@@ -6,6 +6,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
 import { serve } from './serve.mjs';
+import { parseHeaderRules, headerPatternToRegExp, headersFor } from './hosting.mjs';
 
 export function build(siteDir, name, env = {}) {
   const out = path.join(siteDir, '.test-dist', name);
@@ -108,29 +109,9 @@ export async function withPagefindLang(out, lang, fn) {
   try { return await withPagefind(out, fn); } finally { if (had) globalThis.document = prev; else delete globalThis.document; }
 }
 
-/**
- * Parse a built `_headers` file into [{ pattern, headers: {name: value} }] (Cloudflare static-assets syntax:
- * an unindented URL pattern followed by indented `Name: value` lines; `*` is a greedy splat, `:name` one segment).
- */
-export function headerRules(out) {
-  const rules = [];
-  let cur = null;
-  for (const line of read(out, '_headers').split('\n')) {
-    if (!line.trim() || line.trim().startsWith('#')) continue;
-    if (!/^\s/.test(line)) { cur = { pattern: line.trim(), headers: {} }; rules.push(cur); continue; }
-    const m = /^\s+([^:]+):\s*(.*)$/.exec(line);
-    if (m && cur) cur.headers[m[1].toLowerCase()] = m[2];
-  }
-  return rules;
-}
-export const headerPatternToRegExp = (pattern) => new RegExp('^' + pattern.split(/(\*|:[A-Za-z_]\w*)/).map((part) =>
-  (part === '*' ? '.*' : /^:[A-Za-z_]/.test(part) ? '[^/]+' : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
-/** Headers the hosting applies to a URL path: every matching rule, later rules adding to earlier ones. */
-export function headersFor(rules, urlPath) {
-  const applied = {};
-  for (const r of rules) if (headerPatternToRegExp(r.pattern).test(urlPath)) Object.assign(applied, r.headers);
-  return applied;
-}
+/** Parse a built `_headers` file into [{ pattern, headers }] (see parseHeaderRules in hosting.mjs). */
+export const headerRules = (out) => parseHeaderRules(read(out, '_headers'));
+export { headerPatternToRegExp, headersFor };
 /**
  * Every HTML page of a build, under each URL form the hosting serves it at, that a `_headers` rule would re-type
  * (a Content-Type other than text/html) — e.g. `/schemas/*` re-typing the index page /schemas/. Must be empty.
@@ -145,6 +126,24 @@ export function retypedHtmlPages(out) {
       const type = headersFor(rules, url)['content-type'];
       if (type && !/^text\/html\b/i.test(type)) bad.push(`${url} -> ${type}`);
     }
+  }
+  return bad;
+}
+
+/**
+ * Markup printed as text: an i18n string with HTML rendered with `{…}` instead of `set:html` shows up in the page as
+ * escaped tags (`&lt;a href=…`, `&lt;code&gt;`). Code (`<pre>`, `<code>`), scripts and styles may legitimately
+ * show tags, so they are removed first. Returns ["<page>: …context…"] (empty = fine).
+ */
+export function escapedMarkup(out) {
+  const TAG = /&lt;\/?(?:a|code|strong|em|br|p|ul|ol|li|kbd|span|abbr)(?:\s|&gt;|\/&gt;)/;
+  const bad = [];
+  for (const rel of htmlFiles(out)) {
+    const html = read(out, rel)
+      .replace(/<(pre|code|script|style|template|textarea)\b[\s\S]*?<\/\1>/g, '')
+      .replace(/<[^>]+>/g, (tag) => tag.replace(/"[^"]*"/g, '""')); // attribute values (JSON-LD, data-*) are not page text
+    const m = TAG.exec(html);
+    if (m) bad.push(`${rel}: …${html.slice(Math.max(0, m.index - 80), m.index + 60).replace(/\s+/g, ' ')}…`);
   }
   return bad;
 }

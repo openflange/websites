@@ -205,3 +205,16 @@ test('agents: the recorded commands print the same thing when run again (needs O
   assert.deepEqual(diffs, [], `output differs from src/data/agents-run.json:\n${JSON.stringify(diffs, null, 2).slice(0, 4000)}`);
   assert.equal(stable('completed in 12ms'), stable('completed in 3µs'), 'durations are masked');
 });
+
+test('agents: the plugin-install note agrees with the home-page claim (verified with Claude Code 2.1.336 on 2026-12-04), in /agents/, /ru/agents/ and /agents.md', () => {
+  const ui = (locale) => JSON.parse(fs.readFileSync(path.join(site, `../../packages/ui/src/i18n/${locale}.json`), 'utf8'));
+  for (const [locale, rel, stale] of [['en', 'agents/index.html', /end to end/], ['ru', 'ru/agents/index.html', /пока не проверялась/]]) {
+    const note = dict(locale).agentsPage.install.notes.find((n) => n.includes('/plugin install'));
+    assert.ok(note.includes('Claude Code 2.1.336'), `${locale}: install note names the verified Claude Code version`);
+    assert.doesNotMatch(note, stale, `${locale}: install note still says the install was not run`);
+    assert.ok(ui(locale).agents.skillsValidated.includes('Claude Code 2.1.336'), `${locale}: home-page claim`);
+    assert.ok(read(b.out, rel).includes('2.1.336'), `${rel}: note rendered`);
+  }
+  const md = read(b.out, 'agents.md');
+  assert.ok(md.includes('Verified with Claude Code 2.1.336 on 2026-12-04') && !/has not yet been run end to end/.test(md), 'agents.md');
+});

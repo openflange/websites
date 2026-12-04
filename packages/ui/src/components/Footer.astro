@@ -12,7 +12,7 @@ const own = (html) => (site === 'org' ? html.replaceAll('href="https://openflang
   <div class="container">
     <h2 id="eco-h">{t('footer.related')}</h2>
     <div>
-      <a href="https://datatug.io/" rel="noopener">DataTug <Icon name="external" /></a>
+      <a href="https://datatug.app/" rel="noopener">DataTug <Icon name="external" /></a>
       <p>{t('footer.datatug')}</p>
     </div>
     <div>
@@ -50,12 +50,12 @@ const own = (html) => (site === 'org' ? html.replaceAll('href="https://openflang
           <li><a href={org('/governance/')}>{t('footer.governance')}</a></li>
           <li><a href={org('/licensing/')}>{t('footer.licensing')}</a></li>
           <li><a href={org('/brand/')}>{t('footer.brand')}</a></li>
+          <li><a href="https://github.com/openflange/.github/blob/main/SECURITY.md" rel="noopener">{t('footer.security')}</a></li>
         </ul>
       </nav>
     </div>
     <div class="footer-legal">
       <p set:html={own(t('footer.licences'))} />
-      <p set:html={own(t('footer.trademark'))} />
       <p>{t('footer.privacy')}</p>
     </div>
   </div>

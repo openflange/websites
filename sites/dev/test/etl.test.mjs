@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, read, has, canonical, withPagefindLang } from '../../../scripts/test-helpers.mjs';
+import { metaDescription } from '../../../packages/ui/src/lib/meta.mjs';
 import { FILES, STEPS, STD_NODES, INSTALL, CRON, ACTIONS, RECORD, stable } from '../src/content/etl.mjs';
 import { exampleFiles, runSteps, compareSteps, ETL_DIR } from '../scripts/etl-run.mjs';
 import { stdAvailable } from '../src/lib/std-dir.mjs';
@@ -45,7 +46,7 @@ test('etl: the page exists in both languages with its own title, description, ca
     assert.match(html, new RegExp(`<html[^>]* lang="${locale}"`));
     assert.equal(canonical(html), `https://openflange.dev${prefix(locale)}/etl/`);
     assert.ok(html.includes(`<title>${d.title} · `), `${rel}: title`);
-    assert.ok(decode(html).includes(`<meta name="description" content="${d.description}"`), `${rel}: description`);
+    assert.ok(decode(html).includes(`<meta name="description" content="${metaDescription(d.description)}"`), `${rel}: description`);
     for (const [lang, href] of [['en', 'https://openflange.dev/etl/'], ['ru', 'https://openflange.dev/ru/etl/'], ['x-default', 'https://openflange.dev/etl/']])
       assert.match(html, new RegExp(`<link rel="alternate" hreflang="${lang}" href="${href}"`), `${rel}: hreflang ${lang}`);
     assert.match(html, /<meta property="og:image" content="https:\/\/openflange\.dev\/og\.png"/);

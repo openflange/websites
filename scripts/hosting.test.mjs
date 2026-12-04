@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, has, htmlFiles, headerRules, headersFor, headerPatternToRegExp, retypedHtmlPages } from './test-helpers.mjs';
+import { build, has, htmlFiles, headerRules, headersFor, headerPatternToRegExp, retypedHtmlPages, escapedMarkup } from './test-helpers.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -24,6 +24,8 @@ for (const site of ['org', 'dev', 'com']) {
     const pages = htmlFiles(b.out);
     assert.ok(pages.length > 5, `${pages.length} HTML pages`);
     assert.deepEqual(retypedHtmlPages(b.out), []);
+    // Regression: dictionary strings with links or <code> rendered with {…} instead of set:html printed raw tags.
+    assert.deepEqual(escapedMarkup(b.out), [], 'HTML from a dictionary string is printed as text');
     const rules = headerRules(b.out);
     // A rule that sets Content-Type must name a file extension, never end in a bare splat or a directory.
     for (const r of rules) if (r.headers['content-type']) assert.match(r.pattern, /\.[a-z0-9]+$/i, `rule "${r.pattern}" sets Content-Type without naming a file extension`);

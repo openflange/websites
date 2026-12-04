@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, read, has, canonical, withPagefindLang } from '../../../scripts/test-helpers.mjs';
+import { metaDescription } from '../../../packages/ui/src/lib/meta.mjs';
 import { RECIPES, FIXTURES, INSTALL, transcript, terminal, stable } from '../src/content/recipes/index.mjs';
 import { recipeFiles, runRecipe, compareRuns } from '../scripts/recipes-run.mjs';
 import { stdAvailable, stdNames } from '../src/lib/std-dir.mjs';
@@ -81,7 +82,7 @@ test('recipes: every page exists in both languages with title, description, cano
       const title = slug ? d.items[slug].title : d.title;
       assert.ok(html.includes(`<title>${title} · `), `${rel}: title`);
       const description = slug ? `${d.items[slug].question} ${d.items[slug].summary}` : d.description;
-      assert.ok(decode(html).includes(`<meta name="description" content="${description}"`), `${rel}: description`);
+      assert.ok(decode(html).includes(`<meta name="description" content="${metaDescription(description)}"`), `${rel}: description`);
       if (locale === 'ru') assert.match(text(html.slice(html.indexOf('<h1'))), /[А-Яа-я]{4,}/, `${rel}: Russian text`);
     }
   }
@@ -251,7 +252,7 @@ test('recipes: honest about what was not run — Parquet, DuckDB, R, a real mode
   assert.match(en['csv-to-ndjson'].limits[0], /No Parquet/);
   assert.match(en['join-database-csv'].limits[0], /SQLite, not DuckDB/);
   assert.match(en['api-per-row-batch'].limits[0], /stand-in/);
-  assert.match(en['moving-average'].limits[6], /R version was not run here/);
+  assert.match(en['moving-average'].limits[6], /R version is not verified/);
   assert.match(en['summarise-with-llm'].notRun.p1, /Neither was run for this page/);
   assert.match(fs.readFileSync(path.join(FIXTURES, 'api-per-row-batch/files/fake-api.py'), 'utf8'), /LOCAL STAND-IN .* Not a real service/);
   // no secret and no real endpoint in any fixture

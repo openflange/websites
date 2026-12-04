@@ -164,9 +164,9 @@
     "terminal": "terminal",
     "directText": "Or skip the registry and reference the source directly:",
     "directTitle": "direct reference",
-    "datatugTitle": "Use in DataTug",
-    "datatugText": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources. In its pipeline designer, registry pipes can be found in the pipe library and dropped on the canvas; it writes the same reference shown here.",
-    "datatugOptional": "DataTug is optional. This pipe works with any tool that implements OpenFlange.",
+    "datatugTitle": "In DataTug (in development)",
+    "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is a tool, in development, to build pipelines visually and run them with different databases as sources. Its pipeline designer is planned to let you find registry pipes in a pipe library and drop them on the canvas, writing the same reference shown here. It is not released yet.",
+    "datatugOptional": "DataTug will be optional. This pipe already works with any tool that implements OpenFlange, such as the openflange CLI.",
     "contractTitle": "Contract",
     "noPorts": "This registry index does not include port details. The manifest linked under “Versions” is the authoritative contract: it lists every input, output and parameter.",
     "identifier": "Identifier",
@@ -201,7 +201,8 @@
       "runDesc": "Quickstart on openflange.dev.",
       "add": "Add your own pipe"
     },
-    "cliInstall": "The <code>openflange</code> CLI, release v0.0.1 (experimental):"
+    "cliInstall": "The <code>openflange</code> CLI, release v0.0.1 (experimental):",
+    "metaDesc": "{title} ({id}): {description}"
   },
   "contribute": {
     "title": "Add a pipe",
@@ -307,8 +308,8 @@
     "queryP1": "In a checkout of the repository, the <a href=\"https://github.com/ingitdb/ingitdb-cli\" rel=\"noopener\">inGitDB CLI</a> (v0.71 or newer) runs queries over the records. For example, the id, title and licence of every pipe from one publisher:",
     "queryP2": "The command is shown literally. Its output depends on the commit you have checked out, so none is reproduced here.",
     "terminal": "terminal",
-    "ovdbP1": "The registry is also prepared for the <a href=\"https://directory.openvaultdb.com/\" rel=\"noopener\">OpenVaultDB Directory</a>, where databases can be found and queried through one protocol. The publisher manifest and the discovery document are written; the deployment they point at does not exist yet, so the registry is not listed or served there.",
-    "ovdbP2": "Until that is live, use the files, the index or the inGitDB CLI. They need no server.",
+    "ovdbP1": "The registry is also described as an <a href=\"/ovdb/dbs/registry/\">OpenVaultDB database</a>, and is <a href=\"https://directory.openvaultdb.com/ovdb/openflange.com/ovdb/dbs/registry/\" rel=\"noopener\">listed in the OpenVaultDB Directory as a draft</a>. It is not yet served: querying it through OpenVaultDB Cloud is not live.",
+    "ovdbP2": "Meanwhile, use the files, the index or the inGitDB CLI. They need no server.",
     "next": {
       "browse": "Browse the directory",
       "browseDesc": "The same data, as pages with search.",
@@ -381,7 +382,7 @@
       "title": "Use a block",
       "text": "A block is one <code>pipe:</code> line in a pipeline file. A standard block is written <code>std:&lt;name&gt;</code>; a registry block is written <code>&lt;publisher&gt;/&lt;name&gt;@&lt;version range&gt;</code>. Connections are written once, on the step that consumes the data.",
       "stdText": "Extract, transform and load with three standard blocks:",
-      "runText": "The file source and the file sink touch the disk, so the run has to grant them the two directories:",
+      "runText": "The file source and the file sink touch the disk, so the run has to grant them the two directories. The sink writes into <code>./out</code>, which must exist:",
       "terminal": "terminal",
       "cli": "The <code>openflange</code> CLI is in release v0.0.1 (experimental).",
       "registryText": "A registry block is referenced the same way. For example, <a href=\"{href}\"><code>{id}</code></a>:",
@@ -435,5 +436,35 @@
       "add": "Add a pipe",
       "data": "The registry as data"
     }
+  },
+  "ovdbPage": {
+    "title": "The registry as an OpenVaultDB database",
+    "description": "The OpenFlange registry as an OpenVaultDB database: listed in the OpenVaultDB Directory as a draft, not yet queryable. Use index.json, Git or the inGitDB CLI.",
+    "lead": "The OpenFlange registry is described as an OpenVaultDB database, and this address is its identity. It is listed in the OpenVaultDB Directory as a draft; querying it through OpenVaultDB is not live yet.",
+    "toc": {
+      "what": "What this database is",
+      "directory": "In the OpenVaultDB Directory",
+      "query": "Querying through OpenVaultDB",
+      "meanwhile": "Meanwhile: three ways that work today"
+    },
+    "whatP1": "The registry is an <a href=\"https://ingitdb.com/\" rel=\"noopener\">inGitDB</a> database: a Git repository in which every record is one YAML file, in two collections — <code>pipes</code> (one record per pipe: publisher, name, licence, distribution and a version history pinned to commits) and <code>publishers</code> (one record per namespace). It holds metadata only; the registry never hosts or runs pipe code.",
+    "whatP2": "For <a href=\"https://github.com/openvaultdb\" rel=\"noopener\">OpenVaultDB</a> the repository adds a publisher manifest (<code>OVDB.md</code>, <code>ovdb.yaml</code>) and a ModelSpec model of the two record types. The database’s canonical identity is <code>https://openflange.com/ovdb/dbs/registry</code> — this page. The records and the model are dedicated to the public domain (CC0-1.0); each pipe keeps its own licence.",
+    "directoryP1": "The database is <a href=\"https://directory.openvaultdb.com/ovdb/openflange.com/ovdb/dbs/registry/\" rel=\"noopener\">listed in the OpenVaultDB Directory</a> with the status <strong>draft</strong>: the listing describes the database, its model and its licences, but there is no live deployment behind it yet.",
+    "queryP1": "Querying the registry through OpenVaultDB Cloud is <strong>not live yet</strong>. The read-only deployment is prepared but not served, and this site does not publish an OpenVaultDB discovery document. This page will say so when that changes.",
+    "meanwhileIndex": "<strong>The index.</strong> Every build of this site publishes all entries as one static JSON file with CORS, <a href=\"/index.json\">/index.json</a>, and as <a href=\"/index.ndjson\">/index.ndjson</a> with one entry per line. The <code>openflange</code> CLI reads it by default.",
+    "meanwhileGit": "<strong>The Git repository.</strong> Clone <a href=\"https://github.com/openflange/registry\" rel=\"noopener\">github.com/openflange/registry</a> and you have every record and its history.",
+    "meanwhileCli": "<strong>The inGitDB CLI.</strong> In the clone, the <a href=\"https://github.com/ingitdb/ingitdb-cli\" rel=\"noopener\">inGitDB CLI</a> (v0.71 or newer) queries the records. The command is shown literally; its output depends on the commit you have checked out.",
+    "next": {
+      "data": "The registry as data",
+      "dataDesc": "Files, index and queries, in more detail.",
+      "browse": "Browse the directory",
+      "browseDesc": "The same data, as pages with search.",
+      "format": "Registry format",
+      "formatDesc": "Section 3.2 of the specification describes this publication."
+    }
+  },
+  "sourceEnglish": {
+    "list": "Source text is in English: pipe titles and descriptions come from the registry and the pipes’ manifests and are not translated.",
+    "pipe": "Source text is in English: the title, description and port notes of this pipe come from its registry entry and manifest and are not translated."
   }
 }

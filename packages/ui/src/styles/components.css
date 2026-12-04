@@ -185,6 +185,13 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 .window .codeblock-head { display: none; }
 /* CSS-only tabs (radio inputs): keyboard accessible, no JS needed */
 .tabs { display: flex; flex-wrap: wrap; gap: 0.15rem; flex: 1; min-width: 0; align-self: stretch; align-items: stretch; }
+/* Phones: the tab labels stay on one line (scrolling sideways inside the bar if they must) and the decorative dots go. */
+@media (max-width: 40rem) {
+  .window-bar { gap: 0.4rem; padding: 0 0.5rem; }
+  .window-dots { display: none; }
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs label { padding: 0 0.55rem; white-space: nowrap; }
+}
 .tabs label { display: inline-flex; align-items: center; padding: 0 0.8rem; font: 500 var(--fs-xs) / 1 var(--font-mono); color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; min-height: 2.6rem; }
 .tabs label:hover { color: var(--text); }
 .tabbed > input { position: absolute; opacity: 0; pointer-events: none; }
@@ -243,6 +250,8 @@ kbd { font: 500 0.7rem / 1 var(--font-mono); border: 1px solid var(--border-stro
 .step::before { content: counter(step); position: absolute; top: 0; left: 0; width: 2.25rem; height: 2.25rem; border-radius: 50%; display: grid; place-items: center; font: 700 1rem / 1 var(--font-display); color: var(--accent-contrast); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
 .step::after { content: ''; position: absolute; top: 1.1rem; left: 3rem; right: -0.5rem; border-top: 1px dashed var(--border-strong); }
 .step:last-child::after { display: none; }
+/* The dashed connector only makes sense while the steps sit side by side in one row (three steps of at least 17rem). */
+@media (max-width: 63.99rem) { .step::after { display: none; } }
 .step h3 { font-size: 1.12rem; margin-bottom: 0.35rem; }
 .step p { color: var(--muted); font-size: var(--fs-sm); }
 

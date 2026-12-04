@@ -18,6 +18,9 @@
 .dir-active button:hover { border-color: var(--accent); }
 .dir-active .icon { width: 0.85rem; height: 0.85rem; }
 
+/* The filters column is data-js-show: it needs a display of its own, or the browser's [hidden] rule keeps it out of
+   the grid until directory.js runs and the results jump from the first column to the second (layout shift). */
+.filters { display: block; }
 .filters h2 { font: 600 var(--fs-xs) / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
 .filters-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; min-height: 2rem; }
 .filter-group { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
@@ -71,3 +74,5 @@
 .dir-more { display: flex; justify-content: center; margin-top: var(--s-5); }
 .pipe-flags { margin: 0; position: relative; }
 .pipe-flags .pill { font-size: 0.7rem; }
+/* RU pages: registry text (titles, descriptions) is shown in the original English. */
+.source-lang-note { font-size: var(--fs-sm); color: var(--muted); margin: 0.25rem 0 0.75rem; max-width: var(--measure); }

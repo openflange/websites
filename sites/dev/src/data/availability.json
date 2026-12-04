@@ -30,8 +30,8 @@
       "status": "in-development"
     },
     "tugql-pipes": {
-      "status": "available",
-      "label": "available-from-source"
+      "status": "in-development",
+      "label": "on-main-not-released"
     },
     "playground": {
       "status": "planned"
@@ -50,7 +50,7 @@
     },
     "ovdb-directory": {
       "status": "in-development",
-      "label": "prepared-not-yet-live"
+      "label": "listed-draft-not-served"
     },
     "starlark": {
       "status": "available",

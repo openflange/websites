@@ -71,8 +71,8 @@
   },
   "footer": {
     "related": "Related projects",
-    "datatug": "Visual pipelines over your databases. The first visual tool built on OpenFlange; the standard does not depend on it.",
-    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (table form available in the tugql Go package).",
+    "datatug": "A visual pipeline builder and runner over your databases, in development. Its OpenFlange pipelines are not released yet; the standard does not depend on it.",
+    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (the table form is on the main branch of the tugql Go package, not yet released).",
     "thisSite": "This site",
     "sites": "OpenFlange sites (footer)",
     "project": "Project",
@@ -80,8 +80,8 @@
     "licensing": "Licensing",
     "brand": "Brand policy (draft)",
     "licences": "Licences: software, schemas and code examples — Apache-2.0. Specifications and documentation — CC BY 4.0. Contributed registry metadata — CC0-1.0. Pipe authors choose their own licences. <a href=\"https://openflange.org/licensing/\">Details</a>.",
-    "trademark": "Trademark status: not yet cleared — <a href=\"https://openflange.org/brand/\">draft brand policy</a>. “OpenFlange” is used as a working name.",
-    "privacy": "No tracking, no cookies, no third-party requests. Fonts are self-hosted."
+    "privacy": "No tracking, no cookies, no third-party requests. Fonts are self-hosted.",
+    "security": "Security policy"
   },
   "maturity": {
     "proposed": {
@@ -119,7 +119,9 @@
       "proposed-in-development": "Proposed · in development",
       "prepared-not-yet-live": "Prepared — not yet live",
       "available-from-source": "Available from source",
-      "release-v001": "Available — v0.0.1 (experimental)"
+      "release-v001": "Available — v0.0.1 (experimental)",
+      "listed-draft-not-served": "Listed as a draft · not yet served",
+      "on-main-not-released": "On main · not yet released"
     }
   },
   "status": {
@@ -152,7 +154,7 @@
       "registry": "Registry",
       "registrySub": "Git-backed discovery",
       "sdkSub": "reference runner",
-      "datatugSub": "visual designer",
+      "datatugSub": "designer, in development",
       "other": "Any other tool",
       "otherSub": "can implement it",
       "inproc": "In-process",
@@ -162,10 +164,10 @@
       "composite": "Composite",
       "compositeSub": "nested pipeline",
       "implements": "implements",
-      "imports": "imports",
+      "imports": "will import",
       "indexes": "indexes pipes",
-      "title": "The specification is independent. The Go SDK and CLI implement it; DataTug imports the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
-      "caption": "The standard stands alone. DataTug consumes the shared implementation rather than defining a second contract, and no central registry is required."
+      "title": "The specification is independent. The Go SDK and CLI implement it; DataTug, in development, is being built on the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
+      "caption": "The standard stands alone. DataTug (in development) is being built on the shared implementation rather than defining a second contract, and no central registry is required."
     },
     "email": {
       "once": "runs once",
@@ -235,11 +237,11 @@
     },
     "datatug-designer": {
       "name": "DataTug visual pipeline designer",
-      "note": "First visual implementation; not yet released."
+      "note": "First visual implementation, in development; not yet released."
     },
     "tugql-pipes": {
       "name": "Pipes inside TugQL queries",
-      "note": "Table form: available in the tugql Go package (dal-go/dalgo, merged to main, not yet tagged). Scalar form: proposed (RFC 0002). Docs: tugql.org/docs/pipes."
+      "note": "Table form: on the main branch of the tugql Go package (dal-go/dalgo), not yet released. Scalar form: proposed (RFC 0002). Docs: tugql.org/docs/pipes."
     },
     "playground": {
       "name": "Browser playground",
@@ -263,7 +265,7 @@
     },
     "ovdb-directory": {
       "name": "Listing in the OpenVaultDB Directory",
-      "note": "The discovery document is prepared; the deployment it points at does not exist yet."
+      "note": "Listed in the OpenVaultDB Directory as a draft; the deployment is prepared but not served, so the registry cannot be queried through OpenVaultDB yet."
     },
     "starlark": {
       "name": "Starlark pipes",
@@ -330,6 +332,16 @@
     "skillsPending": "An agent skills repository is in preparation and is not published yet.",
     "skillsInstall": "In Claude Code: <code>/plugin marketplace add openflange/ai-plugin</code>, then <code>/plugin install openflange@openflange</code>.",
     "skillsOther": "Other agents: see the <a href=\"https://github.com/openflange/ai-plugin#readme\" rel=\"noopener\">README</a> for an AGENTS.md snippet and a Cursor rule.",
-    "skillsValidated": "The install commands come from Claude Code’s documentation and the plugin passes <code>claude plugin validate</code>; the install has not yet been run end to end."
+    "skillsValidated": "Verified with Claude Code 2.1.336 on 2026-12-04: <code>/plugin marketplace add</code>, <code>/plugin install</code> and <code>claude plugin validate</code> all succeed."
+  },
+  "verified": {
+    "yes": {
+      "label": "Verified with openflange v0.0.1",
+      "hint": "The commands were re-run with the openflange v0.0.1 CLI and the output matched."
+    },
+    "no": {
+      "label": "Not verified",
+      "hint": "The commands and output are copied from the repository; they were not re-run for this page."
+    }
   }
 }

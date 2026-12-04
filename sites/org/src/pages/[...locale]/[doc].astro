@@ -46,6 +46,11 @@ const mdUrl = source ? `/${slug}.md` : null;
   </PageHead>
   <DocLayout toc={rendered.toc}>
     {mdUrl && <p class="doc-md" data-pagefind-ignore><MarkdownActions href={mdUrl} /></p>}
+    {slug === 'brand' && (
+      <Callout variant="warning" title={t('doc.trademarkTitle')}>
+        <p data-trademark-status>{t('doc.trademark')}</p>
+      </Callout>
+    )}
     {foreign && (
       <Callout variant="note" title={t('doc.englishTitle')}>
         <p data-english-source-note>{t('doc.englishText')}</p>
