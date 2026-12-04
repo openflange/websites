@@ -93,9 +93,10 @@ test('etl: ends with the shared strip — three cross-site links, this site mark
     assert.match(strip, /aria-current="page"/);
     assert.ok(text(strip).includes(uiDict(locale).etl.org.title));
     assert.ok(strip.includes('href="https://datatug.app/"'));
-    const status = availability.tools['datatug-designer'].status;
-    assert.equal(status, 'in-development');
-    assert.ok(strip.includes(`pill--${status}`) || strip.includes(`data-status="${status}"`) || text(strip).includes(uiDict(locale).availability[status]?.label ?? uiDict(locale).availability[status]), `${rel}: DataTug status pill`);
+    for (const [key, subject] of [['datatug-pipelines', 'runner'], ['datatug-designer', 'designer']]) {
+      const st = availability.tools[key].status;
+      assert.ok(strip.includes(`pill--${st}`) && text(strip).includes(uiDict(locale).datatugPill[subject][st]), `${rel}: DataTug ${subject} pill, ${st}, naming its subject`);
+    }
     // the body cross-links the other two sites' ETL pages too
     const body = section(html, 'data-etl-elsewhere');
     assert.ok(body.includes(`href="https://openflange.dev${p}/etl/"`) && body.includes(`href="https://openflange.com${p}/etl/"`), `${rel}: body cross-links`);
@@ -157,28 +158,31 @@ test('etl: the composition is a pipeline v0.1 file, marked as an illustration, w
   }
 });
 
-test('etl: the four surfaces carry their status from availability.json; TugQL table form on main (not released), DataTug in development', () => {
+test('etl: the four surfaces carry their status from availability.json; TugQL table form released in the dalgo v0.105.0 library, no host; DataTug CLI pipelines released, its designer in development', () => {
   const ui = { en: uiDict('en'), ru: uiDict('ru') };
   for (const [locale, rel] of Object.entries(PAGES)) {
     const surfaces = section(read(b.out, rel), 'data-etl-surfaces');
     const t = text(surfaces);
-    for (const key of ['cli', 'http-serve', 'tugql-pipes', 'datatug-designer']) {
+    for (const key of ['cli', 'http-serve', 'tugql-pipes', 'datatug-pipelines', 'datatug-designer']) {
       const tool = availability.tools[key];
       const cell = new RegExp(`data-etl-surface="${key}">([\\s\\S]*?)</span>\\s*(?:<a|</div>)`).exec(surfaces);
       assert.ok(cell, `${rel}: status cell for ${key}`);
-      const expected = tool.label ? ui[locale].availability.custom[tool.label] : null;
+      const subject = { 'datatug-pipelines': 'runner', 'datatug-designer': 'designer' }[key];
+      const expected = subject ? ui[locale].datatugPill[subject][tool.status] : tool.label ? ui[locale].availability.custom[tool.label] : null;
       if (expected) assert.ok(text(cell[1]).includes(expected), `${rel}: ${key} is labelled "${expected}"`);
       assert.ok(cell[1].includes(tool.status), `${rel}: ${key} pill carries status ${tool.status}`);
     }
-    assert.equal(availability.tools['tugql-pipes'].status, 'in-development');
+    assert.deepEqual(availability.tools['tugql-pipes'], { status: 'available', label: 'library-dalgo-v0105' }, 'table form released in dalgo v0.105.0, a library');
+    assert.equal(availability.tools['datatug-pipelines'].status, 'available', 'DataTug CLI v0.162.0');
+    assert.equal(availability.tools['datatug-designer'].status, 'in-development');
     assert.ok(surfaces.includes('href="https://tugql.org/docs/pipes/"'), `${rel}: TugQL draft syntax link`);
     assert.ok(t.includes('tugql'), `${rel}: names the tugql Go package`);
     assert.ok(code(surfaces).includes('openflangerunstd:cast') && code(surfaces).includes('openflangeservestd:cast'));
     assert.ok(surfaces.includes(`href="https://openflange.dev${prefix(locale)}/cli/"`));
     assert.ok(surfaces.includes(`href="${prefix(locale)}/http/v0.1/"`));
   }
-  assert.match(dict('en').etl.surfaces.tugqlText, /on the main branch of the <code>tugql<\/code> Go package \(dal-go\/dalgo\), not yet released; the scalar form is proposed/);
-  assert.match(dict('ru').etl.surfaces.tugqlText, /есть в ветке main Go-пакета <code>tugql<\/code> \(dal-go\/dalgo\), но ещё не выпущена; скалярная форма предложена/);
+  assert.match(dict('en').etl.surfaces.tugqlText, /in the <code>tugql<\/code> Go package, released in dal-go\/dalgo v0\.105\.0 \(a library; no released DataTug runs it yet\); the scalar form is proposed/);
+  assert.match(dict('ru').etl.surfaces.tugqlText, /есть в Go-пакете <code>tugql<\/code>, выпущена в dal-go\/dalgo v0\.105\.0 \(это библиотека; выпущенный DataTug её пока не выполняет\); скалярная форма предложена/);
 });
 
 test('etl: links the small specifications, governance and the standard pipes catalogue; says what the standard is not', () => {

@@ -23,7 +23,7 @@ const registry = loadRegistry();
 const { pipes, facets } = registry;
 const has = pipes.length > 0;
 // The "one line" snippet: a fixed, real reference (not whichever pipe sorts first), so the fragment is always a
-// valid node. Checked with openflange v0.0.1: inside a pipeline with `outputs: {email: {from: mask.outputs.email}}`
+// valid node. Checked with openflange v0.0.2: inside a pipeline with `outputs: {email: {from: mask.outputs.email}}`
 // it validates and masks "Alice@Example.com" to "A***e@Example.com".
 const ONE_LINE = `nodes:
   mask:

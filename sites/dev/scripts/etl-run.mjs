@@ -3,7 +3,7 @@
 //   OPENFLANGE_BIN=/path/to/openflange node scripts/etl-run.mjs            # write src/data/etl.json
 //   OPENFLANGE_BIN=/path/to/openflange node scripts/etl-run.mjs --check    # verify the recorded file, write nothing
 //
-// The example is read from ETL_DIR (default: vendor/etl-csv, a snapshot of openflange-go examples/etl-csv at v0.0.1). Every step of
+// The example is read from ETL_DIR (default: vendor/etl-csv, a snapshot of openflange-go examples/etl-csv at v0.0.2). Every step of
 // src/content/etl.mjs runs with /bin/sh in a fresh copy of that directory, without the lockfile; the lockfile that
 // `openflange resolve` writes there must equal the checked-in one byte for byte. OPENFLANGE_GO (default
 // ../../../openflange-go) names the checkout the binary was built from; its commit is recorded.

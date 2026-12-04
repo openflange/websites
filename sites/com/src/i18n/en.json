@@ -164,9 +164,9 @@
     "terminal": "terminal",
     "directText": "Or skip the registry and reference the source directly:",
     "directTitle": "direct reference",
-    "datatugTitle": "In DataTug (in development)",
-    "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is a tool, in development, to build pipelines visually and run them with different databases as sources. Its pipeline designer is planned to let you find registry pipes in a pipe library and drop them on the canvas, writing the same reference shown here. It is not released yet.",
-    "datatugOptional": "DataTug will be optional. This pipe already works with any tool that implements OpenFlange, such as the openflange CLI.",
+    "datatugTitle": "In DataTug",
+    "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> runs OpenFlange pipelines with different databases as sources: the DataTug CLI, since v0.162.0. Its visual pipeline designer, in development, is planned to let you find registry pipes in a pipe library and drop them on the canvas, writing the same reference shown here.",
+    "datatugOptional": "DataTug is optional. This pipe already works with any tool that implements OpenFlange, such as the openflange CLI.",
     "contractTitle": "Contract",
     "noPorts": "This registry index does not include port details. The manifest linked under “Versions” is the authoritative contract: it lists every input, output and parameter.",
     "identifier": "Identifier",
@@ -201,7 +201,7 @@
       "runDesc": "Quickstart on openflange.dev.",
       "add": "Add your own pipe"
     },
-    "cliInstall": "The <code>openflange</code> CLI, release v0.0.1 (experimental):",
+    "cliInstall": "The <code>openflange</code> CLI, release v0.0.2 (experimental):",
     "metaDesc": "{title} ({id}): {description}"
   },
   "contribute": {
@@ -261,7 +261,7 @@
       "Generate <code>index.json</code> from it, the same way the public registry does.",
       "Point the CLI at that file or URL."
     ],
-    "cliNote": "The CLI is in release v0.0.1 (experimental): <code>go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1</code>. No central registry is ever required: a pipe can always be referenced by path, Git URL, npm package or HTTPS URL.",
+    "cliNote": "The CLI is in release v0.0.2 (experimental): <code>go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2</code>. No central registry is ever required: a pipe can always be referenced by path, Git URL, npm package or HTTPS URL.",
     "consideredTitle": "What is being considered",
     "considered": [
       "A hosted option for teams that do not want to run the build themselves.",
@@ -384,7 +384,7 @@
       "stdText": "Extract, transform and load with three standard blocks:",
       "runText": "The file source and the file sink touch the disk, so the run has to grant them the two directories. The sink writes into <code>./out</code>, which must exist:",
       "terminal": "terminal",
-      "cli": "The <code>openflange</code> CLI is in release v0.0.1 (experimental).",
+      "cli": "The <code>openflange</code> CLI is in release v0.0.2 (experimental).",
       "registryText": "A registry block is referenced the same way. For example, <a href=\"{href}\"><code>{id}</code></a>:",
       "registryNote": "Port names are part of each block’s contract. Read them on the block’s page before you wire it, and let the lockfile pin the version you got.",
       "more": "The contract every block follows is <a href=\"{org}\">the standard, seen through ETL</a>. Building, testing and locking a pipeline from the command line is covered in <a href=\"{dev}\">the platform’s ETL guide</a>."

@@ -208,8 +208,9 @@ test('sample-data banner and noindex apply to /etl/ on fixture builds only', () 
   }
 });
 
-test('ends with the shared ETL strip: this site marked, the other entry points linked, DataTug status from the availability file', () => {
+test('ends with the shared ETL strip: this site marked, the other entry points linked, DataTug statuses (CLI pipelines, designer) from the availability file', () => {
   const availability = JSON.parse(fs.readFileSync(path.resolve(site, '../dev/src/data/availability.json'), 'utf8'));
+  const runner = availability.tools['datatug-pipelines'].status;
   const status = availability.tools['datatug-designer'].status;
   for (const [rel, pre] of PAGES) {
     const html = read(sample.out, rel);
@@ -217,7 +218,8 @@ test('ends with the shared ETL strip: this site marked, the other entry points l
     for (const href of [`https://openflange.org${pre}/etl/`, `https://openflange.dev${pre}/etl/`, 'https://datatug.app/']) assert.ok(strip.includes(`href="${href}"`), href);
     assert.ok(!strip.includes(`href="https://openflange.com${pre}/etl/"`), 'the current site is not linked');
     assert.match(strip, /aria-current="page"/);
-    assert.ok(strip.includes(`pill--${status}`), `DataTug pill ${status}`);
+    assert.ok(strip.includes(`pill--${status}`) && strip.includes('data-datatug="datatug-designer"'), `DataTug designer pill ${status}`);
+    assert.ok(strip.includes(`pill--${runner}`) && strip.includes('data-datatug="datatug-pipelines"'), `DataTug CLI pipelines pill ${runner}`);
     // the body cross-links the other two ETL pages as well
     const body = html.slice(0, html.indexOf('data-etl-strip'));
     assert.ok(body.includes(`href="https://openflange.org${pre}/etl/"`) && body.includes(`href="https://openflange.dev${pre}/etl/"`));

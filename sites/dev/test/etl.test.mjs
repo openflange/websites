@@ -100,9 +100,10 @@ test('etl: ends with the shared strip — three cross-site links, this site mark
     assert.match(strip, /aria-current="page"/);
     assert.ok(text(strip).includes(uiDict(locale).etl.dev.title));
     assert.ok(strip.includes('href="https://datatug.app/"'));
-    const status = availability.tools['datatug-designer'].status;
-    assert.equal(status, 'in-development');
-    assert.ok(text(strip).includes(uiDict(locale).availability[status].label), `${rel}: DataTug status pill`);
+    for (const [key, subject] of [['datatug-pipelines', 'runner'], ['datatug-designer', 'designer']]) {
+      const st = availability.tools[key].status;
+      assert.ok(strip.includes(`pill--${st}`) && text(strip).includes(uiDict(locale).datatugPill[subject][st]), `${rel}: DataTug ${subject} pill, ${st}, naming its subject`);
+    }
     // body cross-links to the other two sites' ETL pages, in the page's language
     const body = html.slice(html.indexOf('data-etl-page'), html.indexOf('data-etl-strip'));
     assert.ok(body.includes(`href="https://openflange.org${p}/etl/"`) && body.includes(`href="https://openflange.com${p}/etl/"`), `${rel}: body cross-links`);
@@ -149,12 +150,20 @@ test('etl: every command and its recorded output is on the page exactly; exit st
   assert.match(RECORD.steps.test.stdout, /ok 7 tests passed in 2 files/);
 });
 
+// The example's README (upstream, byte-identical in openflange-go v0.0.1 and v0.0.2, not shown on the page) was verified with
+// openflange 0.0.1. One output differs under v0.0.2, by design: `validate` compiles as `run` would and leaves the unbound optional
+// output out, so it counts 9 edges where the README shows 10. Every other output must still match; when upstream refreshes the
+// README for a newer release, this exception fails and must be removed.
+const README_VERSION = 'openflange 0.0.1';
+const README_LAG = { validate: 'valid: . (8 nodes, 10 edges)' };
+
 test('etl: the README of the example quotes the same commands and outputs, and names the commit', () => {
   const readme = RECORD.files['README.md'];
   for (const s of STEPS) {
     const r = RECORD.steps[s.id];
     assert.ok(readme.includes(r.command), `README: command of ${s.id}`);
-    if (terminal(r)) assert.ok(stable(readme).includes(stable(terminal(r))), `README: output of ${s.id}`);
+    if (README_LAG[s.id]) assert.ok(readme.includes(README_LAG[s.id]) && !readme.includes(terminal(r)), `README: ${s.id} still shows the ${README_VERSION} output`);
+    else if (terminal(r)) assert.ok(stable(readme).includes(stable(terminal(r))), `README: output of ${s.id}`);
   }
   assert.ok(readme.includes(RECORD.files['orders.csv']));
   assert.ok(readme.includes(RECORD.steps.run.files['totals.csv']) && readme.includes(RECORD.steps.run.files['rejected.ndjson']));
@@ -162,7 +171,7 @@ test('etl: the README of the example quotes the same commands and outputs, and n
   const named = readme.match(/\b[0-9a-f]{40}\b/g) ?? [];
   if (named.length) assert.ok(named.includes(RECORD.commit), 'a commit named in the README is the one the record was made with');
   else assert.match(readme, /commit that\s+added this directory/, 'README says which commit it was verified with');
-  assert.ok(readme.includes(RECORD.version.split(' (')[0]));
+  assert.ok(readme.includes(README_VERSION), 'README names the version it was verified with');
   for (const rel of Object.values(PAGES)) {
     const html = read(b.out, rel);
     const line = html.slice(html.indexOf('data-etl-verified'), html.indexOf('</p>', html.indexOf('data-etl-verified')));
@@ -187,8 +196,8 @@ test('etl: every standard pipe of the pipeline is used in pipeline.yaml and link
 
 test('etl: honest about what it is not and what was not run; scheduling snippets are labelled illustrations', () => {
   assert.equal(CRON.split('\n').length, 5, 'the cron snippet is five lines');
-  assert.ok(ACTIONS.includes(INSTALL) && INSTALL.endsWith('/cmd/openflange@v0.0.1'), 'the workflow installs release v0.0.1');
-  assert.doesNotMatch(`${CRON}\n${ACTIONS}`, /cmd\/openflange@(?!v0\.0\.1\b)|@latest/, 'the only openflange version pinned is the release');
+  assert.ok(ACTIONS.includes(INSTALL) && INSTALL.endsWith('/cmd/openflange@v0.0.2'), 'the workflow installs release v0.0.2');
+  assert.doesNotMatch(`${CRON}\n${ACTIONS}`, /cmd\/openflange@(?!v0\.0\.2\b)|@latest/, 'the only openflange version pinned is the release');
   for (const [locale, rel] of Object.entries(PAGES)) {
     const html = read(b.out, rel);
     const d = dict(locale).etl;
@@ -203,7 +212,7 @@ test('etl: honest about what it is not and what was not run; scheduling snippets
     assert.ok(html.includes(`href="${prefix(locale)}/concepts/batch/"`), `${rel}: links the batch concept`);
     assert.ok(has(b.out, 'concepts/batch/index.html'));
     assert.ok(html.includes('href="https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md"'), `${rel}: links RFC 0003`);
-    assert.ok(body.includes(uiDict(locale).availability.custom['release-v001']), `${rel}: the CLI is labelled available — v0.0.1`);
+    assert.ok(body.includes(uiDict(locale).availability.custom['release-v002']), `${rel}: the CLI is labelled available — v0.0.2`);
   }
   assert.match(text(read(b.out, PAGES.en)), /OpenFlange is not a scheduler\./);
   assert.match(text(read(b.out, PAGES.en)), /Run it from cron, CI or your orchestrator\./);

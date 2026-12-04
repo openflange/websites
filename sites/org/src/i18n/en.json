@@ -158,7 +158,7 @@
       "httpTitle": "Over HTTP",
       "httpText": "Serve the same pipeline; any HTTP client streams records in and out.",
       "datatugTitle": "On a canvas, in DataTug",
-      "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is being built to design pipelines visually and run them with your databases as sources. Its OpenFlange pipelines are in development and not released yet. It will be one visual implementation of OpenFlange, not a requirement: the standard works without it, and any tool can implement it.",
+      "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> runs OpenFlange pipelines with your databases as sources: the DataTug CLI, since v0.162.0. Its visual designer is in development. DataTug is one implementation of OpenFlange, not a requirement: the standard works without it, and any tool can implement it.",
       "tugqlTitle": "Inside a query (TugQL)",
       "tugqlText": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead. Everything inside the parentheses runs in the database; the bar hands the rows to the pipe.",
       "tugqlCode": "TugQL — draft syntax",
@@ -208,7 +208,7 @@
     "status": {
       "eyebrow": "Honest status",
       "title": "What exists today.",
-      "lead": "The v0.1 specifications are experimental drafts. The reference implementation has a first release, v0.0.1, also experimental. “Available” is used only for things that exist and have been verified."
+      "lead": "The v0.1 specifications are experimental drafts. The reference implementation has two releases so far; the latest, v0.0.2, is also experimental. “Available” is used only for things that exist and have been verified."
     },
     "h1a": "Different pipes.",
     "h1b": "One standard."
@@ -391,7 +391,7 @@
           "label": "Specifications"
         }
       },
-      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, release v0.0.1 (experimental):\n\n```bash\ngo install github.com/openflange/openflange-go/cmd/openflange@v0.0.1\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The reference runner has one experimental release, v0.0.1. The conformance suite is still in development; this page will list real results when they exist.\n"
+      "fallback": "## What conformance means\n\nAn implementation conforms to a specification when it passes that specification's portable fixtures and rejects what the specification says must be rejected. Conformance is claimed per specification and per version — for example “pipe v0.1 and pipeline v0.1” — never as a single badge.\n\n## What the fixtures cover\n\nThe conformance suite is being written alongside the v0.1 drafts. It is planned to cover:\n\n- manifests and safe parsing, including the required attribution link\n- pipeline graphs: branching, joins, nested composition, optional ports\n- lossless conversion, ordering, cancellation and backpressure\n- errors and explicit error routing, permissions, lockfiles\n- the CLI protocol and the HTTP Pipe Protocol\n\n## How to run it\n\nFixtures are ordinary portable test files (`tests/*.test.yaml`) that any runner can execute. With the reference CLI, release v0.0.2 (experimental):\n\n```bash\ngo install github.com/openflange/openflange-go/cmd/openflange@v0.0.2\nopenflange test ./conformance\n```\n\n## Honest status\n\nNo implementation has been certified, and there is no certification programme. The reference runner has two experimental releases so far; the latest is v0.0.2. The conformance suite is still in development; this page will list real results when they exist.\n"
     },
     "changelog": {
       "title": "Changelog",
@@ -584,9 +584,9 @@
       "httpTitle": "Over HTTP",
       "httpText": "Serve the same pipe, and any HTTP client opens a session and streams records in and out.",
       "tugqlTitle": "In a query (TugQL)",
-      "tugqlText": "Pass the result of a query through a block instead of waiting for the query language to grow a function. The table form is on the main branch of the <code>tugql</code> Go package (dal-go/dalgo), not yet released; the scalar form is proposed.",
+      "tugqlText": "Pass the result of a query through a block instead of waiting for the query language to grow a function. The table form is in the <code>tugql</code> Go package, released in dal-go/dalgo v0.105.0 (a library; no released DataTug runs it yet); the scalar form is proposed.",
       "datatugTitle": "On a canvas (DataTug)",
-      "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is being built to draw the same pipelines as boxes and arrows and to run them with your databases as sources. It is one implementation of the standard, not a requirement."
+      "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> runs the same pipelines with your databases as sources from its CLI, since v0.162.0, and its visual designer, to draw them as boxes and arrows, is in development. It is one implementation of the standard, not a requirement."
     },
     "specs": {
       "eyebrow": "Vendor-neutral",
@@ -693,7 +693,7 @@
       "lead": "Read the comparisons with these in mind.",
       "items": [
         "<strong>Draft v0.1, experimental.</strong> The specifications may change incompatibly before 1.0, and nothing in them is labelled stable.",
-        "<strong>One implementation.</strong> The only runner is the Go reference implementation, whose first release, v0.0.1, is experimental.",
+        "<strong>One implementation.</strong> The only runner is the Go reference implementation, whose latest release, v0.0.2, is experimental.",
         "<strong>No scheduler.</strong> OpenFlange does not decide when things run, and it has no retries, backfills or run history.",
         "<strong>No warehouse.</strong> It stores nothing: streams go in and come out.",
         "<strong>A small catalogue.</strong> The standard library has 28 pipes. It is not a catalogue of hundreds of connectors.",
@@ -820,11 +820,11 @@
       },
       "ready": {
         "q": "Is OpenFlange production-ready?",
-        "a": "No. The specifications are draft v0.1 and experimental: they may change incompatibly before 1.0, and nothing in them is labelled stable. The reference runner, written in Go, has one experimental release, v0.0.1. Use OpenFlange to experiment and to give feedback, not for work that must not break."
+        "a": "No. The specifications are draft v0.1 and experimental: they may change incompatibly before 1.0, and nothing in them is labelled stable. The reference runner, written in Go, has two experimental releases so far; the latest is v0.0.2. Use OpenFlange to experiment and to give feedback, not for work that must not break."
       },
       "install": {
         "q": "How do I install it?",
-        "a": "With Go 1.27 or newer: <code>go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1</code> installs release v0.0.1 (experimental; there are no prebuilt binaries yet). Then follow the <a href=\"https://openflange.dev/quickstart/\">quickstart</a>."
+        "a": "With Go 1.27 or newer: <code>go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2</code> installs release v0.0.2 (experimental; there are no prebuilt binaries yet). Then follow the <a href=\"https://openflange.dev/quickstart/\">quickstart</a>."
       },
       "terms": {
         "q": "What is a pipe, a pipeline and a port?",

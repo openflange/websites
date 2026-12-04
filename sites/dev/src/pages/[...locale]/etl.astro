@@ -199,7 +199,7 @@ const vertical = [['in'], ['decode'], ['clean'], ['check'], ['typed', 'rejected'
       <p class="muted etl-verified" data-etl-verified set:html={e('verified', { version: RECORD.version, commit: RECORD.commit })} />
     </article>
   </DocLayout>
-  <EtlStrip current="dev" datatugStatus={tool('datatug-designer')} />
+  <EtlStrip current="dev" datatugRunner={tool('datatug-pipelines')} datatugDesigner={tool('datatug-designer')} />
 </Page>
 <style is:global>
   .etl-file { margin: 0 0 1.25rem; }

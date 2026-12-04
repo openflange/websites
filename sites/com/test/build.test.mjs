@@ -92,7 +92,8 @@ test('sample build: one SEO page per pipe with contract, versions, distribution,
     }
     assert.match(html, /data-pagefind-filter="runtime">/);
     assert.match(html, /data-pagefind-filter="mediaType">/);
-    assert.match(html, /In DataTug \(in development\)/);
+    assert.match(html, /<h2 id="dt-h"[^>]*>In DataTug<\/h2>/);
+    assert.match(html, /the DataTug CLI, since v0\.162\.0/);
     assert.match(html, /name="robots" content="noindex"/, 'sample builds are noindex');
     assert.match(html, /data-sample-banner/);
   }
@@ -272,7 +273,8 @@ test('Russian pages are in Russian: headings, UI, states; registry metadata stay
     assert.equal(lead[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'), p.description, 'Pagefind meta: the description as published (backticks kept for the client cards)');
     assert.equal(lead[2].replace(/<\/?code>/g, '`').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), p.description, 'description as published, `code` spans as <code>');
     assert.match(page, /<h2 id="contract-h">Контракт<\/h2>/);
-    assert.match(page, /В DataTug \(в разработке\)/);
+    assert.match(page, /<h2 id="dt-h"[^>]*>В DataTug<\/h2>/);
+    assert.match(page, /DataTug CLI, начиная с v0\.162\.0/);
     assert.ok(page.includes('data-source-english'), 'says the registry text is English');
   }
   assert.match(read(sample.out, 'ru/pipes/sample-publisher/sample-old-lowercase/index.html'), /Этот пайп устарел[\s\S]*href="\/ru\/pipes\/sample-publisher\/sample-lowercase\/"/);
@@ -441,13 +443,13 @@ test('OpenVaultDB discovery document: published only with PUBLISH_OVDB_DISCOVERY
 test('current facts: CLI pill comes from the availability file; the registry repository is linked plainly', () => {
   const availability = JSON.parse(fs.readFileSync(path.join(site, '../dev/src/data/availability.json'), 'utf8'));
   const cli = availability.tools.cli;
-  for (const [pre, label] of [['', 'Available — v0.0.1 (experimental)'], ['ru/', 'Доступно — v0.0.1 (экспериментальный)']]) {
+  for (const [pre, label] of [['', 'Available — v0.0.2 (experimental)'], ['ru/', 'Доступно — v0.0.2 (экспериментальный)']]) {
     const page = read(sample.out, `${pre}pipes/sample-publisher/sample-lowercase/index.html`);
     const m = /<p class="cluster" data-tool="cli"><span class="pill pill--[a-z-]+"[^>]*data-status="([a-z-]+)"[^>]*>([\s\S]*?)<\/span>/.exec(page);
     assert.ok(m, `${pre}: CLI pill`);
     assert.equal(m[1], cli.status);
-    if (cli.label === 'release-v001') assert.equal(m[2].replace(/<[^>]+>/g, '').trim(), label);
-    assert.ok(page.replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'), `${pre}: install command`);
+    if (cli.label === 'release-v002') assert.equal(m[2].replace(/<[^>]+>/g, '').trim(), label);
+    assert.ok(page.replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2'), `${pre}: install command`);
     for (const rel of htmlFiles(sample.out).filter((f) => isRu(f) === Boolean(pre))) {
       const html = read(sample.out, rel);
       assert.doesNotMatch(html, /CLI: in development|CLI itself is still in development|may not resolve|intended home|CLI: в разработке|CLI ещё в разработке|может ещё не открываться|предполагаемый/i, rel);

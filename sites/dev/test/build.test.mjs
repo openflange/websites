@@ -85,24 +85,24 @@ test('availability labels come from data/availability.json, translated per langu
       // The CLI and SDK exist in source: the pill says so (label from the data file), the install command is shown,
       // and no page still claims the CLI is unreleased or that there is nothing to download.
       const pill = `>${a.custom[availability.tools.cli.label]}</span>`;
-      assert.match(a.custom[availability.tools.cli.label], /v0\.0\.1/);
+      assert.match(a.custom[availability.tools.cli.label], /v0\.0\.2/);
       const stale = lang === 'ru'
         ? /CLI ещё не выпущен|CLI и SDK: в разработке|CLI openflange: в разработке|Скачать пока нечего|Ни одна версия не отмечена тегом и не опубликована/
         : /CLI is not released|CLI and SDK: in development|openflange CLI: in development|nothing to download today|Not released yet|No version has been tagged or published/;
-      const noRelease = lang === 'ru' ? /v0\.0\.1[^.]*экспериментальн|экспериментальн[^.]*v0\.0\.1/ : /v0\.0\.1[^.]*experimental|experimental[^.]*v0\.0\.1/i;
+      const noRelease = lang === 'ru' ? /v0\.0\.2[^.]*экспериментальн|экспериментальн[^.]*v0\.0\.2/ : /v0\.0\.2[^.]*experimental|experimental[^.]*v0\.0\.2/i;
       for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html', 'sdk/go/index.html']) {
         const page = read(b.out, `${prefix}${rel}`);
         const main = page.slice(page.indexOf('<main'), page.indexOf('</main>'));
-        assert.ok(main.includes(pill), `${lang} ${rel}: "available — v0.0.1" pill`);
+        assert.ok(main.includes(pill), `${lang} ${rel}: "available — v0.0.2" pill`);
         assert.doesNotMatch(main, stale, `${lang} ${rel}: still claims the CLI is unreleased`);
-        assert.match(main.replace(/<[^>]+>/g, ''), noRelease, `${lang} ${rel}: must say plainly the release is v0.0.1 and experimental`);
+        assert.match(main.replace(/<[^>]+>/g, ''), noRelease, `${lang} ${rel}: must say plainly the release is v0.0.2 and experimental`);
       }
       for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html'])
-        assert.ok(read(b.out, `${prefix}${rel}`).replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'), `${lang} ${rel}: install command`);
+        assert.ok(read(b.out, `${prefix}${rel}`).replace(/<[^>]+>/g, '').includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2'), `${lang} ${rel}: install command`);
       const meta = /<meta name="description" content="([^"]*)"/.exec(read(b.out, `${prefix}quickstart/index.html`))[1];
       assert.match(meta, /go install/);
       const llms = read(b.out, `${prefix}llms.txt`);
-      assert.match(llms, /go install github\.com\/openflange\/openflange-go\/cmd\/openflange@v0\.0\.1/);
+      assert.match(llms, /go install github\.com\/openflange\/openflange-go\/cmd\/openflange@v0\.0\.2/);
       assert.doesNotMatch(llms, /CLI is in development|CLI — в разработке/);
     }
     if (availability.tools.cli.status !== 'available') {
@@ -244,13 +244,15 @@ test('code, commands and literal data are identical in both languages', () => {
   assert.match(strip(read(b.out, 'ru/examples/r-summary/index.html')), /\{"count":3,"mean":20,"median":20,"sd":10\}/);
 });
 
-test('DataTug card and canvas illustration in both languages; TugQL example: table form merged in the tugql package, scalar form proposed, no released host', () => {
+test('DataTug card and canvas illustration in both languages; TugQL example: table form released in the dalgo v0.105.0 library, scalar form proposed, DataTug does not run it yet', () => {
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const q = read(b.out, `${prefix}quickstart/index.html`);
     assert.ok(q.includes(dict[lang].quickstart.toc.visual), `${lang}: designer card heading`);
     assert.match(q, /href="https:\/\/datatug\.app\/"/);
     assert.doesNotMatch(q, /datatug\.io/);
     assert.match(q, new RegExp(`data-status="${availability.tools['datatug-designer'].status}"`));
+    assert.match(q, new RegExp(`data-datatug="datatug-pipelines"><span class="pill pill--${availability.tools['datatug-pipelines'].status}"`), `${lang}: the DataTug CLI pipelines pill`);
+    assert.ok(q.includes('v0.162.0'), `${lang}: the release that runs pipelines`);
     assert.ok(q.indexOf('id="visual"') > q.indexOf('id="lock"'), `${lang}: the designer card comes after the CLI steps`);
     for (const page of [q, read(b.out, `${prefix}index.html`)]) assert.ok(page.includes(ui[lang].diagram.email.canvasCaption), `${lang}: canvas sketch caption`);
     const tq = read(b.out, `${prefix}examples/tugql-query/index.html`);
@@ -258,10 +260,10 @@ test('DataTug card and canvas illustration in both languages; TugQL example: tab
     assert.ok(tq.includes(dict[lang].examples['tugql-query'].title));
     assert.match(tq, new RegExp(`href="https://openflange\\.org${prefix ? '/ru' : ''}/rfcs/0002-pipes-as-query-functions/"`));
     assert.match(tq, /href="https:\/\/tugql\.org\/docs\/pipes\/"/);
-    // The table form is merged (not tagged), the scalar form is only proposed, and there is no released host to run it in.
-    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она есть в ветке main Go-пакета tugql \(dal-go\/dalgo\), но ещё не выпущена/ : /table form[^.]*\. That form is on the main branch of the tugql Go package \(dal-go\/dalgo\), not yet released/);
+    // The table form is released in the dalgo v0.105.0 library, the scalar form is only proposed, and DataTug (v0.162.0, dalgo v0.104.0) does not run it.
+    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она выпущена в Go-пакете tugql в dal-go\/dalgo v0\.105\.0 — это библиотека/ : /table form[^.]*\. That form is released in the tugql Go package of dal-go\/dalgo v0\.105\.0, a library/);
     assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /Скалярная форма[^.]*пока только предложена/ : /scalar form[^.]*is still only proposed/);
-    assert.match(tq, lang === 'ru' ? /Выпущенной среды, где это можно запустить, пока нет/ : /no released host you can run this in yet/);
+    assert.match(tq, lang === 'ru' ? /пока не выполняет запросы TugQL с пайпами/ : /does not run TugQL queries with pipes yet/);
     assert.doesNotMatch(tq, /github\.com\/openflange\/openflange-go\/tree/);
   }
   assert.match(ui.en.diagram.email.canvasCaption, /not a (product )?screenshot/i);
@@ -322,7 +324,7 @@ test('example commands are quoted verbatim from the openflange-go READMEs (when 
     const entry = availability.examples[e.slug];
     // Available means: there is a directory in the repository to point at. A proposal has none.
     assert.equal(Boolean(e.repo), entry.status === 'available', `${e.slug}: repo link and status disagree`);
-    if (entry.status === 'available') assert.equal(entry.label, 'release-v001', `${e.slug}: available examples are in release v0.0.1`);
+    if (entry.status === 'available') assert.equal(entry.label, 'release-v002', `${e.slug}: available examples are in release v0.0.2`);
   }
   if (!fs.existsSync(path.join(go, 'examples/README.md'))) return; // CI without the sibling repository: nothing to compare against
   const norm = (x) => x.replace(/\s+/g, ' ');
@@ -375,7 +377,7 @@ test('example pages: available ones link their source directory, LLM page separa
   }
 });
 
-test('performance statements name the machine and link the performance document; batch mode is in v0.0.1, not "proposed"', () => {
+test('performance statements name the machine and link the performance document; batch mode is in v0.0.2, not "proposed"', () => {
   const perf = 'https://github.com/openflange/openflange-go/blob/main/docs/performance.md';
   for (const rel of htmlFiles(b.out)) {
     const html = read(b.out, rel);
@@ -390,7 +392,7 @@ test('performance statements name the machine and link the performance document;
   const staleBatch = /RFC 0003 and in development|is proposed in|It is not usable yet|it is not available yet|RFC 0003 и находится в разработке|Пользоваться им пока нельзя|пока он недоступен/;
   for (const rel of [...htmlFiles(b.out), 'llms.txt', 'ru/llms.txt']) assert.doesNotMatch(read(b.out, rel), staleBatch, `${rel}: batch mode still presented as proposed or unusable`);
   for (const l of ['en', 'ru']) assert.doesNotMatch(JSON.stringify(dict[l]), staleBatch, `${l} dictionary`);
-  for (const [prefix, re] of [['', /Batch mode for executable and Starlark pipes is in v0\.0\.1/], ['ru/', /Пакетный режим для исполняемых файлов и пайпов на Starlark есть в v0\.0\.1/]]) {
+  for (const [prefix, re] of [['', /Batch mode for executable and Starlark pipes is in v0\.0\.2/], ['ru/', /Пакетный режим для исполняемых файлов и пайпов на Starlark есть в v0\.0\.2/]]) {
     const cli = read(b.out, `${prefix}cli/index.html`);
     assert.match(cli, re);
     assert.ok(cli.includes(`href="${prefix ? '/ru' : ''}/concepts/batch/"`), `${prefix}cli links the batch concept`);
@@ -426,7 +428,7 @@ test('batch concept: manifest, script and file delivery quoted from the reposito
     assert.ok(html.includes(`href="https://openflange.org${ru}/cli/v0.1/#52-batch-files"`), `${lang}: CLI spec link`);
     for (const slug of ['batch-python', 'batch-r', 'batch-starlark', 'batch-file-duckdb']) assert.ok(html.includes(`href="${ru}/examples/${slug}/"`), `${lang}: link to ${slug}`);
     assert.match(text, lang === 'ru' ? /исполняемых файлов и скриптов \(Starlark, R, Python, Node\)/ : /executable pipes and script pipes \(Starlark, R, Python, Node\)/);
-    assert.match(text, lang === 'ru' ? /экспериментальный и есть в релизе v0\.0\.1/ : /experimental and in release v0\.0\.1/);
+    assert.match(text, lang === 'ru' ? /экспериментальный и есть в релизе v0\.0\.2/ : /experimental and in release v0\.0\.2/);
     // No throughput number is quoted as a claim: speed is only on the benchmark page, and only when results exist.
     assert.doesNotMatch(text, /records\/s|записей\/с|\d+\s?×|\d+x faster/, `${lang}: throughput numbers on the concept page`);
     assert.equal(html.includes(`href="${ru}/benchmarks/batch/"`), benchInFull && /data-bench-state="published"/.test(read(b.out, 'benchmarks/batch/index.html')), `${lang}: benchmark link follows the results file`);
@@ -439,13 +441,13 @@ test('batch concept: manifest, script and file delivery quoted from the reposito
   assert.equal(pre('concepts/batch/index.html').length, 3);
 });
 
-test('install: go install @v0.0.1 is the instruction, @main is named as the latest development version, no GOPROXY tip', () => {
+test('install: go install @v0.0.2 is the instruction, @main is named as the latest development version, no GOPROXY tip', () => {
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const text = read(b.out, `${prefix}quickstart/index.html`).replace(/<[^>]+>/g, '');
-    assert.ok(text.includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1'), `${lang}: release install command`);
+    assert.ok(text.includes('go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2'), `${lang}: release install command`);
     assert.match(text, lang === 'ru' ? /последнюю версию из разработки/ : /latest development version/);
-    assert.ok(text.includes('openflange 0.0.1 (go'), `${lang}: version output`);
-    assert.ok(text.includes('releases/tag/v0.0.1') || read(b.out, `${prefix}quickstart/index.html`).includes('releases/tag/v0.0.1'), `${lang}: release link`);
+    assert.ok(text.includes('openflange 0.0.2 (go'), `${lang}: version output`);
+    assert.ok(text.includes('releases/tag/v0.0.2') || read(b.out, `${prefix}quickstart/index.html`).includes('releases/tag/v0.0.2'), `${lang}: release link`);
     assert.ok(read(b.out, `${prefix}quickstart/index.html`).includes('CHANGELOG.md'), `${lang}: changelog link`);
     for (const rel of ['index.html', 'quickstart/index.html', 'cli/index.html', 'llms.txt']) assert.doesNotMatch(read(b.out, `${prefix}${rel}`), /GOPROXY/, `${lang} ${rel}`);
   }

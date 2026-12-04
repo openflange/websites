@@ -4,6 +4,7 @@ export const getStaticPaths = localePaths;
 import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import DatatugPills from '@openflange/ui/components/DatatugPills.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import IO from '@openflange/ui/components/IO.astro';
@@ -16,9 +17,11 @@ import { tool, toolLabel } from '../../lib/status.mjs';
 import { INSTALL } from '../../content/examples.mjs';
 const { t, l } = useSite(Astro);
 const ui = useUi(Astro);
-// Every command and output on this page was run with openflange v0.0.1, in a directory laid out exactly as the steps describe:
-// a clone of openflange-go v0.0.1 and, next to it, the project directory my-first-pipeline (see the quickstart check in
-// the of-launch-fixes PR; the clone must not contain the project, or `openflange resolve` picks up the clone's own pipes).
+// Every command and output on this page was run again with openflange v0.0.2 (2026-12-04), in a directory laid out exactly
+// as the steps describe: a clone of openflange-go v0.0.2 and, next to it, the project directory my-first-pipeline (the
+// clone must not contain the project, or `openflange resolve` picks up the clone's own pipes). The --plan output is
+// unchanged from v0.0.1: the pipeline binds every output, so v0.0.2's validate (which compiles as run would) sees the
+// same graph.
 const cli = tool('cli');
 const toc = ['install', 'write', 'validate', 'run', 'connect', 'test', 'lock', 'visual'].map((id) => ({ depth: 2, id, text: t(`quickstart.toc.${id}`) }));
 const h = (id) => t(`quickstart.toc.${id}`);
@@ -69,9 +72,9 @@ tests:
         <p set:html={t('quickstart.install.callout')} />
       </Callout>
       <p set:html={t('quickstart.install.p2')} />
-      <CodeBlock code={`openflange version\n# openflange 0.0.1 (go1.27.1 linux/amd64)`} lang="bash" />
+      <CodeBlock code={`openflange version\n# openflange 0.0.2 (go1.27.1 linux/amd64)`} lang="bash" />
       <p set:html={t('quickstart.install.p3')} />
-      <CodeBlock code={`# or, from a clone of the release:\ngit clone --branch v0.0.1 https://github.com/openflange/openflange-go\ncd openflange-go\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"\ncd ..`} lang="bash" />
+      <CodeBlock code={`# or, from a clone of the release:\ngit clone --branch v0.0.2 https://github.com/openflange/openflange-go\ncd openflange-go\ngo build -o openflange ./cmd/openflange && export PATH="$PWD:$PATH"\ncd ..`} lang="bash" />
       <p>{t('quickstart.install.p4')}</p>
 
       <h2 id="write">{h('write')}</h2>
@@ -126,7 +129,7 @@ tests:
 
       <h2 id="visual">{h('visual')}</h2>
       <p set:html={t('quickstart.visual.p1')} />
-      <p><Pill kind="availability" status={tool('datatug-designer')} /> {t('quickstart.visual.p2')}</p>
+      <p><DatatugPills runner={tool('datatug-pipelines')} designer={tool('datatug-designer')} /> {t('quickstart.visual.p2')}</p>
     </article>
     <div style="margin-top:1.5rem"><DiagramEmail variant="canvas" /></div>
   </DocLayout>

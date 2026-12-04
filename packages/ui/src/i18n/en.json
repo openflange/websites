@@ -71,8 +71,8 @@
   },
   "footer": {
     "related": "Related projects",
-    "datatug": "A visual pipeline builder and runner over your databases, in development. Its OpenFlange pipelines are not released yet; the standard does not depend on it.",
-    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (the table form is on the main branch of the tugql Go package, not yet released).",
+    "datatug": "Runs OpenFlange pipelines with your databases as sources: the DataTug CLI, since v0.162.0. Its visual pipeline designer is in development. The standard does not depend on it.",
+    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (the table form is in the tugql Go package, released in dalgo v0.105.0; no released DataTug runs it yet).",
     "thisSite": "This site",
     "sites": "OpenFlange sites (footer)",
     "project": "Project",
@@ -119,9 +119,10 @@
       "proposed-in-development": "Proposed · in development",
       "prepared-not-yet-live": "Prepared — not yet live",
       "available-from-source": "Available from source",
-      "release-v001": "Available — v0.0.1 (experimental)",
+      "release-v002": "Available — v0.0.2 (experimental)",
       "listed-draft-not-served": "Listed as a draft · not yet served",
-      "on-main-not-released": "On main · not yet released"
+      "release-datatug-v0162": "Available — DataTug CLI v0.162.0",
+      "library-dalgo-v0105": "Library: dalgo v0.105.0 · DataTug doesn’t run it yet"
     }
   },
   "status": {
@@ -154,7 +155,7 @@
       "registry": "Registry",
       "registrySub": "Git-backed discovery",
       "sdkSub": "reference runner",
-      "datatugSub": "designer, in development",
+      "datatugSub": "CLI pipeline runner",
       "other": "Any other tool",
       "otherSub": "can implement it",
       "inproc": "In-process",
@@ -164,10 +165,10 @@
       "composite": "Composite",
       "compositeSub": "nested pipeline",
       "implements": "implements",
-      "imports": "will import",
+      "imports": "imports",
       "indexes": "indexes pipes",
-      "title": "The specification is independent. The Go SDK and CLI implement it; DataTug, in development, is being built on the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
-      "caption": "The standard stands alone. DataTug (in development) is being built on the shared implementation rather than defining a second contract, and no central registry is required."
+      "title": "The specification is independent. The Go SDK and CLI implement it; the DataTug CLI (v0.162.0) is built on the SDK and runs pipelines with databases as sources, and its visual designer is in development; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
+      "caption": "The standard stands alone. DataTug builds on the shared implementation rather than defining a second contract: its CLI runs OpenFlange pipelines since v0.162.0, its visual designer is in development, and no central registry is required."
     },
     "email": {
       "once": "runs once",
@@ -213,19 +214,19 @@
     },
     "cli": {
       "name": "openflange CLI",
-      "note": "Release v0.0.1 (experimental), installed with go install; no prebuilt binaries yet."
+      "note": "Release v0.0.2 (experimental), installed with go install; no prebuilt binaries yet."
     },
     "go-sdk": {
       "name": "Go SDK and reference runner",
-      "note": "Release v0.0.1 (experimental) of openflange-go."
+      "note": "Release v0.0.2 (experimental) of openflange-go."
     },
     "http-serve": {
       "name": "HTTP Pipe Protocol server and client (openflange serve)",
-      "note": "Server and client, in release v0.0.1 (experimental)."
+      "note": "Server and client, in release v0.0.2 (experimental)."
     },
     "std": {
       "name": "Standard library (std: pipes)",
-      "note": "28 pipes, in release v0.0.1 (experimental)."
+      "note": "28 pipes, in release v0.0.2 (experimental)."
     },
     "conformance": {
       "name": "Portable conformance suite",
@@ -235,13 +236,17 @@
       "name": "Public registry (Git repository + this directory)",
       "note": "Experimental; the publish pipeline to openflange.com is not configured yet."
     },
+    "datatug-pipelines": {
+      "name": "OpenFlange pipelines in the DataTug CLI",
+      "note": "Released in DataTug CLI v0.162.0: datatug pipeline validates and runs pipelines with your databases as sources and keeps results as DuckDB datasets. Pipes that start a program are not sandboxed and run only when the operator allows them."
+    },
     "datatug-designer": {
       "name": "DataTug visual pipeline designer",
       "note": "First visual implementation, in development; not yet released."
     },
     "tugql-pipes": {
       "name": "Pipes inside TugQL queries",
-      "note": "Table form: on the main branch of the tugql Go package (dal-go/dalgo), not yet released. Scalar form: proposed (RFC 0002). Docs: tugql.org/docs/pipes."
+      "note": "Table form: in the tugql Go package, released in dal-go/dalgo v0.105.0, a library (the host supplies the pipe catalogue and runner); DataTug CLI v0.162.0 uses dalgo v0.104.0 and does not run it. Scalar form: proposed (RFC 0002), not implemented. Docs: tugql.org/docs/pipes."
     },
     "playground": {
       "name": "Browser playground",
@@ -289,7 +294,7 @@
     },
     "releases": {
       "name": "Tagged binary releases and Homebrew",
-      "note": "v0.0.1 is installed with go install; prebuilt binaries and package-manager installs are planned."
+      "note": "v0.0.2 is installed with go install; prebuilt binaries and package-manager installs are planned."
     },
     "agent-skills": {
       "name": "Agent skills repository",
@@ -318,7 +323,7 @@
     "datatug": {
       "kicker": "datatug.app",
       "title": "DataTug",
-      "text": "Visual builder and out-of-the-box runner for ETL. Pipelines in DataTug are in development."
+      "text": "Visual builder and out-of-the-box runner for ETL. The DataTug CLI (v0.162.0) runs OpenFlange pipelines with your databases as sources; the visual designer is in development."
     }
   },
   "agents": {
@@ -336,12 +341,24 @@
   },
   "verified": {
     "yes": {
-      "label": "Verified with openflange v0.0.1",
-      "hint": "The commands were re-run with the openflange v0.0.1 CLI and the output matched."
+      "label": "Verified with openflange v0.0.2",
+      "hint": "The commands were re-run with the openflange v0.0.2 CLI and the output matched."
     },
     "no": {
       "label": "Not verified",
       "hint": "The commands and output are copied from the repository; they were not re-run for this page."
+    }
+  },
+  "datatugPill": {
+    "runner": {
+      "available": "DataTug CLI pipelines: available — v0.162.0",
+      "in-development": "DataTug CLI pipelines: in development",
+      "planned": "DataTug CLI pipelines: planned"
+    },
+    "designer": {
+      "available": "DataTug visual designer: available",
+      "in-development": "DataTug visual designer: in development",
+      "planned": "DataTug visual designer: planned"
     }
   }
 }

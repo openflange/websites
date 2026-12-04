@@ -7,15 +7,16 @@
 // the page links to. Do not edit a snippet here without changing it there first; commands run from the repository root.
 // Two pages have no README of their own in the repository (email-branching, lockfile): their commands come from
 // `openflange help run` / `openflange help resolve` and their output from a run of the source build against examples/email.
-// tugql-query is a proposal (RFC 0002): its query is illustrative and nothing there is runnable.
-// `verified`: true when the command and output on the page were re-run with the openflange v0.0.1 CLI and matched;
+// tugql-query: the table form is in the dalgo v0.105.0 library, but no released DataTug runs it (v0.162.0 pins dalgo
+// v0.104.0); the query is illustrative and nothing there is runnable.
+// `verified`: true when the command and output on the page were re-run with the openflange v0.0.2 CLI and matched;
 // false when they could not be re-run (R or DuckDB not available where the pages were checked) and are copied as is.
 // The page shows it as one badge (packages/ui/src/components/Verified.astro), never as a note about a machine.
 // A file entry with `from` is an excerpt: one contiguous run of lines of that repository file, byte for byte (the test checks it).
 import * as ex from '@openflange/ui/lib/examples.mjs';
 
 export const REPO = 'https://github.com/openflange/openflange-go';
-export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1';
+export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2';
 export const CLONE = 'git clone https://github.com/openflange/openflange-go\ncd openflange-go';
 
 export const EXAMPLES = [

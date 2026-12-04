@@ -446,7 +446,7 @@ test('i18n: Russian pages have Russian headings; the home page hero is translate
   for (const h of [ru.home.pains.title, ru.home.ba.title, ru.home.example.title, ru.home.std.title, ru.home.std.notTitle, ru.home.any.title, ru.home.how.title, ru.home.principles.title, ru.home.status.title]) assert.ok(home.includes(h), `ru home: ${h}`);
   for (const x of [...ru.home.pains.items, ...ru.home.std.not, ...ru.home.principles.items, ...ru.home.how.steps]) assert.ok(home.includes(x.h), `ru home: ${x.h}`);
   for (const k of ['cliTitle', 'httpTitle', 'datatugTitle', 'tugqlTitle']) assert.ok(home.includes(ru.home.any[k]), `ru home: ${k}`);
-  assert.match(home, /DataTug<\/a> создаётся для того, чтобы собирать пайплайны визуально и запускать их, используя ваши базы данных как источники\. Пайплайны OpenFlange в нём в разработке и ещё не выпущены\./);
+  assert.match(home, /DataTug<\/a> запускает пайплайны OpenFlange, используя ваши базы данных как источники: это делает DataTug CLI, начиная с v0\.162\.0\. Его визуальный редактор в разработке\./);
   assert.match(home, /href="https:\/\/openflange\.dev\/ru\/quickstart\/"/);
   assert.match(home, /href="\/ru\/specs\/"/);
   assert.equal(canonical(home), 'https://openflange.org/ru/');
@@ -454,7 +454,7 @@ test('i18n: Russian pages have Russian headings; the home page hero is translate
   const enHome = read(full.out, 'index.html');
   assert.match(enHome, /<h1>Different pipes\. <em>One standard\.<\/em><\/h1>/);
   assert.doesNotMatch(enHome, /data-tagline-sub/);
-  assert.match(enHome, /DataTug<\/a> is being built to design pipelines visually and run them with your databases as sources\. Its OpenFlange pipelines are in development and not released yet\./);
+  assert.match(enHome, /DataTug<\/a> runs OpenFlange pipelines with your databases as sources: the DataTug CLI, since v0\.162\.0\. Its visual designer is in development\./);
   for (const h of [home, enHome]) assert.ok(h.includes('href="https://datatug.app/"') && !h.includes('datatug.io'), 'DataTug product domain');
   assert.ok(enHome.includes(`<p class="hero-problem">${en.home.problem}</p>`));
   const tugql = (h) => /<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?(?:TugQL — draft syntax|TugQL — черновик синтаксиса)[\s\S]*?<\/figure>/.exec(h)[0].replace(/<[^>]+>/g, '').replace(/TugQL — [^\n]*?(?=pipes \()/, '');

@@ -24,7 +24,7 @@ import path from 'node:path';
 export const FIXTURES_REL = ['test', 'fixtures', 'recipes'].join('/');
 export const FIXTURES = path.resolve(process.cwd(), FIXTURES_REL);
 export const GO_REPO = 'https://github.com/openflange/openflange-go';
-export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.1';
+export const INSTALL = 'go install github.com/openflange/openflange-go/cmd/openflange@v0.0.2';
 export const RFC_BATCH = 'https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md';
 
 const GRANT_API = '--grant subprocess --grant network=127.0.0.1:18089 --grant remoteData=127.0.0.1';
