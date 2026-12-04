@@ -2,6 +2,7 @@
 import '../../../../styles/directory.css';
 import Page from '../../../../layouts/Page.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import DatatugPills from '@openflange/ui/components/DatatugPills.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import PortsDiagram from '@openflange/ui/components/PortsDiagram.astro';
@@ -32,6 +33,7 @@ const firstIn = pipe.ports?.inputs[0]?.name;
 const snippet = `nodes:\n  ${pipe.name.replace(/[^a-z0-9_-]/g, '-')}:\n    pipe: ${ref.registry}${firstIn ? `\n    inputs:\n      ${firstIn}: {from: inputs.${firstIn}}` : ''}`;
 const cli = statusOf(availability, 'tools', 'cli');
 const datatug = statusOf(availability, 'tools', 'datatug-designer');
+const datatugRunner = statusOf(availability, 'tools', 'datatug-pipelines');
 const short = (s) => (s && s.length > 16 ? `${s.slice(0, 12)}…` : s);
 const desc = t('pipePage.metaDesc', { title: pipe.title, id: pipe.id, description: pipe.description?.replace(/`/g, '') || t('pipePage.fallbackDesc') });
 const described = pipe.ports ? [...pipe.ports.inputs, ...pipe.ports.outputs].filter((p) => p.description) : [];
@@ -97,7 +99,7 @@ import Ticks from '../../../../components/Ticks.astro';
         <aside class="callout" aria-labelledby="dt-h" data-pagefind-ignore style="--tone:var(--border-strong);--tone-soft:var(--surface-2)">
           <h2 id="dt-h" style="font-size:1.05rem;margin-bottom:0.4rem">{t('pipePage.datatugTitle')}</h2>
           <p set:html={t('pipePage.datatugText')} />
-          <p><Pill kind="availability" status={datatug} /> {t('pipePage.datatugOptional')}</p>
+          <p><DatatugPills runner={datatugRunner} designer={datatug} /> {t('pipePage.datatugOptional')}</p>
         </aside>
       </div>
 

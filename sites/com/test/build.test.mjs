@@ -92,7 +92,8 @@ test('sample build: one SEO page per pipe with contract, versions, distribution,
     }
     assert.match(html, /data-pagefind-filter="runtime">/);
     assert.match(html, /data-pagefind-filter="mediaType">/);
-    assert.match(html, /In DataTug \(in development\)/);
+    assert.match(html, /<h2 id="dt-h"[^>]*>In DataTug<\/h2>/);
+    assert.match(html, /the DataTug CLI, since v0\.162\.0/);
     assert.match(html, /name="robots" content="noindex"/, 'sample builds are noindex');
     assert.match(html, /data-sample-banner/);
   }
@@ -272,7 +273,8 @@ test('Russian pages are in Russian: headings, UI, states; registry metadata stay
     assert.equal(lead[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'), p.description, 'Pagefind meta: the description as published (backticks kept for the client cards)');
     assert.equal(lead[2].replace(/<\/?code>/g, '`').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), p.description, 'description as published, `code` spans as <code>');
     assert.match(page, /<h2 id="contract-h">Контракт<\/h2>/);
-    assert.match(page, /В DataTug \(в разработке\)/);
+    assert.match(page, /<h2 id="dt-h"[^>]*>В DataTug<\/h2>/);
+    assert.match(page, /DataTug CLI, начиная с v0\.162\.0/);
     assert.ok(page.includes('data-source-english'), 'says the registry text is English');
   }
   assert.match(read(sample.out, 'ru/pipes/sample-publisher/sample-old-lowercase/index.html'), /Этот пайп устарел[\s\S]*href="\/ru\/pipes\/sample-publisher\/sample-lowercase\/"/);

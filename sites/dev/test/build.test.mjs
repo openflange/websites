@@ -244,13 +244,15 @@ test('code, commands and literal data are identical in both languages', () => {
   assert.match(strip(read(b.out, 'ru/examples/r-summary/index.html')), /\{"count":3,"mean":20,"median":20,"sd":10\}/);
 });
 
-test('DataTug card and canvas illustration in both languages; TugQL example: table form merged in the tugql package, scalar form proposed, no released host', () => {
+test('DataTug card and canvas illustration in both languages; TugQL example: table form merged in the tugql package, scalar form proposed, DataTug does not run it yet', () => {
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const q = read(b.out, `${prefix}quickstart/index.html`);
     assert.ok(q.includes(dict[lang].quickstart.toc.visual), `${lang}: designer card heading`);
     assert.match(q, /href="https:\/\/datatug\.app\/"/);
     assert.doesNotMatch(q, /datatug\.io/);
     assert.match(q, new RegExp(`data-status="${availability.tools['datatug-designer'].status}"`));
+    assert.match(q, new RegExp(`data-datatug="datatug-pipelines"><span class="pill pill--${availability.tools['datatug-pipelines'].status}"`), `${lang}: the DataTug CLI pipelines pill`);
+    assert.ok(q.includes('v0.162.0'), `${lang}: the release that runs pipelines`);
     assert.ok(q.indexOf('id="visual"') > q.indexOf('id="lock"'), `${lang}: the designer card comes after the CLI steps`);
     for (const page of [q, read(b.out, `${prefix}index.html`)]) assert.ok(page.includes(ui[lang].diagram.email.canvasCaption), `${lang}: canvas sketch caption`);
     const tq = read(b.out, `${prefix}examples/tugql-query/index.html`);
@@ -261,7 +263,7 @@ test('DataTug card and canvas illustration in both languages; TugQL example: tab
     // The table form is merged (not tagged), the scalar form is only proposed, and there is no released host to run it in.
     assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она есть в ветке main Go-пакета tugql \(dal-go\/dalgo\), но ещё не выпущена/ : /table form[^.]*\. That form is on the main branch of the tugql Go package \(dal-go\/dalgo\), not yet released/);
     assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /Скалярная форма[^.]*пока только предложена/ : /scalar form[^.]*is still only proposed/);
-    assert.match(tq, lang === 'ru' ? /Выпущенной среды, где это можно запустить, пока нет/ : /no released host you can run this in yet/);
+    assert.match(tq, lang === 'ru' ? /пока не выполняет запросы TugQL с пайпами/ : /does not run TugQL queries with pipes yet/);
     assert.doesNotMatch(tq, /github\.com\/openflange\/openflange-go\/tree/);
   }
   assert.match(ui.en.diagram.email.canvasCaption, /not a (product )?screenshot/i);

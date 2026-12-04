@@ -4,6 +4,7 @@ export const getStaticPaths = localePaths;
 import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import DatatugPills from '@openflange/ui/components/DatatugPills.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import IO from '@openflange/ui/components/IO.astro';
@@ -126,7 +127,7 @@ tests:
 
       <h2 id="visual">{h('visual')}</h2>
       <p set:html={t('quickstart.visual.p1')} />
-      <p><Pill kind="availability" status={tool('datatug-designer')} /> {t('quickstart.visual.p2')}</p>
+      <p><DatatugPills runner={tool('datatug-pipelines')} designer={tool('datatug-designer')} /> {t('quickstart.visual.p2')}</p>
     </article>
     <div style="margin-top:1.5rem"><DiagramEmail variant="canvas" /></div>
   </DocLayout>

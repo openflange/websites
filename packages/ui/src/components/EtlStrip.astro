@@ -1,12 +1,13 @@
 ---
 // "ETL across OpenFlange": the same four cards at the end of each site's /etl/ page.
 // current: 'org' | 'dev' | 'com' — the card for the site being read is marked, not linked.
-// datatugStatus: availability status of pipelines in DataTug (from availability.json), shown as a pill.
+// datatugRunner / datatugDesigner: availability of OpenFlange pipelines in the DataTug CLI ('datatug-pipelines') and of its visual
+// designer ('datatug-designer'), from availability.json; shown as two pills that each name their subject.
 import Card from './Card.astro';
-import Pill from './Pill.astro';
+import DatatugPills from './DatatugPills.astro';
 import { useUi } from '../lib/ui-i18n.mjs';
 import { SITES } from '../lib/sites.mjs';
-const { current, datatugStatus = 'in-development' } = Astro.props;
+const { current, datatugRunner = 'in-development', datatugDesigner = 'in-development' } = Astro.props;
 const { t, locale } = useUi(Astro);
 const prefix = locale === 'ru' ? '/ru' : '';
 const cards = [
@@ -28,7 +29,7 @@ const cards = [
           <p>{t(`etl.${c.key}.text`)}</p>
           <Fragment slot="meta">
             {c.key === current && <span class="chip chip--plain" aria-current="page">{t('etl.here')}</span>}
-            {c.key === 'datatug' && <Pill kind="availability" status={datatugStatus} />}
+            {c.key === 'datatug' && <DatatugPills runner={datatugRunner} designer={datatugDesigner} />}
           </Fragment>
         </Card>
       ))}

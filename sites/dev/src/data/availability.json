@@ -26,6 +26,10 @@
     "registry": {
       "status": "in-development"
     },
+    "datatug-pipelines": {
+      "status": "available",
+      "label": "release-datatug-v0162"
+    },
     "datatug-designer": {
       "status": "in-development"
     },

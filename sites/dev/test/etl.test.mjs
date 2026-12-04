@@ -100,9 +100,10 @@ test('etl: ends with the shared strip — three cross-site links, this site mark
     assert.match(strip, /aria-current="page"/);
     assert.ok(text(strip).includes(uiDict(locale).etl.dev.title));
     assert.ok(strip.includes('href="https://datatug.app/"'));
-    const status = availability.tools['datatug-designer'].status;
-    assert.equal(status, 'in-development');
-    assert.ok(text(strip).includes(uiDict(locale).availability[status].label), `${rel}: DataTug status pill`);
+    for (const [key, subject] of [['datatug-pipelines', 'runner'], ['datatug-designer', 'designer']]) {
+      const st = availability.tools[key].status;
+      assert.ok(strip.includes(`pill--${st}`) && text(strip).includes(uiDict(locale).datatugPill[subject][st]), `${rel}: DataTug ${subject} pill, ${st}, naming its subject`);
+    }
     // body cross-links to the other two sites' ETL pages, in the page's language
     const body = html.slice(html.indexOf('data-etl-page'), html.indexOf('data-etl-strip'));
     assert.ok(body.includes(`href="https://openflange.org${p}/etl/"`) && body.includes(`href="https://openflange.com${p}/etl/"`), `${rel}: body cross-links`);

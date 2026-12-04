@@ -6,6 +6,7 @@ export const getStaticPaths = localePaths;
 import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import DatatugPills from '@openflange/ui/components/DatatugPills.astro';
 import Icon from '@openflange/ui/components/Icon.astro';
 import Card from '@openflange/ui/components/Card.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
@@ -143,7 +144,7 @@ const edges = [
         </Card>
         <Card title={t('etl.surfaces.datatugTitle')} icon="canvas">
           <p set:html={t('etl.surfaces.datatugText')} />
-          <Fragment slot="meta"><span data-etl-surface="datatug-designer"><Pill kind="availability" status={status('datatug-designer')} label={label('datatug-designer')} /></span></Fragment>
+          <Fragment slot="meta"><DatatugPills runner={status('datatug-pipelines')} designer={status('datatug-designer')} attr="data-etl-surface" /></Fragment>
         </Card>
       </ul>
     </div>
@@ -194,7 +195,7 @@ const edges = [
     </div>
   </section>
 
-  <EtlStrip current="org" datatugStatus={statusOf(availability, 'tools', 'datatug-designer')} />
+  <EtlStrip current="org" datatugRunner={statusOf(availability, 'tools', 'datatug-pipelines')} datatugDesigner={statusOf(availability, 'tools', 'datatug-designer')} />
 </Page>
 <style is:global>
   .etl-cta { margin-top: 1.25rem; }

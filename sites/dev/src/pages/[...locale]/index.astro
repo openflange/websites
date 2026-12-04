@@ -3,6 +3,7 @@ import { localePaths } from '@openflange/ui/lib/i18n.mjs';
 export const getStaticPaths = localePaths;
 import Page from '../../layouts/Page.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import DatatugPills from '@openflange/ui/components/DatatugPills.astro';
 import Icon from '@openflange/ui/components/Icon.astro';
 import Card from '@openflange/ui/components/Card.astro';
 import IO from '@openflange/ui/components/IO.astro';
@@ -28,6 +29,7 @@ const sentence = (s) => `${s.charAt(0).toUpperCase()}${s.slice(1)}.`;
 const cli = tool('cli');
 const emailCommand = bySlug('email-masking').cells[1].code; // the real command, from the repository
 const designer = tool('datatug-designer');
+const datatugRunner = tool('datatug-pipelines');
 ---
 <Page
   description={t('home.description')}
@@ -150,7 +152,7 @@ const designer = tool('datatug-designer');
           <h2 id="dt-h">{t('home.datatug.h')}</h2>
           <p class="muted" set:html={t('home.datatug.p1')} />
           <p class="muted">{t('home.datatug.p2')}</p>
-          <p><Pill kind="availability" status={designer} label={t(`home.datatug.pill.${designer}`)} /></p>
+          <p><DatatugPills runner={datatugRunner} designer={designer} /></p>
         </div>
         <DiagramEmail variant="canvas" />
       </div>
@@ -167,7 +169,7 @@ const designer = tool('datatug-designer');
         <p set:html={t('home.status.p')} />
       </div>
       <p class="muted" style="max-width:var(--measure)" set:html={t('home.perf')} />
-      <StatusStrip groups={strip(['cli', 'go-sdk', 'starlark', 'std', 'lockfile', 'portable-tests', 'multi-port', 'http-serve', 'batch-mode', 'datatug-designer', 'tugql-pipes', 'releases', 'playground', 'installers', 'wasm'], ui.t)} />
+      <StatusStrip groups={strip(['cli', 'go-sdk', 'starlark', 'std', 'lockfile', 'portable-tests', 'multi-port', 'http-serve', 'batch-mode', 'datatug-pipelines', 'datatug-designer', 'tugql-pipes', 'releases', 'playground', 'installers', 'wasm'], ui.t)} />
     </div>
   </section>
 </Page>

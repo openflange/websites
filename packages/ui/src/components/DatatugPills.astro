@@ -1,0 +1,15 @@
+---
+// The two DataTug statuses, each pill naming its subject so neither reads as the status of "DataTug" as a whole:
+// runner — OpenFlange pipelines run by the DataTug CLI (availability key 'datatug-pipelines');
+// designer — the DataTug visual pipeline designer (availability key 'datatug-designer').
+// Statuses come from availability.json through the page; the words are datatugPill.<subject>.<status> in the UI dictionary.
+// attr: the attribute that marks each pill with its availability key (default data-datatug; the org /etl/ page uses data-etl-surface).
+import Pill from './Pill.astro';
+import { useUi } from '../lib/ui-i18n.mjs';
+const { runner, designer, attr = 'data-datatug' } = Astro.props;
+const { t } = useUi(Astro);
+---
+<span class="cluster datatug-pills" data-datatug-pills>
+  <span {...{ [attr]: 'datatug-pipelines' }}><Pill kind="availability" status={runner} label={t(`datatugPill.runner.${runner}`)} /></span>{' '}
+  <span {...{ [attr]: 'datatug-designer' }}><Pill kind="availability" status={designer} label={t(`datatugPill.designer.${designer}`)} /></span>
+</span>

@@ -77,13 +77,8 @@
     "datatug": {
       "eyebrow": "Prefer a visual designer? (in development)",
       "h": "The same pipeline, on a canvas — coming in DataTug.",
-      "p1": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is being built to design pipelines visually and run them with different databases as sources: feed a pipeline from a query, run it, preview each step’s output and materialise the result into a DuckDB dataset. Its OpenFlange pipelines are in development and not released yet.",
-      "p2": "It will be one visual implementation of OpenFlange, not a requirement. Everything on this site works today with the standalone CLI and the Go SDK.",
-      "pill": {
-        "available": "DataTug pipeline designer: available",
-        "in-development": "DataTug pipeline designer: in development",
-        "planned": "DataTug pipeline designer: planned"
-      }
+      "p1": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> runs OpenFlange pipelines with different databases as sources today: the DataTug CLI, since v0.162.0, feeds a pipeline from a query, runs it and materialises the result into a DuckDB dataset. Its visual designer — draw the pipeline, preview each step’s output — is in development.",
+      "p2": "DataTug is one implementation of OpenFlange, not a requirement. Everything on this site works today with the standalone CLI and the Go SDK."
     },
     "status": {
       "eyebrow": "Honest status",
@@ -132,7 +127,7 @@
     "test": "A test is a small YAML file beside the manifest: inputs in, expected outputs out. It travels with the pipe, so anyone who reuses it can re-run it.",
     "lock": "Record exactly what each reference resolved to, commit that file, and run against it. A locked run refuses anything that has changed since (<code>E_LOCK</code>, exit status 2).",
     "visual": {
-      "p1": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is being built to design pipelines visually and run them with different databases as sources: draw the pipeline on a canvas, feed it from a query against SQL Server, PostgreSQL, SQLite, DuckDB or another database, preview each step’s output, and materialise the result into a DuckDB dataset. It is planned to read and write the same <code>OPENFLANGE.md</code> and <code>pipeline.yaml</code> files as this guide. Its OpenFlange pipelines are in development and not released yet.",
+      "p1": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> runs OpenFlange pipelines with different databases as sources: the DataTug CLI, since v0.162.0, feeds a pipeline from a query against SQL Server, PostgreSQL, SQLite, DuckDB or another database it connects to, and materialises the result into a DuckDB dataset. It reads the same <code>OPENFLANGE.md</code> and <code>pipeline.yaml</code> files as this guide, in a DataTug project. Its visual designer, to draw the pipeline on a canvas and preview each step’s output, is in development.",
       "p2": "OpenFlange does not need DataTug. Everything above works with the CLI alone, and any tool can implement the standard."
     },
     "next": {
@@ -246,7 +241,7 @@
       "shape": "How it fits together",
       "other": "Other languages"
     },
-    "why": "Use the CLI when a command is enough. Use the SDK when your Go program needs to validate manifests, show an execution plan, or run pipelines itself — the way <a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a>, in development, is being built to.",
+    "why": "Use the CLI when a command is enough. Use the SDK when your Go program needs to validate manifests, show an execution plan, or run pipelines itself — the way the <a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> CLI does since v0.162.0.",
     "importTitle": "from the repository README",
     "table": {
       "package": "Package",
@@ -611,7 +606,7 @@
       "question": "Does my query language need a function for this?",
       "title": "Call a pipe from a query",
       "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query. The syntax is a draft and no released tool runs it yet.",
-      "needs": "DataTug, which is in development. There is no released host you can run this in yet.",
+      "needs": "A host that runs TugQL queries with pipes. DataTug does not run them yet: its CLI runs OpenFlange pipelines, not TugQL queries with pipes.",
       "cells": {
         "input": "Input rows — Customers",
         "query": "Query (TugQL — draft syntax, table form)",
@@ -622,7 +617,7 @@
         "The `pipes (…)` block gives each pipe a short alias and a version range, which a lockfile then pins — the same references a pipeline uses.",
         "[TugQL](https://tugql.org/) is a portable query language. OpenFlange pipes are its extension mechanism: the syntax is documented at [tugql.org/docs/pipes](https://tugql.org/docs/pipes/) and the contract in [RFC 0002](https://openflange.org/rfcs/0002-pipes-as-query-functions/). The table form is merged into the `tugql` Go package (not yet tagged); the syntax may still change, including how the columns of a row map to the port of a pipe.",
         "The query shown is the **table form**: a whole result set goes through the pipe. That form is on the main branch of the `tugql` Go package (dal-go/dalgo), not yet released. The **scalar form**, a pipe called like a function on one value, is still only proposed; it needs function-like pipes: one input, one output, one-to-one and deterministic.",
-        "The rows are illustrative: they were not produced by a run. The `examples/tugql` directory of the repository is a README only, and there is no released host you can run this in yet: DataTug, the first host, is in development."
+        "The rows are illustrative: they were not produced by a run. The `examples/tugql` directory of the repository is a README only, and DataTug, the host this example is meant for, does not run TugQL queries with pipes yet."
       ]
     },
     "llm-routing": {

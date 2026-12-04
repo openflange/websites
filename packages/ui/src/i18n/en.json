@@ -71,7 +71,7 @@
   },
   "footer": {
     "related": "Related projects",
-    "datatug": "A visual pipeline builder and runner over your databases, in development. Its OpenFlange pipelines are not released yet; the standard does not depend on it.",
+    "datatug": "Runs OpenFlange pipelines with your databases as sources: the DataTug CLI, since v0.162.0. Its visual pipeline designer is in development. The standard does not depend on it.",
     "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (the table form is on the main branch of the tugql Go package, not yet released).",
     "thisSite": "This site",
     "sites": "OpenFlange sites (footer)",
@@ -121,7 +121,8 @@
       "available-from-source": "Available from source",
       "release-v001": "Available — v0.0.1 (experimental)",
       "listed-draft-not-served": "Listed as a draft · not yet served",
-      "on-main-not-released": "On main · not yet released"
+      "on-main-not-released": "On main · not yet released",
+      "release-datatug-v0162": "Available — DataTug CLI v0.162.0"
     }
   },
   "status": {
@@ -154,7 +155,7 @@
       "registry": "Registry",
       "registrySub": "Git-backed discovery",
       "sdkSub": "reference runner",
-      "datatugSub": "designer, in development",
+      "datatugSub": "CLI pipeline runner",
       "other": "Any other tool",
       "otherSub": "can implement it",
       "inproc": "In-process",
@@ -164,10 +165,10 @@
       "composite": "Composite",
       "compositeSub": "nested pipeline",
       "implements": "implements",
-      "imports": "will import",
+      "imports": "imports",
       "indexes": "indexes pipes",
-      "title": "The specification is independent. The Go SDK and CLI implement it; DataTug, in development, is being built on the SDK; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
-      "caption": "The standard stands alone. DataTug (in development) is being built on the shared implementation rather than defining a second contract, and no central registry is required."
+      "title": "The specification is independent. The Go SDK and CLI implement it; the DataTug CLI (v0.162.0) is built on the SDK and runs pipelines with databases as sources, and its visual designer is in development; any other tool can implement the same specification. The runner executes pipes in-process, as subprocesses, over HTTP, or as nested pipelines.",
+      "caption": "The standard stands alone. DataTug builds on the shared implementation rather than defining a second contract: its CLI runs OpenFlange pipelines since v0.162.0, its visual designer is in development, and no central registry is required."
     },
     "email": {
       "once": "runs once",
@@ -234,6 +235,10 @@
     "registry": {
       "name": "Public registry (Git repository + this directory)",
       "note": "Experimental; the publish pipeline to openflange.com is not configured yet."
+    },
+    "datatug-pipelines": {
+      "name": "OpenFlange pipelines in the DataTug CLI",
+      "note": "Released in DataTug CLI v0.162.0: datatug pipeline validates and runs pipelines with your databases as sources and keeps results as DuckDB datasets. Pipes that start a program are not sandboxed and run only when the operator allows them."
     },
     "datatug-designer": {
       "name": "DataTug visual pipeline designer",
@@ -318,7 +323,7 @@
     "datatug": {
       "kicker": "datatug.app",
       "title": "DataTug",
-      "text": "Visual builder and out-of-the-box runner for ETL. Pipelines in DataTug are in development."
+      "text": "Visual builder and out-of-the-box runner for ETL. The DataTug CLI (v0.162.0) runs OpenFlange pipelines with your databases as sources; the visual designer is in development."
     }
   },
   "agents": {
@@ -342,6 +347,18 @@
     "no": {
       "label": "Not verified",
       "hint": "The commands and output are copied from the repository; they were not re-run for this page."
+    }
+  },
+  "datatugPill": {
+    "runner": {
+      "available": "DataTug CLI pipelines: available — v0.162.0",
+      "in-development": "DataTug CLI pipelines: in development",
+      "planned": "DataTug CLI pipelines: planned"
+    },
+    "designer": {
+      "available": "DataTug visual designer: available",
+      "in-development": "DataTug visual designer: in development",
+      "planned": "DataTug visual designer: planned"
     }
   }
 }

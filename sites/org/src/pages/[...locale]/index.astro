@@ -3,6 +3,7 @@ import { localePaths } from '@openflange/ui/lib/i18n.mjs';
 export const getStaticPaths = localePaths;
 import Page from '../../layouts/Page.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import DatatugPills from '@openflange/ui/components/DatatugPills.astro';
 import Icon from '@openflange/ui/components/Icon.astro';
 import Card from '@openflange/ui/components/Card.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
@@ -29,8 +30,9 @@ const pains = t.get('home.pains.items');
 const notThis = t.get('home.std.not');
 const principleIcons = ['book', 'split', 'layers', 'package'];
 const principles = t.get('home.principles.items').map((x, i) => ({ ...x, icon: principleIcons[i] }));
-const strip = groupTools(availability, ['specs', 'cli', 'go-sdk', 'http-serve', 'std', 'starlark', 'multi-port', 'lockfile', 'portable-tests', 'conformance', 'batch-mode', 'registry', 'datatug-designer', 'tugql-pipes', 'releases', 'playground', 'private-registries', 'wasm'], ui.t);
+const strip = groupTools(availability, ['specs', 'cli', 'go-sdk', 'http-serve', 'std', 'starlark', 'multi-port', 'lockfile', 'portable-tests', 'conformance', 'batch-mode', 'registry', 'datatug-pipelines', 'datatug-designer', 'tugql-pipes', 'releases', 'playground', 'private-registries', 'wasm'], ui.t);
 const datatug = statusOf(availability, 'tools', 'datatug-designer');
+const datatugRunner = statusOf(availability, 'tools', 'datatug-pipelines');
 const cli = statusOf(availability, 'tools', 'cli');
 const serve = statusOf(availability, 'tools', 'http-serve');
 const tugql = statusOf(availability, 'tools', 'tugql-pipes');
@@ -227,7 +229,7 @@ const jsonLd = {
         </Card>
         <Card title={t('home.any.datatugTitle')} icon="canvas">
           <p set:html={t('home.any.datatugText')} />
-          <Fragment slot="meta"><Pill kind="availability" status={datatug} label={labelOf(availability, 'tools', 'datatug-designer')} /></Fragment>
+          <Fragment slot="meta"><DatatugPills runner={datatugRunner} designer={datatug} /></Fragment>
         </Card>
         <Card title={t('home.any.tugqlTitle')} icon="database">
           <p>{t('home.any.tugqlText')}</p>

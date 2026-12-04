@@ -134,7 +134,7 @@ const reg = etl.registrySnippet;
     </div>
   </section>
 
-  <EtlStrip current="com" datatugStatus={statusOf(availability, 'tools', 'datatug-designer')} />
+  <EtlStrip current="com" datatugRunner={statusOf(availability, 'tools', 'datatug-pipelines')} datatugDesigner={statusOf(availability, 'tools', 'datatug-designer')} />
 </Page>
 <style is:global>
   .etl-counts { font-size: var(--fs-md); margin: 1.25rem 0 0.5rem; }
