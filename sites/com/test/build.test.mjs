@@ -267,7 +267,7 @@ test('Russian pages are in Russian: headings, UI, states; registry metadata stay
     assert.ok(has(sample.out, `ru/pipes/${p.publisher}/${p.name}/index.html`), `ru page ${p.name}`);
     const page = read(sample.out, `ru/pipes/${p.publisher}/${p.name}/index.html`);
     assert.ok(page.includes(`<h1 lang="en">${p.title}</h1>`), 'title as published');
-    const lead = /<p class="lead" lang="en" data-pagefind-meta="description:([^"]*)">([\s\S]*?)<\/p>/.exec(page);
+    const lead = /<p class="lead" lang="en" data-desc="([^"]*)" data-pagefind-meta="description\[data-desc\]">([\s\S]*?)<\/p>/.exec(page);
     assert.ok(lead, 'description lead');
     assert.equal(lead[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'), p.description, 'Pagefind meta: the description as published (backticks kept for the client cards)');
     assert.equal(lead[2].replace(/<\/?code>/g, '`').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), p.description, 'description as published, `code` spans as <code>');
