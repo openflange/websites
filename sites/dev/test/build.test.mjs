@@ -48,7 +48,7 @@ test('every page: one h1, canonical on openflange.dev matching its path; no redi
     if (bare(rel) === '404.html') continue;
     assert.equal(canonical(html), `https://openflange.dev/${rel.replace(/index\.html$/, '')}`, rel);
   }
-  assert.ok(!has(b.out, '_redirects'), 'no _redirects file');
+  assert.deepEqual(read(b.out, '_redirects').trim().split('\n'), ['/sitemap.xml /sitemap-index.xml 301'], 'the only redirect: /sitemap.xml');
 });
 
 test('CLI reference lists the baseline commands exactly', () => {
@@ -248,7 +248,8 @@ test('DataTug card and canvas illustration in both languages; TugQL example: tab
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const q = read(b.out, `${prefix}quickstart/index.html`);
     assert.ok(q.includes(dict[lang].quickstart.toc.visual), `${lang}: designer card heading`);
-    assert.match(q, /href="https:\/\/datatug\.io\/"/);
+    assert.match(q, /href="https:\/\/datatug\.app\/"/);
+    assert.doesNotMatch(q, /datatug\.io/);
     assert.match(q, new RegExp(`data-status="${availability.tools['datatug-designer'].status}"`));
     assert.ok(q.indexOf('id="visual"') > q.indexOf('id="lock"'), `${lang}: the designer card comes after the CLI steps`);
     for (const page of [q, read(b.out, `${prefix}index.html`)]) assert.ok(page.includes(ui[lang].diagram.email.canvasCaption), `${lang}: canvas sketch caption`);
@@ -258,7 +259,7 @@ test('DataTug card and canvas illustration in both languages; TugQL example: tab
     assert.match(tq, new RegExp(`href="https://openflange\\.org${prefix ? '/ru' : ''}/rfcs/0002-pipes-as-query-functions/"`));
     assert.match(tq, /href="https:\/\/tugql\.org\/docs\/pipes\/"/);
     // The table form is merged (not tagged), the scalar form is only proposed, and there is no released host to run it in.
-    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она доступна в Go-пакете tugql \(dal-go\/dalgo, влита в main, без тега\)/ : /table form[^.]*\. That form is available in the tugql Go package \(dal-go\/dalgo, merged to main, not yet tagged\)/);
+    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она есть в ветке main Go-пакета tugql \(dal-go\/dalgo\), но ещё не выпущена/ : /table form[^.]*\. That form is on the main branch of the tugql Go package \(dal-go\/dalgo\), not yet released/);
     assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /Скалярная форма[^.]*пока только предложена/ : /scalar form[^.]*is still only proposed/);
     assert.match(tq, lang === 'ru' ? /Выпущенной среды, где это можно запустить, пока нет/ : /no released host you can run this in yet/);
     assert.doesNotMatch(tq, /github\.com\/openflange\/openflange-go\/tree/);

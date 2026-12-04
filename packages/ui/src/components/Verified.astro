@@ -1,0 +1,10 @@
+---
+// One badge for "were the commands on this page re-run?", used instead of free-text notes about where a page was built.
+// verified: true  -> "Verified with openflange v0.0.1": the commands were re-run with the v0.0.1 CLI and the output matched.
+// verified: false -> "Not verified": the commands and output are copied from the repository and were not re-run.
+import { useUi } from '../lib/ui-i18n.mjs';
+const { verified } = Astro.props;
+const { t } = useUi(Astro);
+const key = verified ? 'yes' : 'no';
+---
+<span class:list={['pill', verified ? 'pill--available' : 'pill--neutral']} title={t(`verified.${key}.hint`)} data-verified={key}>{t(`verified.${key}.label`)}</span>

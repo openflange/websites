@@ -69,8 +69,10 @@ The first `wrangler deploy` of a site creates the Worker and attaches the custom
 must be in the same Cloudflare account). There is nothing else to create.
 
 Preview without deploying: `pnpm --filter @openflange/site-org preview` (also `site-dev`, `site-com`) serves the
-built `dist` with the dependency-free server in `scripts/serve.mjs`, which mimics the 404 and trailing-slash
-behaviour but not `_headers` or `_redirects`.
+built `dist` with the dependency-free server in `scripts/serve.mjs`. It mimics the 404 and trailing-slash behaviour
+and applies the build's `_headers` (Content-Security-Policy included) and its literal `_redirects` rules. The same
+checks as against production, but against local previews:
+`CHECK_BASE_ORG=http://localhost:<port> CHECK_BASE_DEV=… CHECK_BASE_COM=… node scripts/check-live.mjs`.
 
 ## CI deploy
 
@@ -104,8 +106,18 @@ Checked by `node scripts/check-live.mjs` (read-only requests to the production d
   index page `/schemas/` as `application/schema+json` and browsers showed its source; `scripts/hosting.test.mjs`
   (part of `pnpm test`) fails on any rule that re-types an HTML page, and `check-live.mjs` requests every sitemap
   URL and requires `text/html`.
-- `_redirects` (org only, same-domain): `/specs/<name>/<version>/` → `/<name>/<version>/` (301) and
-  `/<name>/latest` → newest version (302), plus the `/ru/` equivalents.
+- Security headers on every response (`/*` in `_headers`): `Strict-Transport-Security: max-age=31536000;
+  includeSubDomains` (no `preload`), a Content-Security-Policy (`default-src 'self'`, `frame-ancestors 'none'`,
+  `'wasm-unsafe-eval'` for Pagefind), `X-Frame-Options: DENY`, a deny-all `Permissions-Policy` and `nosniff`.
+  Inline scripts are allowed by hash only: `public/_headers` carries the placeholder `'inline-script-hashes'` and the
+  build (`scripts/build-site.mjs` → `finishHosting` in `scripts/hosting.mjs`) replaces it with the sha256 of every
+  inline script in the built pages, so deploy the `dist/_headers` of the same build. `check-live.mjs` recomputes the
+  hashes of the served pages and fails on any inline script the policy does not allow.
+- `/.well-known/security.txt` (RFC 9116) on each site: Contact (GitHub private vulnerability reporting), Policy
+  (`openflange/.github` SECURITY.md), Expires (renew it before 2027-12-04), Canonical.
+- `_redirects` (same-domain): every site `/sitemap.xml` → `/sitemap-index.xml` (301, added by the build); org also
+  `/specs/<name>/<version>/` → `/<name>/<version>/` (301) and `/<name>/latest` → newest version (302), plus the
+  `/ru/` equivalents.
 - Spec identifiers are URLs: `https://openflange.org/pipe/v0.1` reaches the page with a single redirect to the
   slash form; `https://openflange.org/pipe/v0.1/` is the canonical URL.
 - Unknown URLs return status 404 with the site's 404 page (`/ru/…` gets the Russian one).

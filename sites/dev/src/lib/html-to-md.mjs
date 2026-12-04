@@ -87,7 +87,19 @@ function list(node, base, depth) {
   let i = 0;
   return node.children.filter((c) => typeof c !== 'string' && c.tag === 'li').map((li) => {
     const nested = li.children.filter((c) => typeof c !== 'string' && (c.tag === 'ul' || c.tag === 'ol'));
-    const text = li.children.filter((c) => !nested.includes(c)).map((c) => (typeof c !== 'string' && BLOCK.has(c.tag) ? blocks(c, base).join(' ') : inline(c, base))).join('').replace(/\s+/g, ' ').trim();
+    // Inline runs and block children (a card's kicker, heading, text and meta) are separate parts: joined with a
+    // space, a heading in bold with a colon, so "openflange.org<h3>The standard</h3><p>…</p>" does not run together.
+    const parts = [];
+    let run = '';
+    for (const c of li.children.filter((x) => !nested.includes(x))) {
+      if (typeof c === 'string' || !BLOCK.has(c.tag)) { run += inline(c, base); continue; }
+      if (run.trim()) parts.push(run.trim());
+      run = '';
+      const part = /^h[1-6]$/.test(c.tag) ? `**${inline(c, base).trim()}**:` : blocks(c, base).join(' ');
+      if (part.trim() && part !== '**:') parts.push(part.trim());
+    }
+    if (run.trim()) parts.push(run.trim());
+    const text = parts.join(' ').replace(/\s+/g, ' ').trim();
     return [`${'  '.repeat(depth)}${ordered ? `${++i}.` : '-'} ${text}`, ...nested.map((n) => list(n, base, depth + 1))].join('\n');
   }).join('\n');
 }

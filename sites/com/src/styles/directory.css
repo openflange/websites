@@ -54,6 +54,9 @@
 .pipe-id { margin: 0; font: 500 var(--fs-xs) / 1.5 var(--font-mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
 .pipe-id .ver { color: var(--accent); font-variant-numeric: tabular-nums; }
 .pipe-desc { margin: 0.15rem 0 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Reserve the three clamped lines: a card no longer grows when a taller neighbour in its row is parsed or rendered
+   later (that row growth was the home page's layout shift on .dir-results). */
+.pipe-list .pipe-desc { min-height: calc(3 * 1.55em); }
 .pipe-desc mark { background: color-mix(in oklab, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; }
 .pipe-card .card-meta { margin-top: auto; padding-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .pipe-card--deprecated { background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in oklab, var(--danger) 4%, transparent) 14px 15px), var(--surface); }
@@ -71,3 +74,5 @@
 .dir-more { display: flex; justify-content: center; margin-top: var(--s-5); }
 .pipe-flags { margin: 0; position: relative; }
 .pipe-flags .pill { font-size: 0.7rem; }
+/* RU pages: registry text (titles, descriptions) is shown in the original English. */
+.source-lang-note { font-size: var(--fs-sm); color: var(--muted); margin: 0.25rem 0 0.75rem; max-width: var(--measure); }

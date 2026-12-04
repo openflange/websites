@@ -8,6 +8,9 @@
 // Two pages have no README of their own in the repository (email-branching, lockfile): their commands come from
 // `openflange help run` / `openflange help resolve` and their output from a run of the source build against examples/email.
 // tugql-query is a proposal (RFC 0002): its query is illustrative and nothing there is runnable.
+// `verified`: true when the command and output on the page were re-run with the openflange v0.0.1 CLI and matched;
+// false when they could not be re-run (R or DuckDB not available where the pages were checked) and are copied as is.
+// The page shows it as one badge (packages/ui/src/components/Verified.astro), never as a note about a machine.
 // A file entry with `from` is an excerpt: one contiguous run of lines of that repository file, byte for byte (the test checks it).
 import * as ex from '@openflange/ui/lib/examples.mjs';
 
@@ -17,7 +20,7 @@ export const CLONE = 'git clone https://github.com/openflange/openflange-go\ncd 
 
 export const EXAMPLES = [
   {
-    slug: 'email-masking', repo: 'examples/email', tags: ['starlark'], diagram: 'linear',
+    slug: 'email-masking', verified: true, repo: 'examples/email', tags: ['starlark'], diagram: 'linear',
     cells: [
       { labelKey: 'io.inputStdin', code: ex.EMAIL_INPUT, lang: 'json' },
       { labelKey: 'io.command', code: "printf '\"Alice@Example.COM\"\\n' | openflange run ./examples/email/normalize-and-mask-email", lang: 'bash' },
@@ -29,7 +32,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'email-branching', repo: 'examples/email/normalize-and-mask-email-branching', tags: ['starlark'], diagram: 'branching',
+    slug: 'email-branching', verified: true, repo: 'examples/email/normalize-and-mask-email-branching', tags: ['starlark'], diagram: 'branching',
     cells: [
       { labelKey: 'io.inputStdin', code: ex.EMAIL_INPUT, lang: 'json' },
       { labelKey: 'io.command', code: "printf '\"Alice@Example.COM\"\\n' | openflange run ./examples/email/normalize-and-mask-email-branching --output masked=masked.ndjson --output normalized=-", lang: 'bash' },
@@ -38,7 +41,7 @@ export const EXAMPLES = [
     files: [{ label: 'examples/email/normalize-and-mask-email-branching/pipeline.yaml', code: "# Branching variant: lowercase.outputs.text has two consumers (broadcast).\nspec: openflange.org/pipeline/v0.1\nnodes:\n  lowercase:\n    pipe: ../pipes/lowercase\n    inputs:\n      text: {from: inputs.email}\n  mask:\n    pipe: ../pipes/mask-email\n    inputs:\n      email: {from: lowercase.outputs.text}\noutputs:\n  masked: {from: mask.outputs.email}\n  normalized: {from: lowercase.outputs.text}\n  rejected: {from: mask.outputs.rejected}", lang: 'yaml' }],
   },
   {
-    slug: 'r-summary', repo: 'examples/r-summary', tags: ['r'],
+    slug: 'r-summary', verified: false, repo: 'examples/r-summary', tags: ['r'],
     cells: [
       { labelKey: 'io.inputStdin', code: ex.R_INPUT, lang: 'json' },
       { cell: 'command', code: "printf '%s\\n' '{\"value\":10}' '{\"value\":20}' '{\"value\":30}' | Rscript --vanilla examples/r-summary/summary.R", lang: 'bash' },
@@ -50,7 +53,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'r-moving-window', repo: 'examples/r-moving-window', tags: ['r'],
+    slug: 'r-moving-window', verified: false, repo: 'examples/r-moving-window', tags: ['r'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"value\":10}\n{\"value\":20}\n{\"value\":30}\n{\"value\":40}\n{\"value\":50}", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '{\"value\":10}' '{\"value\":20}' '{\"value\":30}' '{\"value\":40}' '{\"value\":50}' | openflange run ./examples/r-moving-window --grant subprocess", lang: 'bash' },
@@ -62,7 +65,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'multi-output', repo: 'examples/starlark-transform', tags: ['starlark'],
+    slug: 'multi-output', verified: true, repo: 'examples/starlark-transform', tags: ['starlark'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"id\":1,\"lines\":[{\"sku\":\"a\",\"qty\":2,\"cents\":1250}]}\n{\"id\":2,\"lines\":[]}", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '{\"id\":1,\"lines\":[{\"sku\":\"a\",\"qty\":2,\"cents\":1250}]}' '{\"id\":2,\"lines\":[]}' | openflange run ./examples/starlark-transform --output totals=- --output rejected=rejected.ndjson", lang: 'bash' },
@@ -71,7 +74,7 @@ export const EXAMPLES = [
     files: [{ cell: 'unconnected', code: "E_RUNTIME: item 1: malformed order (no lines) and the rejected output is not connected (node order-totals)", lang: 'text' }],
   },
   {
-    slug: 'http-session', repo: 'examples', tags: ['http'], diagram: 'http',
+    slug: 'http-session', verified: true, repo: 'examples', tags: ['http'], diagram: 'http',
     cells: [
       { cell: 'serve', code: "openflange serve ./examples/email/pipes/lowercase        # 127.0.0.1:8080, loopback only, no token", lang: 'bash' },
       { cell: 'transcript', code: "$ curl -s http://127.0.0.1:8080/pipes | jq -c .\n{\"spec\":\"openflange.org/http/v0.1\",\"pipes\":[{\"id\":\"lowercase\",\"version\":\"0.1.0\",\"title\":\"Lowercase\",\"url\":\"http://127.0.0.1:8080/pipes/lowercase\"}]}\n$ curl -s -X POST -H 'Content-Type: application/json' \\\n    -d '{\"version\":\"0.1.0\",\"inputs\":[\"text\"],\"outputs\":[\"text\"]}' \\\n    http://127.0.0.1:8080/pipes/lowercase/sessions > session.json\n$ jq -c 'del(.sessionToken, .urls) | .sessionId = \"<id>\"' session.json\n{\"sessionId\":\"<id>\",\"expiresAt\":\"2026-12-03T14:16:16Z\",\"formats\":{\"inputs\":{\"text\":\"application/x-ndjson\"},\"outputs\":{\"text\":\"application/x-ndjson\"}}}\n$ SID=$(jq -r .sessionId session.json); TOKEN=$(jq -r .sessionToken session.json)\n$ S=http://127.0.0.1:8080/sessions/$SID\n$ curl -s -H \"Authorization: Bearer $TOKEN\" $S/outputs/text &\n$ printf '\"Alice@Example.COM\"\\n\"BOB@example.org\"\\n' |\n    curl -s -H \"Authorization: Bearer $TOKEN\" -X POST -H 'Content-Type: application/x-ndjson' -T - $S/inputs/text\n\"alice@example.com\"\n\"bob@example.org\"\n$ curl -s -H \"Authorization: Bearer $TOKEN\" $S | jq -c '{state, ports}'\n{\"state\":\"completed\",\"ports\":{\"inputs\":{\"text\":{\"state\":\"completed\",\"records\":2,\"bytes\":36}},\"outputs\":{\"text\":{\"state\":\"completed\",\"records\":2,\"bytes\":36}}}}", lang: 'console', out: true },
@@ -88,7 +91,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'llm-routing', repo: 'examples/llm', tags: ['llm', 'starlark'],
+    slug: 'llm-routing', verified: false, repo: 'examples/llm', tags: ['llm', 'starlark'],
     cells: [
       { cell: 'input', code: "{\"id\":1,\"text\":\"Great service, I love the new dashboard!\"}\n{\"id\":2,\"text\":\"The delivery was late and the box arrived broken.\"}\n{\"id\":3,\"text\":\"It arrived on Tuesday.\"}\n{\"id\":4,\"text\":\"Fast delivery, but the support was terrible.\"}\n{\"id\":5,\"text\":\"Not good at all, I want a refund.\"}\n{\"id\":6,\"text\":\"Excellent quality, fast and friendly support. Thank you!\"}", lang: 'json' },
       { labelKey: 'io.command', code: "openflange run ./examples/llm/feedback-routing --grant subprocess --input feedback=examples/llm/feedback.ndjson --output positiveStats=- --output negativeSummary=summary.txt --output review=review.ndjson", lang: 'bash' },
@@ -100,7 +103,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'lockfile', repo: 'examples/email', tags: ['cli'],
+    slug: 'lockfile', verified: true, repo: 'examples/email', tags: ['cli'],
     cells: [
       { cell: 'commands', code: "cd examples/email\nopenflange resolve\nprintf '\"Alice@Example.COM\"\\n' | openflange run ./normalize-and-mask-email --locked", lang: 'bash' },
       { label: 'examples/email/openflange.lock.yaml', code: "# Generated by openflange resolve. Commit this file.\nspec: openflange.org/lock/v0.1\ndependencies:\n  \"./normalize-and-mask-email\":\n    resolved: \"normalize-and-mask-email\"\n    version: \"0.1.0\"\n    revision: null\n    integrity: \"sha256-2e58fb598fc6bd77ab2390a10531b6a9f6d1c4fd22fba5aff0b39c513ab2736e\"\n    dependencies:\n      - \"./pipes/lowercase\"\n      - \"./pipes/mask-email\"\n  \"./normalize-and-mask-email-branching\":\n    resolved: \"normalize-and-mask-email-branching\"\n    version: \"0.1.0\"\n    revision: null\n    integrity: \"sha256-23f1d73ece7bc89b104ad692b9f7872a0b48db3e7471d5f63a19edcafa61faf8\"\n    dependencies:\n      - \"./pipes/lowercase\"\n      - \"./pipes/mask-email\"\n  \"./pipes/lowercase\":\n    resolved: \"pipes/lowercase\"\n    version: \"0.1.0\"\n    revision: null\n    integrity: \"sha256-0bfc947745c2f32bd590816dfe2b820e4c05406f0ce67c9e5a78be087ac89b59\"\n  \"./pipes/mask-email\":\n    resolved: \"pipes/mask-email\"\n    version: \"0.1.0\"\n    revision: null\n    integrity: \"sha256-cf822ac223cd3d93e85570c03d9c4e18ce69e6658d3e74bc136e560ffc8a751e\"", lang: 'yaml' },
@@ -108,7 +111,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'starlark', repo: 'examples/starlark-transform', tags: ['starlark'],
+    slug: 'starlark', verified: true, repo: 'examples/starlark-transform', tags: ['starlark'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"id\":1,\"lines\":[{\"sku\":\"a\",\"qty\":2,\"cents\":1250},{\"sku\":\"b\",\"qty\":1,\"cents\":99}]}", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '{\"id\":1,\"lines\":[{\"sku\":\"a\",\"qty\":2,\"cents\":1250},{\"sku\":\"b\",\"qty\":1,\"cents\":99}]}' | openflange run ./examples/starlark-transform", lang: 'bash' },
@@ -117,7 +120,7 @@ export const EXAMPLES = [
     files: [{ cell: 'script', code: "def process(item, params):\n    reason = _problem(item)\n    if reason != None:\n        if enabled(\"rejected\"):\n            emit(\"rejected\", {\"order\": item, \"reason\": reason})\n            return\n        fail(\"malformed order (%s) and the rejected output is not connected\" % reason)\n\n    total = 0\n    count = 0\n    for line in item[\"lines\"]:\n        total += line[\"qty\"] * line[\"cents\"]\n        count += line[\"qty\"]\n    out = {\n        \"id\": item[\"id\"],\n        \"items\": count,\n        \"totalCents\": total,\n        \"currency\": params[\"currency\"],\n    }\n    if total > params[\"largeAbove\"]:\n        out[\"large\"] = True\n    emit(\"totals\", out)", lang: 'python' }],
   },
   {
-    slug: 'npm-package', repo: 'examples/npm-package', tags: ['javascript'],
+    slug: 'npm-package', verified: true, repo: 'examples/npm-package', tags: ['javascript'],
     cells: [
       { labelKey: 'io.inputStdin', code: "\"Hello, World!\"\n\"Crème Brûlée\"", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '\"Hello, World!\"' '\"Crème Brûlée\"' | openflange run ./examples/npm-package --grant subprocess", lang: 'bash' },
@@ -129,7 +132,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'npm-wrapper', repo: 'examples/npm-wrapper', tags: ['javascript'],
+    slug: 'npm-wrapper', verified: true, repo: 'examples/npm-wrapper', tags: ['javascript'],
     cells: [
       { labelKey: 'io.inputStdin', code: "\"2 days\"\n\"1.5h\"\n\"soon\"", lang: 'json' },
       { labelKey: 'io.command', code: "(cd examples/npm-wrapper && npm ci --ignore-scripts) && printf '%s\\n' '\"2 days\"' '\"1.5h\"' '\"soon\"' | openflange run ./examples/npm-wrapper --grant subprocess", lang: 'bash' },
@@ -138,7 +141,7 @@ export const EXAMPLES = [
     files: [{ label: 'examples/npm-wrapper/parse-duration.js', code: "#!/usr/bin/env node\n// SPDX-License-Identifier: Apache-2.0\n// parse-duration — wraps the npm package `ms` (https://www.npmjs.com/package/ms,\n// MIT) as a pipe: \"2 days\" → {\"text\":\"2 days\",\"ms\":172800000}.\n// The wrapper is only the plumbing: read a line, call the library, write a line.\n'use strict';\nconst readline = require('node:readline');\nconst ms = require('ms');\n\nconst lines = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });\nlet n = 0;\nlines.on('line', (line) => {\n  n += 1;\n  const text = JSON.parse(line);\n  if (typeof text !== 'string') {\n    console.error(`parse-duration: item ${n} is not a string`);\n    process.exit(1);\n  }\n  // `ms` returns undefined for text it does not understand, and throws for an\n  // empty or very long string. Either way the answer is an explicit null.\n  let value = null;\n  try {\n    const parsed = ms(text);\n    if (typeof parsed === 'number' && Number.isFinite(parsed)) value = parsed;\n  } catch (_) { /* not a duration */ }\n  process.stdout.write(JSON.stringify({ text, ms: value }) + '\\n');\n});\nprocess.stdout.on('error', (err) => { if (err.code === 'EPIPE') process.exit(0); });", lang: 'javascript' }],
   },
   {
-    slug: 'duckdb-sql', repo: 'examples/duckdb-sql', tags: ['sql', 'duckdb'],
+    slug: 'duckdb-sql', verified: false, repo: 'examples/duckdb-sql', tags: ['sql', 'duckdb'],
     cells: [
       { cell: 'input', code: "{\"customer\":\"ada\",\"day\":\"2026-12-01\",\"amount\":10}\n{\"customer\":\"bob\",\"day\":\"2026-12-01\",\"amount\":5.5}\n{\"customer\":\"ada\",\"day\":\"2026-12-02\",\"amount\":32}\n{\"customer\":\"bob\",\"day\":\"2026-12-03\",\"amount\":20}", lang: 'json' },
       { labelKey: 'io.command', code: "openflange run ./examples/duckdb-sql/total-by-customer --grant subprocess < examples/duckdb-sql/orders.ndjson", lang: 'bash' },
@@ -150,7 +153,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'go-multiport', repo: 'examples/go-multiport-validate', tags: ['go'],
+    slug: 'go-multiport', verified: true, repo: 'examples/go-multiport-validate', tags: ['go'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"id\":1,\"email\":\"alice@example.com\"}\n{\"id\":2,\"email\":\"not-an-address\"}\n{\"id\":3,\"email\":\"bob@example.org\"}", lang: 'json' },
       { labelKey: 'io.command', code: "go build -o examples/go-multiport-validate/bin/validate-email ./examples/go-multiport-validate && printf '%s\\n' '{\"id\":1,\"email\":\"alice@example.com\"}' '{\"id\":2,\"email\":\"not-an-address\"}' '{\"id\":3,\"email\":\"bob@example.org\"}' | openflange run ./examples/go-multiport-validate --grant subprocess --output valid=- --output rejected=rejected.ndjson --output stats=stats.ndjson", lang: 'bash' },
@@ -159,7 +162,7 @@ export const EXAMPLES = [
     files: [{ cell: 'config', code: "{\"spec\": \"openflange.org/cli/v0.1\",\n \"pipe\": {\"id\": \"validate-email\", \"version\": \"0.1.0\"},\n \"parameters\": {},\n \"inputs\":  {\"records\":  {\"enabled\": true, \"transport\": \"stdin\",  \"mediaType\": \"application/x-ndjson\"}},\n \"outputs\": {\"valid\":    {\"enabled\": true, \"transport\": \"stdout\", \"mediaType\": \"application/x-ndjson\"},\n             \"rejected\": {\"enabled\": true, \"transport\": \"http\", \"url\": \"http://127.0.0.1:41873/outputs/rejected\", \"mediaType\": \"application/x-ndjson\"},\n             \"stats\":    {\"enabled\": true, \"transport\": \"http\", \"url\": \"http://127.0.0.1:41873/outputs/stats\", \"mediaType\": \"application/x-ndjson\"}},\n \"token\": \"<opaque, scoped to this execution>\"}", lang: 'json' }],
   },
   {
-    slug: 'python-http', repo: 'examples/python-http-enrich', tags: ['python', 'http'],
+    slug: 'python-http', verified: true, repo: 'examples/python-http-enrich', tags: ['python', 'http'],
     cells: [
       { labelKey: 'io.command', code: "python3 examples/python-http-enrich/server.py & sleep 1; examples/python-http-enrich/curl-demo.sh; kill %1", lang: 'bash' },
       { cell: 'script', code: "B=http://127.0.0.1:8765\n# 1. open a session\nID=$(curl -sS -X POST \"$B/pipes/enrich-email/sessions\" -H 'Content-Type: application/json' \\\n       -d '{\"version\":\"0.1.0\",\"inputs\":[\"records\"],\"outputs\":[\"enriched\"],\"parameters\":{}}' | jq -r .sessionId)\n# 2. attach the output reader first, in the background\ncurl -sSN \"$B/sessions/$ID/outputs/enriched\" > enriched.ndjson &\n# 3. stream the input; 204 arrives when the whole body has been read\nprintf '%s\\n' '{\"id\":1,\"email\":\"Alice@Example.COM\"}' '{\"id\":2,\"email\":\"not-an-address\"}' \\\n  | curl -sS -X POST -H 'Content-Type: application/x-ndjson' -T - \"$B/sessions/$ID/inputs/records\"\nwait\n# 4. the session status is the authoritative outcome\ncurl -sS \"$B/sessions/$ID\" | jq -r .state     # completed", lang: 'bash' },
@@ -171,7 +174,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'batch-python', repo: 'examples/batch-python', tags: ['python', 'batch'],
+    slug: 'batch-python', verified: true, repo: 'examples/batch-python', tags: ['python', 'batch'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"id\":1,\"email\":\"Alice@Example.COM\"}\n{\"id\":2,\"email\":\"x\"}", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '{\"id\":1,\"email\":\"Alice@Example.COM\"}' '{\"id\":2,\"email\":\"x\"}' \\\n  | openflange run ./examples/batch-python --grant subprocess", lang: 'bash' },
@@ -184,7 +187,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'batch-r', repo: 'examples/batch-r', tags: ['r', 'batch'],
+    slug: 'batch-r', verified: false, repo: 'examples/batch-r', tags: ['r', 'batch'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"name\":\" ada \",\"score\":95}\n{\"name\":\"bob\",\"score\":70}", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '{\"name\":\" ada \",\"score\":95}' '{\"name\":\"bob\",\"score\":70}' \\\n  | openflange run ./examples/batch-r/lines --grant subprocess", lang: 'bash' },
@@ -199,7 +202,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'batch-starlark', repo: 'examples/batch-starlark', tags: ['starlark', 'batch'],
+    slug: 'batch-starlark', verified: true, repo: 'examples/batch-starlark', tags: ['starlark', 'batch'],
     cells: [
       { labelKey: 'io.inputStdin', code: "\"alice@example.com\"\n\"bob@example.org\"", lang: 'json' },
       { labelKey: 'io.command', code: "printf '\"alice@example.com\"\\n\"bob@example.org\"\\n' | openflange run ./examples/batch-starlark", lang: 'bash' },
@@ -212,7 +215,7 @@ export const EXAMPLES = [
     ],
   },
   {
-    slug: 'batch-file-duckdb', repo: 'examples/batch-file-duckdb', tags: ['sql', 'duckdb', 'batch'],
+    slug: 'batch-file-duckdb', verified: false, repo: 'examples/batch-file-duckdb', tags: ['sql', 'duckdb', 'batch'],
     cells: [
       { labelKey: 'io.inputStdin', code: "{\"id\":1,\"qty\":2,\"unitCents\":1250,\"taxRate\":0.2}", lang: 'json' },
       { labelKey: 'io.command', code: "printf '%s\\n' '{\"id\":1,\"qty\":2,\"unitCents\":1250,\"taxRate\":0.2}' \\\n  | openflange run ./examples/batch-file-duckdb --grant subprocess", lang: 'bash' },

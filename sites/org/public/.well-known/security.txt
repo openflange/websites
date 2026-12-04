@@ -1,0 +1,8 @@
+# Security contact for https://openflange.org (RFC 9116).
+# Report privately through GitHub private vulnerability reporting; please do not open public issues.
+Contact: https://github.com/openflange/websites/security/advisories/new
+Contact: https://github.com/openflange/spec/security/advisories/new
+Policy: https://github.com/openflange/.github/blob/main/SECURITY.md
+Expires: 2027-12-04T00:00:00.000Z
+Preferred-Languages: en, ru
+Canonical: https://openflange.org/.well-known/security.txt

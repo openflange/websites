@@ -19,7 +19,7 @@ const foreign = locale === 'en' ? undefined : 'en';
 // The source file is also served as it is, at /rfcs/<slug>.md (src/pages/rfcs/[slug].md.js).
 const mdUrl = `/rfcs/${rfc.slug}.md`;
 ---
-<Page title={rfc.title} description={`RFC: ${rfc.title}`} ogType="article" next={[{ href: '/rfcs/', label: t('rfcs.all') }]}>
+<Page title={rfc.title} description={t('rfcs.metaDesc', { title: rfc.title })} ogType="article" next={[{ href: '/rfcs/', label: t('rfcs.all') }]}>
   <Fragment slot="head"><link rel="alternate" type="text/markdown" href={mdUrl} title={t('facts.md.docTitle')} /></Fragment>
   <PageHead title={rfc.title} crumbs={[{ href: l('/rfcs/'), label: t('rfcs.title') }, { label: rfc.slug }]}>
     <Fragment slot="pills">{rfc.status && <Pill variant="draft" label={rfc.status} />}</Fragment>

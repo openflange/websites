@@ -89,7 +89,13 @@ test('home page: tagline, draft pill, canonical, cross-site navigation', () => {
   assert.equal(canonical(html), 'https://openflange.org/');
   assert.match(html, /href="https:\/\/openflange\.dev\/"/);
   assert.match(html, /href="https:\/\/openflange\.com\/"/);
-  assert.match(html, /trademark status: not yet cleared/i);
+  // The trademark status is on the brand page, not in the global footer.
+  assert.doesNotMatch(html, /trademark status/i);
+  for (const [rel, title, body] of [['brand/index.html', 'Trademark status: not yet cleared', '“OpenFlange” is used as a working name'], ['ru/brand/index.html', 'Статус товарного знака: проверка не проведена', '«OpenFlange» — рабочее название']]) {
+    const brand = read(full.out, rel);
+    assert.ok(brand.includes(title), `${rel}: trademark callout title`);
+    assert.ok(brand.includes(`data-trademark-status>${body}`), `${rel}: trademark callout body`);
+  }
   assert.match(html, /property="og:url" content="https:\/\/openflange\.org\/"/);
   assert.match(html, /class="skip-link"/);
 });
@@ -418,7 +424,7 @@ test('i18n: sitemap lists both languages with alternates', () => {
   }
 });
 
-test('i18n: Russian pages have Russian headings; the home page keeps the brand line and adds the Russian subtitle', () => {
+test('i18n: Russian pages have Russian headings; the home page hero is translated', () => {
   const ru = dict('ru');
   const en = dict('en');
   for (const rel of htmlFiles(full.out).filter((r) => r.startsWith('ru/'))) {
@@ -432,15 +438,15 @@ test('i18n: Russian pages have Russian headings; the home page keeps the brand l
   const expectH1 = { 'ru/specs/index.html': 'Спецификации', 'ru/schemas/index.html': 'Схемы', 'ru/rfcs/index.html': 'RFC', 'ru/governance/index.html': 'Управление проектом', 'ru/licensing/index.html': 'Лицензии', 'ru/pipe/v0.1/index.html': 'Спецификация пайпа', 'ru/pipe/index.html': 'Спецификация пайпа', 'ru/layout/v0.1/index.html': 'Раскладка пайплайна' };
   for (const [rel, h1] of Object.entries(expectH1)) assert.match(read(full.out, rel), new RegExp(`<h1[^>]*>${h1}</h1>`), rel);
   const home = read(full.out, 'ru/index.html');
-  assert.match(home, /<h1 lang="en">Different pipes\. <em>One standard\.<\/em><\/h1>/);
-  assert.match(home, /<p class="hero-sub" data-tagline-sub>Разные пайпы\. Один стандарт\.<\/p>/);
+  assert.match(home, /<h1>Разные пайпы\. <em>Один стандарт\.<\/em><\/h1>/);
+  assert.doesNotMatch(home, /data-tagline-sub/);
   assert.ok(home.includes(`<p class="hero-problem">${ru.home.problem}</p>`));
   assert.ok(home.includes(`<p class="lead">${ru.home.lead}</p>`));
   assert.match(home, /Черновик v0\.1 · Экспериментально/);
   for (const h of [ru.home.pains.title, ru.home.ba.title, ru.home.example.title, ru.home.std.title, ru.home.std.notTitle, ru.home.any.title, ru.home.how.title, ru.home.principles.title, ru.home.status.title]) assert.ok(home.includes(h), `ru home: ${h}`);
   for (const x of [...ru.home.pains.items, ...ru.home.std.not, ...ru.home.principles.items, ...ru.home.how.steps]) assert.ok(home.includes(x.h), `ru home: ${x.h}`);
   for (const k of ['cliTitle', 'httpTitle', 'datatugTitle', 'tugqlTitle']) assert.ok(home.includes(ru.home.any[k]), `ru home: ${k}`);
-  assert.match(home, /DataTug<\/a> — инструмент, в котором пайплайны собирают визуально и запускают, используя ваши базы данных как источники\./);
+  assert.match(home, /DataTug<\/a> создаётся для того, чтобы собирать пайплайны визуально и запускать их, используя ваши базы данных как источники\. Пайплайны OpenFlange в нём в разработке и ещё не выпущены\./);
   assert.match(home, /href="https:\/\/openflange\.dev\/ru\/quickstart\/"/);
   assert.match(home, /href="\/ru\/specs\/"/);
   assert.equal(canonical(home), 'https://openflange.org/ru/');
@@ -448,7 +454,8 @@ test('i18n: Russian pages have Russian headings; the home page keeps the brand l
   const enHome = read(full.out, 'index.html');
   assert.match(enHome, /<h1>Different pipes\. <em>One standard\.<\/em><\/h1>/);
   assert.doesNotMatch(enHome, /data-tagline-sub/);
-  assert.match(enHome, /DataTug<\/a> is the tool to build pipelines visually and run them with your databases as sources\./);
+  assert.match(enHome, /DataTug<\/a> is being built to design pipelines visually and run them with your databases as sources\. Its OpenFlange pipelines are in development and not released yet\./);
+  for (const h of [home, enHome]) assert.ok(h.includes('href="https://datatug.app/"') && !h.includes('datatug.io'), 'DataTug product domain');
   assert.ok(enHome.includes(`<p class="hero-problem">${en.home.problem}</p>`));
   const tugql = (h) => /<figure[^>]*>(?:(?!<\/figure>)[\s\S])*?(?:TugQL — draft syntax|TugQL — черновик синтаксиса)[\s\S]*?<\/figure>/.exec(h)[0].replace(/<[^>]+>/g, '').replace(/TugQL — [^\n]*?(?=pipes \()/, '');
   assert.equal(tugql(home).slice(tugql(home).indexOf('pipes (')), tugql(enHome).slice(tugql(enHome).indexOf('pipes (')));

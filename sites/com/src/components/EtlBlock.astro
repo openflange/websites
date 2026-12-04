@@ -11,6 +11,7 @@ const isStd = source === 'std';
 const id = isStd ? pipe.name : pipe.id;
 const href = isStd ? l(`https://openflange.dev/std/${pipe.name}/`) : l(pipe.href);
 const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, '')}`;
+import Ticks from './Ticks.astro';
 ---
 <li class:list={['pipe-card', 'etl-block', !isStd && pipe.deprecated && 'pipe-card--deprecated']} data-etl-block={source} data-stage={stage} data-id={id}>
   <div class="pipe-card-head">
@@ -19,7 +20,7 @@ const cls = (v) => `chip chip--${String(v).toLowerCase().replace(/[^a-z0-9-]/g, 
   </div>
   <p class="pipe-id"><span>{isStd ? `std:${pipe.name}` : pipe.id}</span>{!isStd && pipe.latestVersion && <span class="ver">v{pipe.latestVersion}</span>}</p>
   {!isStd && pipe.unpublished && <p class="pipe-flags"><Pill variant="planned" label={t('pipe.unpublished')} /></p>}
-  {pipe.description && <p class="pipe-desc" lang={dataLang}>{pipe.description}</p>}
+  {pipe.description && <p class="pipe-desc" lang={dataLang}><Ticks text={pipe.description} /></p>}
   <div class="card-meta">
     <span class="chip chip--plain">{isStd ? t('etl.chipStd') : t('etl.chipRegistry')}</span>
     {!isStd && pipe.languages.map((x) => <span class={cls(x)}>{labelOf(x)}</span>)}

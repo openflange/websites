@@ -22,7 +22,14 @@ const etlCount = (s) => etlStages[s].std.length + etlStages[s].registry.length;
 const registry = loadRegistry();
 const { pipes, facets } = registry;
 const has = pipes.length > 0;
-const first = pipes.find((p) => !p.deprecated) ?? pipes[0];
+// The "one line" snippet: a fixed, real reference (not whichever pipe sorts first), so the fragment is always a
+// valid node. Checked with openflange v0.0.1: inside a pipeline with `outputs: {email: {from: mask.outputs.email}}`
+// it validates and masks "Alice@Example.com" to "A***e@Example.com".
+const ONE_LINE = `nodes:
+  mask:
+    pipe: openflange/mask-email@0.1
+    inputs:
+      email: {from: inputs.email}`;
 const regStatus = statusOf(availability, 'tools', 'registry');
 const distIcons = { git: 'branch', npm: 'package', http: 'globe', pypi: 'package', cran: 'package', oci: 'layers', unknown: 'file' };
 // Every string the directory script shows comes from the dictionary (read from #of-i18n on the page).
@@ -86,6 +93,7 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
           <p class="dir-status" id="dir-status" role="status" aria-live="polite" aria-atomic="true">{t(`count.${pluralKey(locale, pipes.length)}`, { n: pipes.length })}</p>
           <button type="button" class="button button--ghost button--small filters-open" data-filters-open aria-expanded="false" aria-controls="dir-filters" data-js-show hidden><Icon name="filter" /> {t('home.filters')} <span data-filter-count></span></button>
         </div>
+        {locale !== 'en' && <p class="source-lang-note" data-source-english>{t('sourceEnglish.list')}</p>}
         <ul class="dir-active" id="dir-active" aria-label={t('home.activeFilters')} hidden></ul>
         <ul class="pipe-list" id="dir-results" data-pagefind-ignore>
           {pipes.map((p) => <PipeCard pipe={p} />)}
@@ -127,7 +135,7 @@ const clientStrings = has ? flat(t.get('dir'), 'dir') : {};
           <p class="ba-label"><Icon name="check-circle" /> {t('home.one.afterLabel')}</p>
           <h3>{t('home.one.afterTitle')}</h3>
           <p>{t('home.one.afterText')}</p>
-          <CodeBlock lang="yaml" title="pipeline.yaml" code={`nodes:\n  lowercase:\n    pipe: ${first ? first.id : '<publisher>/<name>'}${first?.latestVersion ? '@' + first.latestVersion.split('.').slice(0, 2).join('.') : ''}\n    inputs:\n      text: {from: inputs.email}`} />
+          <CodeBlock lang="yaml" title="pipeline.yaml" code={ONE_LINE} />
         </div>
       </div>
     </div>

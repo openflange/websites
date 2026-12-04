@@ -5,8 +5,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, read, has, canonical, htmlFiles, pageWeight, withPagefind, withPagefindLang, checkDictionaries, BUDGET } from '../../../scripts/test-helpers.mjs';
+import { SCRIPT_HASHES_PLACEHOLDER, inlineScriptHashes } from '../../../scripts/hosting.mjs';
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const publicHeaders = () => fs.readFileSync(path.join(site, 'public/_headers'), 'utf8');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'of-com-'));
 const missing = path.join(tmp, 'does-not-exist.json');
 const sampleIndex = JSON.parse(fs.readFileSync(path.join(site, 'fixtures/index.sample.json'), 'utf8'));
@@ -66,7 +68,8 @@ test('every page: one h1, canonical on openflange.com; no redirect to openflange
       if (rel.endsWith('404.html')) continue;
       assert.equal(canonical(html), `https://openflange.com/${rel.replace(/index\.html$/, '')}`, rel);
     }
-    assert.ok(!has(b.out, '_redirects'));
+    // The only redirect is the same-site /sitemap.xml -> /sitemap-index.xml.
+    assert.deepEqual(read(b.out, '_redirects').trim().split('\n'), ['/sitemap.xml /sitemap-index.xml 301']);
   }
 });
 
@@ -89,7 +92,7 @@ test('sample build: one SEO page per pipe with contract, versions, distribution,
     }
     assert.match(html, /data-pagefind-filter="runtime">/);
     assert.match(html, /data-pagefind-filter="mediaType">/);
-    assert.match(html, /Use in DataTug/);
+    assert.match(html, /In DataTug \(in development\)/);
     assert.match(html, /name="robots" content="noindex"/, 'sample builds are noindex');
     assert.match(html, /data-sample-banner/);
   }
@@ -264,9 +267,13 @@ test('Russian pages are in Russian: headings, UI, states; registry metadata stay
     assert.ok(has(sample.out, `ru/pipes/${p.publisher}/${p.name}/index.html`), `ru page ${p.name}`);
     const page = read(sample.out, `ru/pipes/${p.publisher}/${p.name}/index.html`);
     assert.ok(page.includes(`<h1 lang="en">${p.title}</h1>`), 'title as published');
-    assert.ok(page.includes(`<p class="lead" lang="en" data-pagefind-meta="description">${p.description}</p>`), 'description as published');
+    const lead = /<p class="lead" lang="en" data-pagefind-meta="description:([^"]*)">([\s\S]*?)<\/p>/.exec(page);
+    assert.ok(lead, 'description lead');
+    assert.equal(lead[1].replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&'), p.description, 'Pagefind meta: the description as published (backticks kept for the client cards)');
+    assert.equal(lead[2].replace(/<\/?code>/g, '`').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>'), p.description, 'description as published, `code` spans as <code>');
     assert.match(page, /<h2 id="contract-h">Контракт<\/h2>/);
-    assert.match(page, /Использовать в DataTug/);
+    assert.match(page, /В DataTug \(в разработке\)/);
+    assert.ok(page.includes('data-source-english'), 'says the registry text is English');
   }
   assert.match(read(sample.out, 'ru/pipes/sample-publisher/sample-old-lowercase/index.html'), /Этот пайп устарел[\s\S]*href="\/ru\/pipes\/sample-publisher\/sample-lowercase\/"/);
   assert.match(read(sample.out, 'ru/404.html'), /Страница не найдена/);
@@ -377,14 +384,14 @@ test('/registry-data/: problem first, literal inGitDB command, links and the two
   const cmd = 'ingitdb select --path . --from pipes --where \'publisher==openflange\' --fields \'$id,title,license\'';
   const text = (html) => html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
   for (const [rel, lead, title, avail, prepared] of [
-    ['registry-data/index.html', 'A directory you can’t fork, query or audit is just a website.', 'The registry is a database', 'Available', 'Prepared — not yet live'],
-    ['ru/registry-data/index.html', 'Каталог, который нельзя форкнуть, опросить и проверить, — просто сайт.', 'Реестр — это база данных', 'Доступно', 'Подготовлено — ещё не запущено'],
+    ['registry-data/index.html', 'A directory you can’t fork, query or audit is just a website.', 'The registry is a database', 'Available', 'Listed as a draft · not yet served'],
+    ['ru/registry-data/index.html', 'Каталог, который нельзя форкнуть, опросить и проверить, — просто сайт.', 'Реестр — это база данных', 'Доступно', 'Черновая запись · пока не обслуживается'],
   ]) {
     const html = read(sample.out, rel);
     assert.ok(html.includes(`<h1>${title}</h1>`), `${rel}: title`);
     assert.ok(html.includes(`<p class="lead">${lead}</p>`), `${rel}: lead`);
     assert.ok(text(html).includes(cmd), `${rel}: literal command`);
-    for (const href of ['https://github.com/openflange/registry', 'https://ingitdb.com/', 'https://directory.openvaultdb.com/', '/index.json']) assert.ok(html.includes(`href="${href}"`), `${rel}: ${href}`);
+    for (const href of ['https://github.com/openflange/registry', 'https://ingitdb.com/', 'https://directory.openvaultdb.com/ovdb/openflange.com/ovdb/dbs/registry/', '/index.json', `${isRu(rel) ? '/ru' : ''}/ovdb/dbs/registry/`]) assert.ok(html.includes(`href="${href}"`), `${rel}: ${href}`);
     const pill = (tool) => new RegExp(`<p data-tool="${tool}"><span class="pill pill--([a-z-]+)"[^>]*data-status="([a-z-]+)"[^>]*>([\\s\\S]*?)</span>`).exec(html);
     const a = pill('ingitdb-layout');
     const o = pill('ovdb-directory');
@@ -412,19 +419,21 @@ test('/ru/llms.txt is a Russian guide to the same machine files', () => {
 test('OpenVaultDB discovery document: published only with PUBLISH_OVDB_DISCOVERY=1', () => {
   const src = fs.readFileSync(path.join(site, 'ovdb/well-known-openvaultdb.json'));
   assert.equal(src.toString('utf8'), '{"name":"OpenFlange OVDB discovery","protocol":"openvaultdb/0.1","authEnabled":false,"databases":[{"id":"openflange-registry","url":"https://openflange.com/ovdb/dbs/registry","apiUrl":"https://cloud.openvaultdb.com/v1/databases/openflange-registry","capabilities":{"read":true,"query":true,"write":false}}]}');
-  assert.ok(!fs.existsSync(path.join(site, 'public/.well-known')), 'never in public/');
+  assert.ok(!fs.existsSync(path.join(site, 'public/.well-known/openvaultdb')), 'never in public/');
   const block = '/.well-known/openvaultdb\n  Content-Type: application/json; charset=utf-8\n  Access-Control-Allow-Origin: *\n  Cache-Control: public, max-age=300\n';
   // flag on
   assert.ok(has(less.out, '.well-known/openvaultdb'));
   assert.ok(fs.readFileSync(path.join(less.out, '.well-known/openvaultdb')).equals(src), 'byte-identical');
-  assert.deepEqual(fs.readdirSync(path.join(less.out, '.well-known')), ['openvaultdb']);
+  assert.deepEqual(fs.readdirSync(path.join(less.out, '.well-known')).sort(), ['openvaultdb', 'security.txt']);
   const on = read(less.out, '_headers');
   assert.ok(on.includes(`\n\n${block}`), 'header block appended');
-  assert.ok(on.startsWith(fs.readFileSync(path.join(site, 'public/_headers'), 'utf8')), 'existing headers kept');
+  assert.ok(on.startsWith(publicHeaders().split(SCRIPT_HASHES_PLACEHOLDER)[0]), 'existing headers kept');
   // flag off (default)
   for (const b of [sample, none]) {
-    assert.ok(!has(b.out, '.well-known'), 'no discovery document by default');
-    assert.equal(read(b.out, '_headers'), fs.readFileSync(path.join(site, 'public/_headers'), 'utf8'));
+    assert.ok(!has(b.out, '.well-known/openvaultdb'), 'no discovery document by default');
+    assert.ok(!has(b.out, 'ovdb-database.json') && !has(b.out, 'ovdb/dbs/registry/ovdb-database.json'), 'no OpenVaultDB database document');
+    // public/_headers, with the inline-script hashes filled in by the build
+    assert.equal(read(b.out, '_headers'), publicHeaders().replace(SCRIPT_HASHES_PLACEHOLDER, inlineScriptHashes(b.out).join(' ')));
     assert.doesNotMatch(read(b.out, '_headers'), /openvaultdb/);
   }
 });
@@ -445,5 +454,33 @@ test('current facts: CLI pill comes from the availability file; the registry rep
     }
     assert.ok(read(sample.out, `${pre}contribute/index.html`).includes('href="https://github.com/openflange/registry"'));
     assert.match(read(sample.out, `${pre}private-registries/index.html`), /data-status="planned"/);
+  }
+});
+
+test('/ovdb/dbs/registry/: the registry as an OpenVaultDB database — listed as a draft, not queryable yet, EN and RU', () => {
+  const listing = 'https://directory.openvaultdb.com/ovdb/openflange.com/ovdb/dbs/registry/';
+  for (const [rel, h1, notLive] of [
+    ['ovdb/dbs/registry/index.html', 'The registry as an OpenVaultDB database', /Querying the registry through OpenVaultDB Cloud is <strong>not live yet<\/strong>/],
+    ['ru/ovdb/dbs/registry/index.html', 'Реестр как база данных OpenVaultDB', /Запросы к реестру через OpenVaultDB Cloud <strong>пока не работают<\/strong>/],
+  ]) {
+    for (const b of [sample, none]) {
+      const html = read(b.out, rel);
+      const text = html.replace(/<[^>]+>/g, '').replace(/&#39;/g, "'");
+      assert.ok(html.includes(`<h1>${h1}</h1>`), `${rel}: h1`);
+      assert.ok(html.includes(`href="${listing}"`), `${rel}: links the draft listing`);
+      assert.match(html, notLive, `${rel}: says querying is not live`);
+      assert.match(html, /data-status="in-development"/, `${rel}: status pill`);
+      for (const s of ['curl https://openflange.com/index.json', 'git clone https://github.com/openflange/registry', 'ingitdb select']) assert.ok(text.includes(s), `${rel}: ${s}`);
+      assert.equal(canonical(html), `https://openflange.com/${rel.replace(/index\.html$/, '')}`);
+    }
+  }
+});
+
+test('home: the "one line" snippet is a real, valid node (openflange/mask-email@0.1), not whichever pipe sorts first', () => {
+  for (const b of [sample, none]) {
+    for (const rel of ['index.html', 'ru/index.html']) {
+      const text = read(b.out, rel).replace(/<[^>]+>/g, '');
+      assert.ok(text.includes('pipe: openflange/mask-email@0.1') && text.includes('email: {from: inputs.email}'), `${rel}: snippet`);
+    }
   }
 });

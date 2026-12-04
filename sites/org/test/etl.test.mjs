@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, read, has, canonical, withPagefindLang } from '../../../scripts/test-helpers.mjs';
+import { metaDescription } from '../../../packages/ui/src/lib/meta.mjs';
 import { STAGES, ETL_PIPELINE, SPEC_NAMES, manifestPath } from '../src/content/etl.mjs';
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -41,7 +42,7 @@ test('etl: the page exists in both languages with its own title, description, ca
     assert.equal(/<html lang="([^"]+)"/.exec(html)[1], locale);
     assert.equal(canonical(html), `https://openflange.org${prefix(locale)}/etl/`);
     assert.ok(html.includes(`<title>${d.title} · OpenFlange`), `${rel}: title`);
-    assert.equal(/<meta name="description" content="([^"]*)"/.exec(html)[1].replace(/&#39;|’/g, '’'), d.description);
+    assert.equal(/<meta name="description" content="([^"]*)"/.exec(html)[1].replace(/&#39;|’/g, '’'), metaDescription(d.description));
     for (const [lang, href] of [['en', 'https://openflange.org/etl/'], ['ru', 'https://openflange.org/ru/etl/'], ['x-default', 'https://openflange.org/etl/']]) {
       assert.ok(html.includes(`<link rel="alternate" hreflang="${lang}" href="${href}"`), `${rel}: hreflang ${lang}`);
     }
@@ -62,7 +63,7 @@ test('etl: listed in the sitemap, llms.txt and /ru/llms.txt; not in llms-full.tx
   assert.ok(!read(b.out, 'llms-full.txt').includes('/etl/'));
 });
 
-test('etl: linked from a home-page use-case section and from the footer, in both languages; not added to the header', () => {
+test('etl: linked from a home-page use-case section, the header and the footer, in both languages', () => {
   for (const locale of ['en', 'ru']) {
     const home = read(b.out, locale === 'ru' ? 'ru/index.html' : 'index.html');
     const href = `${prefix(locale)}/etl/`;
@@ -72,7 +73,7 @@ test('etl: linked from a home-page use-case section and from the footer, in both
     const footer = home.slice(home.indexOf('<footer'));
     assert.ok(footer.includes(`href="${href}"`), `${locale} home: footer links to ${href}`);
     const header = home.slice(home.indexOf('<header'), home.indexOf('</header>'));
-    assert.ok(!header.includes(`href="${href}"`), `${locale}: the header navigation is unchanged`);
+    assert.ok(header.includes(`href="${href}"`), `${locale}: the header navigation links to ETL`);
     // every page carries the footer link
     assert.ok(read(b.out, locale === 'ru' ? 'ru/specs/index.html' : 'specs/index.html').includes(`href="${href}"`));
   }
@@ -156,7 +157,7 @@ test('etl: the composition is a pipeline v0.1 file, marked as an illustration, w
   }
 });
 
-test('etl: the four surfaces carry their status from availability.json; TugQL table form available, DataTug in development', () => {
+test('etl: the four surfaces carry their status from availability.json; TugQL table form on main (not released), DataTug in development', () => {
   const ui = { en: uiDict('en'), ru: uiDict('ru') };
   for (const [locale, rel] of Object.entries(PAGES)) {
     const surfaces = section(read(b.out, rel), 'data-etl-surfaces');
@@ -169,15 +170,15 @@ test('etl: the four surfaces carry their status from availability.json; TugQL ta
       if (expected) assert.ok(text(cell[1]).includes(expected), `${rel}: ${key} is labelled "${expected}"`);
       assert.ok(cell[1].includes(tool.status), `${rel}: ${key} pill carries status ${tool.status}`);
     }
-    assert.equal(availability.tools['tugql-pipes'].status, 'available');
+    assert.equal(availability.tools['tugql-pipes'].status, 'in-development');
     assert.ok(surfaces.includes('href="https://tugql.org/docs/pipes/"'), `${rel}: TugQL draft syntax link`);
     assert.ok(t.includes('tugql'), `${rel}: names the tugql Go package`);
     assert.ok(code(surfaces).includes('openflangerunstd:cast') && code(surfaces).includes('openflangeservestd:cast'));
     assert.ok(surfaces.includes(`href="https://openflange.dev${prefix(locale)}/cli/"`));
     assert.ok(surfaces.includes(`href="${prefix(locale)}/http/v0.1/"`));
   }
-  assert.match(dict('en').etl.surfaces.tugqlText, /merged to main, not yet tagged\); the scalar form is proposed/);
-  assert.match(dict('ru').etl.surfaces.tugqlText, /влита в main, без тега\); скалярная форма предложена/);
+  assert.match(dict('en').etl.surfaces.tugqlText, /on the main branch of the <code>tugql<\/code> Go package \(dal-go\/dalgo\), not yet released; the scalar form is proposed/);
+  assert.match(dict('ru').etl.surfaces.tugqlText, /есть в ветке main Go-пакета <code>tugql<\/code> \(dal-go\/dalgo\), но ещё не выпущена; скалярная форма предложена/);
 });
 
 test('etl: links the small specifications, governance and the standard pipes catalogue; says what the standard is not', () => {

@@ -75,10 +75,10 @@
       "h": "Six ideas. That is the whole model."
     },
     "datatug": {
-      "eyebrow": "Prefer a visual designer?",
-      "h": "The same pipeline, on a canvas.",
-      "p1": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources. Feed a pipeline from a query, run it, preview each step’s output and materialise the result into a DuckDB dataset.",
-      "p2": "It is the first visual implementation of OpenFlange, not a requirement. Everything on this site works with the standalone CLI and the Go SDK.",
+      "eyebrow": "Prefer a visual designer? (in development)",
+      "h": "The same pipeline, on a canvas — coming in DataTug.",
+      "p1": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is being built to design pipelines visually and run them with different databases as sources: feed a pipeline from a query, run it, preview each step’s output and materialise the result into a DuckDB dataset. Its OpenFlange pipelines are in development and not released yet.",
+      "p2": "It will be one visual implementation of OpenFlange, not a requirement. Everything on this site works today with the standalone CLI and the Go SDK.",
       "pill": {
         "available": "DataTug pipeline designer: available",
         "in-development": "DataTug pipeline designer: in development",
@@ -98,7 +98,7 @@
     },
     "install": "Install release v0.0.1 (requires Go 1.27): <code>{cmd}</code>. Prebuilt binaries and a Homebrew formula are planned. <a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">Release notes</a> · <a href=\"https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md\" rel=\"noopener\">changelog</a>.",
     "sourceLink": "Source on GitHub",
-    "perf": "The runner starts in under 20 ms and streams a million records through a three-step pipeline with bounded memory. These are single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux), not a benchmark claim — <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">see how it was measured</a>."
+    "perf": "Performance numbers are not published yet: benchmarks are pending a run on a dedicated machine. How the runner is measured is described in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>."
   },
   "quickstart": {
     "title": "Quickstart",
@@ -112,17 +112,18 @@
       "connect": "4. Connect two pipes",
       "test": "5. Test it",
       "lock": "6. Lock it",
-      "visual": "Prefer a visual designer?"
+      "visual": "Prefer a visual designer? (in development)"
     },
     "write": {
       "p1": "A pipe is a directory with one file in it: <code>OPENFLANGE.md</code>. The header is the contract; the rest is your documentation.",
       "p2": "Read it top to bottom: it takes one input called <code>text</code>, gives one output called <code>text</code>, both strings, and the work is the expression <code>text.lower()</code>. The link to openflange.org is required, and it must be a visible link.",
-      "p3": "Create the directory <code>pipes/lowercase</code> and save the file there. In a hurry? <code>openflange init ./my-pipe</code> scaffolds a working pipe of the same shape, with a test."
+      "p3": "Save the file as <code>pipes/lowercase/OPENFLANGE.md</code>. In a hurry? <code>openflange init ./my-pipe</code> scaffolds a working pipe of the same shape, with a test.",
+      "p0": "Start a project directory of its own, next to your clone of openflange-go and not inside it: the clone has pipes of its own, which <code>openflange resolve</code> in step 6 would otherwise pick up."
     },
     "validate": "Check the contract before running anything. Mistakes are reported with a code and a location.",
     "run": "One input and one output means stdin and stdout. Each line is one JSON value, so a string keeps its quotes.",
     "connect": {
-      "p1": "Add a second pipe, <code>mask-email</code>, that hides the middle of the address. It is a short Starlark script with its own manifest, so copy it from your clone of the repository instead of typing it:",
+      "p1": "Add a second pipe, <code>mask-email</code>, that hides the middle of the address. It is a short Starlark script with its own manifest, so copy it from the clone next to your project directory instead of typing it:",
       "p2": "Validate the whole graph and print the plan the runner will execute:",
       "p3": "Then run it:",
       "p4": "The rules of <code>mask-email</code> for short and invalid addresses are in the <a href=\"/examples/email-masking/\">email-masking example</a>.",
@@ -131,8 +132,8 @@
     "test": "A test is a small YAML file beside the manifest: inputs in, expected outputs out. It travels with the pipe, so anyone who reuses it can re-run it.",
     "lock": "Record exactly what each reference resolved to, commit that file, and run against it. A locked run refuses anything that has changed since (<code>E_LOCK</code>, exit status 2).",
     "visual": {
-      "p1": "<a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> is the tool to build pipelines visually and to execute them using different databases as sources: design the pipeline on a canvas, feed it from a query against SQL Server, PostgreSQL, SQLite, DuckDB or another database, preview each step’s output, and materialise the result into a DuckDB dataset. It reads and writes the same <code>OPENFLANGE.md</code> and <code>pipeline.yaml</code> files as this guide.",
-      "p2": "OpenFlange does not need DataTug. It is the first visual implementation, and any tool can implement the standard."
+      "p1": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> is being built to design pipelines visually and run them with different databases as sources: draw the pipeline on a canvas, feed it from a query against SQL Server, PostgreSQL, SQLite, DuckDB or another database, preview each step’s output, and materialise the result into a DuckDB dataset. It is planned to read and write the same <code>OPENFLANGE.md</code> and <code>pipeline.yaml</code> files as this guide. Its OpenFlange pipelines are in development and not released yet.",
+      "p2": "OpenFlange does not need DataTug. Everything above works with the CLI alone, and any tool can implement the standard."
     },
     "next": {
       "examples": "R, SQL, HTTP, an LLM — real commands, one question each.",
@@ -142,8 +143,8 @@
       "p1": "You need Go 1.27 or newer, a terminal and a text editor. One command builds the <code>openflange</code> binary of release v0.0.1 and puts it in your Go bin directory:",
       "calloutTitle": "v0.0.1 is experimental",
       "callout": "<a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">v0.0.1</a> is the first release and is experimental: the format may still change before 1.0 (<a href=\"https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md\" rel=\"noopener\">changelog</a>). Prebuilt binaries and a Homebrew formula are planned. For the latest development version, use <code>@main</code> instead of <code>@v0.0.1</code>.",
-      "p2": "Check that it is on your <code>PATH</code>. The second line is what it printed on the Linux machine where this guide was checked; yours shows your own Go version and platform.",
-      "p3": "You can also clone the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a> and build it there. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it.",
+      "p2": "Check that it is on your <code>PATH</code>. The second line is what it prints; yours shows your own Go version and platform.",
+      "p3": "You can also build it from a clone of the <a href=\"https://github.com/openflange/openflange-go\" rel=\"noopener\">repository</a>. You will want the clone anyway: step 4 copies a pipe from it, and every example runs from it. Keep it in its own directory, next to the project you create in step 1.",
       "p4": "The steps in this guide run inside the runner itself (Starlark), so there is no other language to install."
     },
     "validateOut": "It answers:",
@@ -200,8 +201,8 @@
     },
     "registry": {
       "p": "Registry references such as <code>openflange/lowercase</code> are resolved through an index file. Point the CLI at any index, local or remote:",
-      "calloutTitle": "The default public index is not live",
-      "calloutBody": "The default is <code>https://openflange.com/index.json</code>, which is not published yet. A local path or your own URL works without it; no central registry is required."
+      "calloutTitle": "The default public index is openflange.com",
+      "calloutBody": "The default is <code>https://openflange.com/index.json</code>, the public registry index, so <code>openflange search email</code> works with no flags. A local path or your own URL works just as well; no central registry is required."
     },
     "grants": "A pipe that starts a subprocess, opens a network connection or reads a secret declares it. Nothing is granted by default. Grant per node in <code>pipeline.yaml</code> (<code>grants:</code>), or for a whole run with <code>--grant</code>. <code>--trusted</code> grants everything the pipes declare and prints that restrictions are <strong>not</strong> sandbox-enforced. See <a href=\"/concepts/permissions/\">Permissions</a>.",
     "protocol": {
@@ -227,7 +228,7 @@
         "Piped output is plain, one finding per line, and starts with the error code:"
       ]
     },
-    "perf": "The CLI starts in under 20 ms, and a test streams a million records through a three-step pipeline with bounded memory. Measured as single runs on a shared virtual machine (AMD EPYC 9655P, 8 virtual CPUs, 16 GB RAM, Linux 6.12); the method, the variance and the remaining costs are in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>.",
+    "perf": "The runner streams records through a pipeline with bounded memory. Performance numbers are not published yet: benchmarks are pending a run on a dedicated machine. The method and the known costs are in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/performance.md\" rel=\"noopener\">docs/performance.md</a>.",
     "perfBatch": "Batch mode for executable and Starlark pipes is in v0.0.1 and experimental: a pipe declares <code>batch: {maxItems, maxWaitMs}</code> and receives several records per call. See <a href=\"/concepts/batch/\">the batch mode concept</a>.",
     "perfBench": "How throughput changes with the batch size is measured on the <a href=\"/benchmarks/batch/\">benchmark page</a>."
   },
@@ -237,7 +238,7 @@
     "lead": "Embed the runner in your own program. The Go SDK is the reference implementation of the standard; the openflange CLI is a thin wrapper around it.",
     "callout": {
       "title": "Release v0.0.1, experimental",
-      "body": "The module <code>github.com/openflange/openflange-go</code> is public, but no version has been tagged, so the API can still change: pin a commit. The packages and extension points are described in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/architecture.md\" rel=\"noopener\">docs/architecture.md</a>; the examples there marked <em>tested</em> are compiled and run with the test suite."
+      "body": "The module <code>github.com/openflange/openflange-go</code> is public and tagged <a href=\"https://github.com/openflange/openflange-go/releases/tag/v0.0.1\" rel=\"noopener\">v0.0.1</a>, its first release, which is experimental: the API can still change before 1.0, so pin the version (<code>go get github.com/openflange/openflange-go@v0.0.1</code>). The packages and extension points are described in <a href=\"https://github.com/openflange/openflange-go/blob/main/docs/architecture.md\" rel=\"noopener\">docs/architecture.md</a>; the examples there marked <em>tested</em> are compiled and run with the test suite."
     },
     "toc": {
       "why": "When to use it",
@@ -245,7 +246,7 @@
       "shape": "How it fits together",
       "other": "Other languages"
     },
-    "why": "Use the CLI when a command is enough. Use the SDK when your Go program needs to validate manifests, show an execution plan, or run pipelines itself — the way <a href=\"https://datatug.io/\" rel=\"noopener\">DataTug</a> does.",
+    "why": "Use the CLI when a command is enough. Use the SDK when your Go program needs to validate manifests, show an execution plan, or run pipelines itself — the way <a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a>, in development, is being built to.",
     "importTitle": "from the repository README",
     "table": {
       "package": "Package",
@@ -553,7 +554,7 @@
         "Through the runner the output is the same, and the runner also checks the contract, the parameters and the `subprocess` permission. Without `--grant subprocess` it refuses with `E_PERMISSION` (exit status 2).",
         "A `value` that is missing or not a number fails the run and names the record. `--param onInvalid=skip` leaves such records out and counts them in `skipped`.",
         "This script reads the whole input before answering (`scope: dataset`), so memory grows with the input. That is declared, not hidden; the bounded variant is the [moving-window example](/examples/r-moving-window/).",
-        "The repository verified it with R 4.5.3 and jsonlite 2.0.0. It was not re-run for this page."
+        "The repository verified it with R 4.5.3 and jsonlite 2.0.0."
       ]
     },
     "r-moving-window": {
@@ -569,7 +570,7 @@
         "`--param size=2 --param step=2` gives tumbling windows instead of sliding ones.",
         "Only full windows are emitted (`emitPartial: false`): fewer than `size` records give no output.",
         "These are stream windows: logical groups of records. They are not SQL window functions and not transport batches. Window framing is a **proposed** part of the specification.",
-        "The repository verified it with R; it was not re-run for this page."
+        "The repository verified it with R."
       ]
     },
     "multi-output": {
@@ -620,7 +621,7 @@
         "Everything inside the parentheses runs in the database. The bar (`|`) hands the resulting rows to the pipe.",
         "The `pipes (…)` block gives each pipe a short alias and a version range, which a lockfile then pins — the same references a pipeline uses.",
         "[TugQL](https://tugql.org/) is a portable query language. OpenFlange pipes are its extension mechanism: the syntax is documented at [tugql.org/docs/pipes](https://tugql.org/docs/pipes/) and the contract in [RFC 0002](https://openflange.org/rfcs/0002-pipes-as-query-functions/). The table form is merged into the `tugql` Go package (not yet tagged); the syntax may still change, including how the columns of a row map to the port of a pipe.",
-        "The query shown is the **table form**: a whole result set goes through the pipe. That form is available in the `tugql` Go package (dal-go/dalgo, merged to main, not yet tagged). The **scalar form**, a pipe called like a function on one value, is still only proposed; it needs function-like pipes: one input, one output, one-to-one and deterministic.",
+        "The query shown is the **table form**: a whole result set goes through the pipe. That form is on the main branch of the `tugql` Go package (dal-go/dalgo), not yet released. The **scalar form**, a pipe called like a function on one value, is still only proposed; it needs function-like pipes: one input, one output, one-to-one and deterministic.",
         "The rows are illustrative: they were not produced by a run. The `examples/tugql` directory of the repository is a README only, and there is no released host you can run this in yet: DataTug, the first host, is in development."
       ]
     },
@@ -713,7 +714,7 @@
         "**This materialises the dataset.** The pipe declares `scope: dataset`: DuckDB reads all of stdin before the first row comes out. That is what a `GROUP BY` needs, but it is not streaming.",
         "SQL window functions (`OVER (…)`) are not stream windows. A `windows` stream (`std:window`, see the [moving-window example](/examples/r-moving-window/)) groups records as they flow, in bounded memory.",
         "Amounts are `DECIMAL(18,2)`, which is why the totals print as `42.00`.",
-        "Permissions: `subprocess` only — an in-memory database, no files, no network. It was not re-run for this page (no DuckDB on the machine that built it)."
+        "Permissions: `subprocess` only — an in-memory database, no files, no network."
       ]
     },
     "go-multiport": {
@@ -762,8 +763,7 @@
         "The pipe declares `cardinality: one-to-one`, so each answer must have exactly as many elements as its batch.",
         "`maxWaitMs: 100` means no record is held back for more than 100 ms. While the script works on a batch the runner keeps collecting the next one.",
         "The script is still an ordinary Unix filter: its docstring shows how to feed it an array line without OpenFlange.",
-        "`OPENFLANGE_CONFIG` carries `\"batch\": {\"maxItems\": 500, \"maxWaitMs\": 100, \"delivery\": \"lines\"}`. The framing is defined in the [CLI specification, section 5.1](https://openflange.org/cli/v0.1/#51-batch-framing); the idea is explained in [Batch mode](/concepts/batch/).",
-        "Re-run for this page with the v0.0.1 CLI: the output matched the README."
+        "`OPENFLANGE_CONFIG` carries `\"batch\": {\"maxItems\": 500, \"maxWaitMs\": 100, \"delivery\": \"lines\"}`. The framing is defined in the [CLI specification, section 5.1](https://openflange.org/cli/v0.1/#51-batch-framing); the idea is explained in [Batch mode](/concepts/batch/)."
       ]
     },
     "batch-r": {
@@ -782,7 +782,7 @@
         "**Batch boundaries are not semantic.** The transformation is row-wise on purpose; the tests run it again with `maxItems: 1` and expect the same output.",
         "Do not compute something *across* a batch — a mean, a z-score, a rank. Batches are cut by size and time, so the answer would change from run to run. For a statistic over the whole input see the [R summary example](/examples/r-summary/); for groups with meaning see the [moving-window example](/examples/r-moving-window/).",
         "Choose `file` when the tool wants a file (`stream_in`, pandas) or when a batch is too large to be comfortable as one line.",
-        "Not re-run for this page (no R on the machine that built it); the command and output are copied from the repository README. The idea is explained in [Batch mode](/concepts/batch/)."
+        "The command and output are copied from the repository README. The idea is explained in [Batch mode](/concepts/batch/)."
       ]
     },
     "batch-starlark": {
@@ -817,7 +817,7 @@
         "**A process start per batch.** That is negligible for a batch of tens of thousands of records and ruinous for ten. Use large batches, or a long-running process as in the [R example](/examples/batch-r/).",
         "**Batch boundaries are not semantic.** The query is row-wise. A `GROUP BY`, a window function or an `ORDER BY` here would give one partial answer per batch; for an aggregate over the whole input declare `scope: dataset`, as the [DuckDB aggregation example](/examples/duckdb-sql/) does.",
         "The batch directory is private to the node (mode 0700 under `TMPDIR`) and is removed when the node ends. It needs no `filesystem` permission, and it is not a sandbox.",
-        "Not re-run for this page (no DuckDB on the machine that built it); the command and output are copied from the repository README. The idea is explained in [Batch mode](/concepts/batch/)."
+        "The command and output are copied from the repository README. The idea is explained in [Batch mode](/concepts/batch/)."
       ]
     }
   },
@@ -1244,7 +1244,7 @@
       "p2": "OpenFlange makes each step a <em>pipe</em>. {gloss} One short file connects the pipes and one command runs them. The same files run on your laptop, from cron, in CI, or inside any tool that speaks the standard.",
       "p3": "What you build here: a CSV of orders goes in; customer names are cleaned, bad rows are set aside together with the reason, paid orders are totalled per customer; a CSV comes out. Seven of the eight steps are <a href=\"{std}\">standard pipes</a> that ship with the runner. The eighth is fifteen lines of Starlark that you write.",
       "calloutTitle": "What ran, and where",
-      "callout": "Every command in steps 1 to 4 was run with <code>{version}</code> and its output is pasted as it came out; only the durations change from run to run. Steps 5 to 7 say plainly what was not run."
+      "callout": "Every command in steps 1 to 4 was run with <code>{version}</code> and its output is pasted as it came out; only the durations change from run to run. Steps 5 to 7 are marked “Not verified” where a command was not run."
     },
     "files": {
       "install": "You need the <code>openflange</code> command, release v0.0.1, which needs Go (<a href=\"/quickstart/#install\">details in the quickstart</a>):",
@@ -1299,19 +1299,19 @@
     "swap": {
       "p1": "The aggregate above keeps the paid orders in memory until the input ends: <code>std:window</code> grouped by customer, with at most 1,000,000 orders per customer and 10,000 customers. That is right for a file of this kind and wrong for a hundred million rows.",
       "p2": "For real volumes the aggregate belongs in a database or in R, and that is a change to two nodes, not to the job. Replace <code>group</code> and <code>total</code> with one node that runs a <code>GROUP BY</code>. The repository has such pipes: <a href=\"/examples/duckdb-sql/\">a DuckDB SQL query as a pipe</a> and <a href=\"/examples/r-summary/\">an R script as a pipe</a>. Cleaning, validation, the lockfile and the tests keep their shape.",
-      "calloutTitle": "Not run for this page",
-      "callout": "The DuckDB and R variants of the aggregate were not run for this example, and no output is shown for them. The aggregate in steps 1 to 4 is the one that ran."
+      "calloutTitle": "DuckDB and R variants: not verified",
+      "callout": "No output is shown for the DuckDB and R variants of the aggregate. The aggregate in steps 1 to 4 is the one that ran."
     },
     "batch": {
       "p1": "Every step of this pipeline runs inside the runner, so there is nothing to batch. That changes when a step lives in another process — an R or Python script, a database command-line tool, a call to a paid API — and a round trip per record becomes the cost.",
       "p2": "Such a pipe declares <a href=\"/concepts/batch/\">batch mode</a> in its manifest. The runner then hands it many records at a time, as one line or one file per batch, and the pipeline around it does not change:",
-      "from": "From <code>{path}</code> in the repository. It needs the <code>duckdb</code> command, so it was not run for this page.",
+      "from": "From <code>{path}</code> in the repository. It needs the <code>duckdb</code> command.",
       "p3": "Batch boundaries carry no meaning: batches are cut by size and time. A step that works row by row is safe to batch. An aggregate is not, because it would return one partial total per batch. The design and its reasons are in <a href=\"{rfc}\" rel=\"noopener\">RFC 0003</a>.",
       "bench": "Measured throughput by batch size is on the <a href=\"/benchmarks/batch/\">batch benchmark page</a>."
     },
     "schedule": {
       "p1": "<strong>OpenFlange is not a scheduler.</strong> It has no clock, no queue and no retry policy. A run starts when something calls the command and ends with an exit status: 0 completed, 1 failed, 2 nothing ran. Run it from cron, CI or your orchestrator.",
-      "p2": "Two illustrations of calling the CLI follow. They are not part of the example and were not run for this page; the paths and names are placeholders.",
+      "p2": "Two illustrations of calling the CLI follow. They are not part of the example and are not verified; the paths and names are placeholders.",
       "cron": "cron (illustration)",
       "p3": "The same in GitHub Actions, pinned to release v0.0.1:",
       "actions": ".github/workflows/orders-etl.yml (illustration)"
@@ -1741,7 +1741,7 @@
         "With `cardinality: one-to-one` the answer must have as many elements as the slice.",
         "A consumer may only lower the limits: `batch: {maxItems: 100}` on a pipeline node, or `--batch <node>=100` on the command line."
       ],
-      "numbers": "Measured gains, from [RFC 0003](https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md) (reference runner, one 8-vCPU virtual machine, 2026-12-03, single runs, ±30 %): an R pipe went from 720 to 21,900 records per second with 1000 records per batch; a Python pipe doing per-record work from 64,000–118,000 to 96,000–155,000; a pipe whose call costs 5 ms from 160 to 141,000 with 1000 records per call; Starlark from 55,000 to 68,000–73,000. More: <https://openflange.dev/concepts/batch/>."
+      "numbers": "Batch mode pays off when each call has a fixed cost, such as an interpreter round trip or a network request. [RFC 0003](https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md) records rough measurements of the gain; published benchmarks are pending a run on a dedicated machine. More: <https://openflange.dev/concepts/batch/>."
     },
     "decide": {
       "intro": "Each row was checked against the manifests and the runner used for this page. \"Custom pipe\" means a directory with its own `OPENFLANGE.md`, as in the section on custom steps.",
@@ -1944,7 +1944,7 @@
       "linkExamples": "Examples from the repository:",
       "linkAgents": "Building this with an AI agent? Give it the <a href=\"/agents/\">guide for agents</a>: the rules, the file layout and the commands to check its own work.",
       "linkAll": "All recipes",
-      "verified": "Every command on this page was run on Linux with <code>{version}</code>, built from openflange-go commit <code>{commit}</code>. The files and the recorded output are kept in the site repository under <code>{dir}</code>, and a test compares this page with them byte for byte.",
+      "verified": "Every command on this page was run with <code>{version}</code>, built from openflange-go commit <code>{commit}</code>. The files and the recorded output are kept in the site repository under <code>{dir}</code>, and a test compares this page with them byte for byte.",
       "nextTitle": "Next recipe"
     },
     "items": {
@@ -1996,7 +1996,7 @@
       "join-database-csv": {
         "title": "Join a database query with a CSV",
         "question": "How do I join the result of a SQL query with rows from a CSV file?",
-        "summary": "The CSV is streamed row by row; a small Python pipe runs the SQL query once against a SQLite database and adds the matching row to every record. Orders without a customer go to a second output. Run with SQLite because DuckDB is not installed where these pages are verified.",
+        "summary": "The CSV is streamed row by row; a small Python pipe runs the SQL query once against a SQLite database and adds the matching row to every record. Orders without a customer go to a second output.",
         "problem": [
           "The orders arrive as a CSV file. The customers live in a database. You need each order with its customer attached, and a list of the orders whose customer was not found.",
           "There is no join pipe in the standard library, so the join is a pipe of your own: a short Python script that loads the query result into a dictionary and looks every incoming record up in it. The CSV side is never held in memory."
@@ -2029,7 +2029,7 @@
           }
         },
         "limits": [
-          "<strong>SQLite, not DuckDB.</strong> DuckDB is not installed on the machine where these pages are verified, so the DuckDB examples of the repository could not be run and no DuckDB output is shown. The <a href=\"/examples/duckdb-sql/\">DuckDB SQL example</a> shows a SQL query as a pipe (an aggregation, not this join), with output taken from the repository.",
+          "<strong>SQLite, not DuckDB.</strong> SQLite comes with Python, so this recipe needs nothing else installed. A DuckDB variant is not shown: the <a href=\"/examples/duckdb-sql/\">DuckDB SQL example</a> shows a SQL query as a pipe (an aggregation, not this join), with output taken from the repository and not verified.",
           "The query result is held in memory; the CSV is not. Put the small side in the query. If both sides are large, do the join inside the database.",
           "It is an equality join on one key. The first column of the query is the key, the last row wins when a key repeats, and <code>1</code> does not equal <code>\"1\"</code>: cast first.",
           "A database server (PostgreSQL, MySQL) needs a driver and a <code>network</code> permission instead of <code>filesystem.read</code>. That variant is not shown and was not run.",
@@ -2155,7 +2155,7 @@
           }
         },
         "notRun": {
-          "title": "A real model: not run for this page",
+          "title": "A real model",
           "p1": "The repository has a variant with the same ports backed by the Anthropic Messages API, <a href=\"https://github.com/openflange/openflange-go/tree/main/examples/llm/llm-summarise-anthropic\" rel=\"noopener\"><code>examples/llm/llm-summarise-anthropic</code></a>, and one for a local model under Ollama. <strong>Neither was run for this page</strong>: no paid API was called and no key was used, so no output is shown. The repository states the same about its own build.",
           "p2": "The command below is quoted from that README. It sends the text of every record to the provider, costs money, and needs four grants, one of them for the secret that holds the key:",
           "p3": "Swapping the mock for it is a change of one pipe reference: the ports are the same, only the permissions differ."
@@ -2214,7 +2214,7 @@
           "Memory is bounded: at most <code>size</code> records per partition, and at most <code>maxPartitions</code> partitions (default 10,000). One partition more fails the run with <code>E_RESOURCE</code>.",
           "The mean is a 64-bit float. For exact sums, add integers.",
           "The window framing is marked \"proposed\" in v0.1 and may change.",
-          "<strong>The R version was not run here</strong> (R is not installed on the machine where these pages are verified). The same pipeline with an R aggregate is the <a href=\"/examples/r-moving-window/\">R moving window example</a>, with output taken from the repository."
+          "<strong>The R version is not verified.</strong> The same pipeline with an R aggregate is the <a href=\"/examples/r-moving-window/\">R moving window example</a>, with output taken from the repository."
         ]
       },
       "mask-personal-data": {

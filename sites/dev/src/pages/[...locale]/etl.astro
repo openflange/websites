@@ -8,6 +8,7 @@ import Page from '../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
+import Verified from '@openflange/ui/components/Verified.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
 import FlowDiagram from '@openflange/ui/components/FlowDiagram.astro';
@@ -166,6 +167,7 @@ const vertical = [['in'], ['decode'], ['clean'], ['check'], ['typed', 'rejected'
       <CodeBlock code={out('test')} lang="text" />
 
       <h2 id="swap">{h('swap')}</h2>
+      <p><Verified verified={false} /></p>
       <p set:html={e('swap.p1')} />
       <p set:html={e('swap.p2')} />
       <Callout variant="warning" title={e('swap.calloutTitle')}>
@@ -173,6 +175,7 @@ const vertical = [['in'], ['decode'], ['clean'], ['check'], ['typed', 'rejected'
       </Callout>
 
       <h2 id="batch">{h('batch')}</h2>
+      <p><Verified verified={false} /></p>
       <p>{e('batch.p1')}</p>
       <p set:html={e('batch.p2')} />
       <CodeBlock code={batchDecl} lang="yaml" />
@@ -181,6 +184,7 @@ const vertical = [['in'], ['decode'], ['clean'], ['check'], ['typed', 'rejected'
       {benchPublished() && <p set:html={e('batch.bench')} />}
 
       <h2 id="schedule">{h('schedule')}</h2>
+      <p><Verified verified={false} /></p>
       <p set:html={e('schedule.p1')} />
       <p>{e('schedule.p2')}</p>
       <CodeBlock code={CRON} lang="bash" title={e('schedule.cron')} />

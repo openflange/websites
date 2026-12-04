@@ -6,6 +6,7 @@ import { withLocales, plain } from '@openflange/ui/lib/i18n.mjs';
 import Page from '../../../layouts/Page.astro';
 import PageHead from '@openflange/ui/components/PageHead.astro';
 import Pill from '@openflange/ui/components/Pill.astro';
+import Verified from '@openflange/ui/components/Verified.astro';
 import Callout from '@openflange/ui/components/Callout.astro';
 import CodeBlock from '@openflange/ui/components/CodeBlock.astro';
 import DocLayout from '@openflange/ui/components/DocLayout.astro';
@@ -59,6 +60,7 @@ const fromUrl = (p) => `${GO_REPO}/blob/main/${p}`;
   <PageHead title={r.title} lead={r.summary} eyebrow={t('recipes.eyebrow')} crumbs={[{ href: l('/recipes/'), label: t('recipes.title') }, { label: r.title }]}>
     <Fragment slot="pills">
       <Pill kind="availability" status={tool('cli')} label={toolLabel('cli')} prefix={t('etl.pill')} />
+      <Verified verified />
       {r.needs.length === 0 ? <span class="chip chip--plain">{t('recipes.chipNone')}</span> : r.needs.map((n) => <span class={`chip chip--${n}`}>{{ python: 'python3' }[n]}</span>)}
     </Fragment>
   </PageHead>
@@ -103,6 +105,7 @@ const fromUrl = (p) => `${GO_REPO}/blob/main/${p}`;
       {r.notRun && (
         <>
           <h2 id="not-run">{t(`${k}.notRun.title`)}</h2>
+          <p><Verified verified={false} /></p>
           <Callout variant="warning" title={t(`${k}.notRun.title`)}>
             <p set:html={t(`${k}.notRun.p1`)} />
           </Callout>

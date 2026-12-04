@@ -159,7 +159,8 @@ export function linkResolver(fromRel) {
     if ((m = /^specs\/([a-z0-9-]+)\/(v[\d.]+)\.md$/.exec(target))) return `/${m[1]}/${m[2]}/${h}`;
     if ((m = /^specs\/([a-z0-9-]+)\/?$/.exec(target))) return `/${m[1]}/${h}`;
     if (target.startsWith('schemas/') && target.endsWith('.json')) return `/${target}`;
-    if ((m = /^rfcs\/([^/]+)\.md$/i.exec(target)) && !/^readme$/i.test(m[1])) return `/rfcs/${m[1].toLowerCase()}/${h}`;
+    // The RFC template is not published as a page (see listRfcs): link it in the repository.
+    if ((m = /^rfcs\/([^/]+)\.md$/i.exec(target)) && !/^(readme|template|0000-template)$/i.test(m[1])) return `/rfcs/${m[1].toLowerCase()}/${h}`;
     if (ROOT_ROUTES[target.toLowerCase()]) return ROOT_ROUTES[target.toLowerCase()] + h;
     return `${REPO_URL}/blob/main/${target}${h}`;
   };
