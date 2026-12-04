@@ -1426,7 +1426,7 @@
         "`@v0.0.1` installs the first tagged release, which is experimental. `@main` installs the latest development version instead.",
         "Release notes: https://github.com/openflange/openflange-go/releases/tag/v0.0.1. Changelog: https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md.",
         "Without Go there is no way to install the runner today: no binaries, no Homebrew formula, no container image, no npm or pip package.",
-        "Claude Code users can install the OpenFlange skills instead of pasting this guide: `/plugin marketplace add openflange/ai-plugin`, then `/plugin install openflange@openflange` (https://github.com/openflange/ai-plugin; its README has an AGENTS.md snippet and a Cursor rule for other agents). The install commands come from Claude Code's documentation and the plugin passes `claude plugin validate`; the install has not yet been run end to end."
+        "Claude Code users can install the OpenFlange skills instead of pasting this guide: `/plugin marketplace add openflange/ai-plugin`, then `/plugin install openflange@openflange` (https://github.com/openflange/ai-plugin; its README has an AGENTS.md snippet and a Cursor rule for other agents). Verified with Claude Code 2.1.336 on 2026-12-04: `/plugin marketplace add`, `/plugin install` and `claude plugin validate` all succeed."
       ]
     },
     "files": {

@@ -1426,7 +1426,7 @@
         "`@v0.0.1` ставит первый релиз с тегом, он экспериментальный. `@main` вместо этого ставит последнюю версию из разработки.",
         "Заметки к релизу: https://github.com/openflange/openflange-go/releases/tag/v0.0.1. Журнал изменений: https://github.com/openflange/openflange-go/blob/main/CHANGELOG.md.",
         "Без Go установить раннер сегодня нельзя: нет ни бинарных сборок, ни формулы Homebrew, ни образа контейнера, ни пакета npm или pip.",
-        "В Claude Code вместо этого руководства можно установить навыки OpenFlange: `/plugin marketplace add openflange/ai-plugin`, затем `/plugin install openflange@openflange` (https://github.com/openflange/ai-plugin; в его README есть фрагмент для AGENTS.md и правило для Cursor для других агентов). Команды установки взяты из документации Claude Code, плагин проходит `claude plugin validate`; установка целиком пока не проверялась."
+        "В Claude Code вместо этого руководства можно установить навыки OpenFlange: `/plugin marketplace add openflange/ai-plugin`, затем `/plugin install openflange@openflange` (https://github.com/openflange/ai-plugin; в его README есть фрагмент для AGENTS.md и правило для Cursor для других агентов). Проверено в Claude Code 2.1.336 4 декабря 2026 года: `/plugin marketplace add`, `/plugin install` и `claude plugin validate` выполняются успешно."
       ]
     },
     "files": {
@@ -1741,7 +1741,7 @@
         "При `cardinality: one-to-one` в ответе должно быть столько же элементов, сколько в порции.",
         "Потребитель может только ужесточить границы: `batch: {maxItems: 100}` на узле пайплайна или `--batch <узел>=100` в командной строке."
       ],
-      "numbers": "Режим порций окупается, когда у каждого вызова есть постоянная цена — например, обмен с интерпретатором или сетевой запрос. В [RFC 0003](https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md) записаны грубые замеры выигрыша; опубликованные бенчмарки ждут прогона на выделенной машине. Подробнее: <https://openflange.dev/concepts/batch/>."
+      "numbers": "Пакетный режим окупается, когда у каждого вызова есть постоянная цена — например, обмен с интерпретатором или сетевой запрос. В [RFC 0003](https://github.com/openflange/spec/blob/main/rfcs/0003-batch-mode.md) записаны грубые замеры выигрыша; опубликованные бенчмарки ждут прогона на выделенной машине. Подробнее: <https://openflange.dev/concepts/batch/>."
     },
     "decide": {
       "intro": "Каждая строка сверена с манифестами и раннером, на которых проверялась эта страница. «Собственный пайп» — это каталог со своим `OPENFLANGE.md`, как в разделе о собственных шагах.",

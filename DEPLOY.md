@@ -114,7 +114,8 @@ Checked by `node scripts/check-live.mjs` (read-only requests to the production d
   inline script in the built pages, so deploy the `dist/_headers` of the same build. `check-live.mjs` recomputes the
   hashes of the served pages and fails on any inline script the policy does not allow.
 - `/.well-known/security.txt` (RFC 9116) on each site: Contact (GitHub private vulnerability reporting), Policy
-  (`openflange/.github` SECURITY.md), Expires (renew it before 2027-12-04), Canonical.
+  (`openflange/.github` SECURITY.md), Expires, Canonical. Expires is 2027-06-04, under a year as RFC 9116 recommends: before that date, move it six
+  months to a year ahead in `sites/*/public/.well-known/security.txt` and redeploy all three sites.
 - `_redirects` (same-domain): every site `/sitemap.xml` → `/sitemap-index.xml` (301, added by the build); org also
   `/specs/<name>/<version>/` → `/<name>/<version>/` (301) and `/<name>/latest` → newest version (302), plus the
   `/ru/` equivalents.
