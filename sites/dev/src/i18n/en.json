@@ -605,7 +605,7 @@
     "tugql-query": {
       "question": "Does my query language need a function for this?",
       "title": "Call a pipe from a query",
-      "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query. The syntax is a draft and no released tool runs it yet.",
+      "summary": "A query language shouldn’t grow a function for everything. Pipe the result through a step instead: the same lowercase and mask pipes, applied to rows from a TugQL query. The syntax is a draft; the table form is in the dalgo v0.105.0 library, and no released DataTug runs it yet.",
       "needs": "A host that runs TugQL queries with pipes. DataTug does not run them yet: its CLI runs OpenFlange pipelines, not TugQL queries with pipes.",
       "cells": {
         "input": "Input rows — Customers",
@@ -615,9 +615,9 @@
       "notes": [
         "Everything inside the parentheses runs in the database. The bar (`|`) hands the resulting rows to the pipe.",
         "The `pipes (…)` block gives each pipe a short alias and a version range, which a lockfile then pins — the same references a pipeline uses.",
-        "[TugQL](https://tugql.org/) is a portable query language. OpenFlange pipes are its extension mechanism: the syntax is documented at [tugql.org/docs/pipes](https://tugql.org/docs/pipes/) and the contract in [RFC 0002](https://openflange.org/rfcs/0002-pipes-as-query-functions/). The table form is merged into the `tugql` Go package (not yet tagged); the syntax may still change, including how the columns of a row map to the port of a pipe.",
-        "The query shown is the **table form**: a whole result set goes through the pipe. That form is on the main branch of the `tugql` Go package (dal-go/dalgo), not yet released. The **scalar form**, a pipe called like a function on one value, is still only proposed; it needs function-like pipes: one input, one output, one-to-one and deterministic.",
-        "The rows are illustrative: they were not produced by a run. The `examples/tugql` directory of the repository is a README only, and DataTug, the host this example is meant for, does not run TugQL queries with pipes yet."
+        "[TugQL](https://tugql.org/) is a portable query language. OpenFlange pipes are its extension mechanism: the syntax is documented at [tugql.org/docs/pipes](https://tugql.org/docs/pipes/) and the contract in [RFC 0002](https://openflange.org/rfcs/0002-pipes-as-query-functions/). The table form is in the `tugql` Go package, released in dal-go/dalgo v0.105.0; the syntax may still change, including how the columns of a row map to the port of a pipe.",
+        "The query shown is the **table form**: a whole result set goes through the pipe. That form is released in the `tugql` Go package of dal-go/dalgo v0.105.0, a library: the program that uses it supplies the pipe catalogue and the runner. The **scalar form**, a pipe called like a function on one value, is still only proposed and not implemented; it needs function-like pipes: one input, one output, one-to-one and deterministic.",
+        "The rows are illustrative: they were not produced by a run. The `examples/tugql` directory of the repository is a README only, and DataTug, the host this example is meant for, does not run TugQL queries with pipes yet: DataTug CLI v0.162.0 uses dalgo v0.104.0."
       ]
     },
     "llm-routing": {

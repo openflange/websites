@@ -584,7 +584,7 @@
       "httpTitle": "Over HTTP",
       "httpText": "Serve the same pipe, and any HTTP client opens a session and streams records in and out.",
       "tugqlTitle": "In a query (TugQL)",
-      "tugqlText": "Pass the result of a query through a block instead of waiting for the query language to grow a function. The table form is on the main branch of the <code>tugql</code> Go package (dal-go/dalgo), not yet released; the scalar form is proposed.",
+      "tugqlText": "Pass the result of a query through a block instead of waiting for the query language to grow a function. The table form is in the <code>tugql</code> Go package, released in dal-go/dalgo v0.105.0 (a library; no released DataTug runs it yet); the scalar form is proposed.",
       "datatugTitle": "On a canvas (DataTug)",
       "datatugText": "<a href=\"https://datatug.app/\" rel=\"noopener\">DataTug</a> runs the same pipelines with your databases as sources from its CLI, since v0.162.0, and its visual designer, to draw them as boxes and arrows, is in development. It is one implementation of the standard, not a requirement."
     },

@@ -72,7 +72,7 @@
   "footer": {
     "related": "Related projects",
     "datatug": "Runs OpenFlange pipelines with your databases as sources: the DataTug CLI, since v0.162.0. Its visual pipeline designer is in development. The standard does not depend on it.",
-    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (the table form is on the main branch of the tugql Go package, not yet released).",
+    "tugql": "A portable query language. OpenFlange pipes are its extension mechanism (the table form is in the tugql Go package, released in dalgo v0.105.0; no released DataTug runs it yet).",
     "thisSite": "This site",
     "sites": "OpenFlange sites (footer)",
     "project": "Project",
@@ -121,8 +121,8 @@
       "available-from-source": "Available from source",
       "release-v001": "Available — v0.0.1 (experimental)",
       "listed-draft-not-served": "Listed as a draft · not yet served",
-      "on-main-not-released": "On main · not yet released",
-      "release-datatug-v0162": "Available — DataTug CLI v0.162.0"
+      "release-datatug-v0162": "Available — DataTug CLI v0.162.0",
+      "library-dalgo-v0105": "Library: dalgo v0.105.0 · DataTug doesn’t run it yet"
     }
   },
   "status": {
@@ -246,7 +246,7 @@
     },
     "tugql-pipes": {
       "name": "Pipes inside TugQL queries",
-      "note": "Table form: on the main branch of the tugql Go package (dal-go/dalgo), not yet released. Scalar form: proposed (RFC 0002). Docs: tugql.org/docs/pipes."
+      "note": "Table form: in the tugql Go package, released in dal-go/dalgo v0.105.0, a library (the host supplies the pipe catalogue and runner); DataTug CLI v0.162.0 uses dalgo v0.104.0 and does not run it. Scalar form: proposed (RFC 0002), not implemented. Docs: tugql.org/docs/pipes."
     },
     "playground": {
       "name": "Browser playground",

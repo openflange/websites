@@ -244,7 +244,7 @@ test('code, commands and literal data are identical in both languages', () => {
   assert.match(strip(read(b.out, 'ru/examples/r-summary/index.html')), /\{"count":3,"mean":20,"median":20,"sd":10\}/);
 });
 
-test('DataTug card and canvas illustration in both languages; TugQL example: table form merged in the tugql package, scalar form proposed, DataTug does not run it yet', () => {
+test('DataTug card and canvas illustration in both languages; TugQL example: table form released in the dalgo v0.105.0 library, scalar form proposed, DataTug does not run it yet', () => {
   for (const [lang, prefix] of [['en', ''], ['ru', 'ru/']]) {
     const q = read(b.out, `${prefix}quickstart/index.html`);
     assert.ok(q.includes(dict[lang].quickstart.toc.visual), `${lang}: designer card heading`);
@@ -260,8 +260,8 @@ test('DataTug card and canvas illustration in both languages; TugQL example: tab
     assert.ok(tq.includes(dict[lang].examples['tugql-query'].title));
     assert.match(tq, new RegExp(`href="https://openflange\\.org${prefix ? '/ru' : ''}/rfcs/0002-pipes-as-query-functions/"`));
     assert.match(tq, /href="https:\/\/tugql\.org\/docs\/pipes\/"/);
-    // The table form is merged (not tagged), the scalar form is only proposed, and there is no released host to run it in.
-    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она есть в ветке main Go-пакета tugql \(dal-go\/dalgo\), но ещё не выпущена/ : /table form[^.]*\. That form is on the main branch of the tugql Go package \(dal-go\/dalgo\), not yet released/);
+    // The table form is released in the dalgo v0.105.0 library, the scalar form is only proposed, and DataTug (v0.162.0, dalgo v0.104.0) does not run it.
+    assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /табличная форма[^.]*\. Она выпущена в Go-пакете tugql в dal-go\/dalgo v0\.105\.0 — это библиотека/ : /table form[^.]*\. That form is released in the tugql Go package of dal-go\/dalgo v0\.105\.0, a library/);
     assert.match(tq.replace(/<[^>]+>/g, ''), lang === 'ru' ? /Скалярная форма[^.]*пока только предложена/ : /scalar form[^.]*is still only proposed/);
     assert.match(tq, lang === 'ru' ? /пока не выполняет запросы TugQL с пайпами/ : /does not run TugQL queries with pipes yet/);
     assert.doesNotMatch(tq, /github\.com\/openflange\/openflange-go\/tree/);

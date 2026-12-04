@@ -34,8 +34,8 @@
       "status": "in-development"
     },
     "tugql-pipes": {
-      "status": "in-development",
-      "label": "on-main-not-released"
+      "status": "available",
+      "label": "library-dalgo-v0105"
     },
     "playground": {
       "status": "planned"
