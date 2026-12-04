@@ -51,7 +51,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .grid-3 { display: grid; gap: var(--s-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr)); }
 .num { font-variant-numeric: tabular-nums; }
 /* `hidden` hides. Two exceptions avoid layout shift: controls that only work with JavaScript carry
-   data-js-show (or data-copy) and are revealed by an attribute the inline head script sets before first paint. */
+   data-js-show (or data-copy) and are revealed by an attribute the inline head script sets before first paint.
+   Such an element must set its own `display` (the browser's [hidden] rule applies otherwise). */
 [hidden]:not([data-js-show], [data-copy]) { display: none !important; }
 html:not([data-js]) [data-js-show][hidden], html:not([data-clip]) [data-copy][hidden] { display: none !important; }
 

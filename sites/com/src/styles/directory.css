@@ -18,6 +18,9 @@
 .dir-active button:hover { border-color: var(--accent); }
 .dir-active .icon { width: 0.85rem; height: 0.85rem; }
 
+/* The filters column is data-js-show: it needs a display of its own, or the browser's [hidden] rule keeps it out of
+   the grid until directory.js runs and the results jump from the first column to the second (layout shift). */
+.filters { display: block; }
 .filters h2 { font: 600 var(--fs-xs) / 1.4 var(--font-mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0; }
 .filters-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; min-height: 2rem; }
 .filter-group { border: 0; padding: 0; margin: 0 0 1.25rem; min-width: 0; }
@@ -54,9 +57,6 @@
 .pipe-id { margin: 0; font: 500 var(--fs-xs) / 1.5 var(--font-mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
 .pipe-id .ver { color: var(--accent); font-variant-numeric: tabular-nums; }
 .pipe-desc { margin: 0.15rem 0 0; font-size: var(--fs-sm); color: var(--muted); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-/* Reserve the three clamped lines: a card no longer grows when a taller neighbour in its row is parsed or rendered
-   later (that row growth was the home page's layout shift on .dir-results). */
-.pipe-list .pipe-desc { min-height: calc(3 * 1.55em); }
 .pipe-desc mark { background: color-mix(in oklab, var(--accent) 22%, transparent); color: inherit; border-radius: 2px; }
 .pipe-card .card-meta { margin-top: auto; padding-top: 0.7rem; display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .pipe-card--deprecated { background: repeating-linear-gradient(135deg, transparent 0 14px, color-mix(in oklab, var(--danger) 4%, transparent) 14px 15px), var(--surface); }

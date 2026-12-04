@@ -94,3 +94,22 @@ test('com: directory search and filters run under the CSP', async ({ page }) => 
   expect(await page.evaluate(() => window.__csp)).toEqual([]);
   expect(problems).toEqual([]);
 });
+
+test('com: the directory does not shift on load (desktop, CPU slowed 4x): the filters column is in the grid before the script runs', async ({ browser }) => {
+  for (const p of ['/', '/ru/']) {
+    for (let run = 0; run < 3; run++) {
+      const ctx = await browser.newContext({ viewport: { width: 1350, height: 940 } });
+      const page = await ctx.newPage();
+      const cdp = await ctx.newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+      await page.addInitScript(() => {
+        window.__cls = 0;
+        new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true });
+      });
+      await page.goto(`${BASE.com}${p}`, { waitUntil: 'networkidle' });
+      await page.waitForTimeout(500);
+      expect(await page.evaluate(() => window.__cls), `${p} run ${run}: cumulative layout shift`).toBeLessThan(0.02);
+      await ctx.close();
+    }
+  }
+});
